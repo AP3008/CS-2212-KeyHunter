@@ -1,6 +1,5 @@
 package main.engine; 
 
-import Integer;
 import main.account.PlayerProfile;
 import main.modes.ModeType;
 public class GameSession {
@@ -34,6 +33,10 @@ public class GameSession {
 
     public void setState(GameState state){
         this.state = state; 
+    }
+
+    public GameState getState(){
+        return this.state; 
     }
 
     public void advanceLevel(){
