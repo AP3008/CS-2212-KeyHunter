@@ -39,8 +39,8 @@ public class GameSession {
         this.level += 1;
     }
 
-    public boolean isOver(){
-        //TODO: Check & decide on logic later w/ group
+    public boolean isOver(int threshold){
+        if (threshold <= score) return true; 
         return this.lives == 0; 
     }
 
@@ -58,6 +58,21 @@ public class GameSession {
 
     public int getLevel(){
         return this.level; 
+    }
+
+    public long getTimeMili(){
+        return this.startTimeMillis; 
+    }
+
+    public void setTimeMili(long newTime){
+        this.startTimeMillis = newTime; 
+    }
+
+    public long getElapsedTime(){
+        return this.elapsedTime; 
+    }
+    public void setElapsedTime(long newElapsedTime){
+        this.elapsedTime = newElapsedTime; 
     }
 
     public ModeType getModeType(){
