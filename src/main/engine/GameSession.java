@@ -1,5 +1,6 @@
 package main.engine; 
 
+import Integer;
 import main.account.PlayerProfile;
 import main.modes.ModeType;
 public class GameSession {
@@ -41,6 +42,10 @@ public class GameSession {
 
     public boolean isOver(int threshold){
         if (threshold <= score) return true; 
+        return this.lives == 0; 
+    }
+
+    public boolean isOver(){
         return this.lives == 0; 
     }
 
