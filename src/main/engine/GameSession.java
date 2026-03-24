@@ -52,6 +52,10 @@ public class GameSession {
         return this.lives == 0; 
     }
 
+    public void reset(){
+        this.score = 0; 
+    }
+
     public PlayerProfile getPlayer(){
         return this.player; 
     }

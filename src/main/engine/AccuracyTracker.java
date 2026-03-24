@@ -1,0 +1,50 @@
+package main.engine;
+
+import main.gameplay.Word;
+
+public class AccuracyTracker {
+
+    private int typedChars; 
+    private int correctChars; 
+    private int errorCount; 
+    private int wordsCorrect;
+
+    public AccuracyTracker(){
+        this.typedChars = 0; 
+        this.correctChars = 0; 
+        this.errorCount = 0; 
+        this.wordsCorrect = 0; 
+    }
+
+    public void reset(){
+        this.typedChars = 0; 
+        this.correctChars = 0; 
+        this.errorCount = 0; 
+        this.wordsCorrect = 0; 
+    }
+
+    public void recordKeystroke(char expected, char actual){
+        typedChars += 1; 
+        if (expected == actual){
+            correctChars += 1;
+        } else {
+            errorCount += 1;
+        }
+    }
+
+    public double getAccuracyPercent(){
+        return 100 * (double)(correctChars/typedChars);
+    }
+
+    public int getErrorCount(){
+        return errorCount; 
+    }
+
+    public void recordWordCorrect(){
+        wordsCorrect += 1; 
+    }
+
+    public void recordWordIncorrect(){
+        wordsCorrect -= 1; 
+    }
+}
