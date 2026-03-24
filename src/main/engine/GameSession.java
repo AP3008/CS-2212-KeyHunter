@@ -1,12 +1,13 @@
 package main.engine; 
 
 import main.account.PlayerProfile;
+import main.account.PlayerStats;
 import main.modes.ModeType;
 public class GameSession {
 
     private PlayerProfile player;
     private ModeType modeType; 
-    private int level; 
+    private int level = 1; 
     private int score = 0; 
     private int lives = 3; 
     private GameState state; 
@@ -52,6 +53,10 @@ public class GameSession {
         return this.lives == 0; 
     }
 
+    public void reset(){
+        this.score = 0; 
+    }
+
     public PlayerProfile getPlayer(){
         return this.player; 
     }
@@ -85,6 +90,12 @@ public class GameSession {
 
     public ModeType getModeType(){
         return this.modeType; 
+    }
+
+    public RunResult createRunResult(double wpm, AccuracyTracker accuracy){
+        int time = (int)elapsedTime;
+        RunResult rr = new RunResult(this.modeType, this.score, wpm, accuracy.getAccuracyPercent(), accuracy.getErrorCount(),time, level);
+        return rr; 
     }
 }
 
