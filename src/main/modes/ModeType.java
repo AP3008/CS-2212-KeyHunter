@@ -1,6 +1,6 @@
 package main.modes;
-
-public class ModeType {
-
-    
+public enum ModeType {
+    NORMAL,
+    ENDLESS,
+    TIMED
 }

@@ -1,5 +1,6 @@
-package main.engine; 
-public class GameState {
-
-    
+package main.engine;
+public enum GameState{
+    RUNNING,
+    PAUSED,
+    GAME_OVER
 }
