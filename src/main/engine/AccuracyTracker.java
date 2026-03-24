@@ -1,7 +1,4 @@
 package main.engine;
-
-import main.gameplay.Word;
-
 public class AccuracyTracker {
 
     private int typedChars; 
