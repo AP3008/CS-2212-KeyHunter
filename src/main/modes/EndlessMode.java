@@ -2,6 +2,7 @@ package main.modes;
 
 import main.engine.GameSession;
 import main.gameplay.Word;
+import java.util.Random;
 
 public class EndlessMode implements GameMode {
 
@@ -26,11 +27,12 @@ public class EndlessMode implements GameMode {
         return Math.max(rate, 0.5);
     }
 
-     // 0-14 words: EASY, 15-34 words: MEDIUM, 35+: HARD.
+    // 35% EASY, 45% MEDIUM, 20% HARD — fixed distribution
     public Difficulty getDifficultyForLevel(int level) {
-        if (wordsCleared < 15) {
+        int roll = new Random().nextInt(100);
+        if (roll < 35) {
             return Difficulty.EASY;
-        } else if (wordsCleared < 35) {
+        } else if (roll < 80) {
             return Difficulty.MEDIUM;
         } else {
             return Difficulty.HARD;

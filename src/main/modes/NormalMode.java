@@ -2,6 +2,7 @@ package main.modes;
 
 import main.engine.GameSession;
 import main.gameplay.Word;
+import java.util.Random;
 
 public class NormalMode implements GameMode {
 
@@ -27,11 +28,14 @@ public class NormalMode implements GameMode {
         return Math.max(rate, 0.8);
     }
 
-    // Levels 1-3: EASY, Levels 4-6: MEDIUM, Levels 7+: HARD.
+    // Progressive difficulty: starts mostly EASY, by level 10 no EASY words.
     public Difficulty getDifficultyForLevel(int level) {
-        if (level <= 3) {
+        int easyChance = Math.max(0, 70 - (level - 1) * 8);
+        int hardChance = Math.min(55, 5 + (level - 1) * 6);
+        int roll = new Random().nextInt(100);
+        if (roll < easyChance) {
             return Difficulty.EASY;
-        } else if (level <= 6) {
+        } else if (roll < 100 - hardChance) {
             return Difficulty.MEDIUM;
         } else {
             return Difficulty.HARD;

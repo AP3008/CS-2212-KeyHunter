@@ -2,6 +2,7 @@ package main.modes;
 
 import main.engine.GameSession;
 import main.gameplay.Word;
+import java.util.Random;
 
 public class TimedMode implements GameMode {
 
@@ -17,7 +18,7 @@ public class TimedMode implements GameMode {
 
     // Lives don't matter in timed mode — player just types until time runs out
     public int getInitialLives() {
-        return Integer.MAX_VALUE;
+        return 100;
     }
 
     // Consistent spawn rate stays at 2.5 seconds regardless of level
@@ -25,12 +26,18 @@ public class TimedMode implements GameMode {
         return 2.5;
     }
 
-    // Difficulty stays at MEDIUM throughout — timed mode is about speed, not scaling
+    // 35% EASY, 45% MEDIUM, 20% HARD — fixed distribution
     public Difficulty getDifficultyForLevel(int level) {
-        return Difficulty.MEDIUM;
+        int roll = new Random().nextInt(100);
+        if (roll < 35) {
+            return Difficulty.EASY;
+        } else if (roll < 80) {
+            return Difficulty.MEDIUM;
+        } else {
+            return Difficulty.HARD;
+        }
     }
 
-    // No mode-specific action needed — scoring is handled by ScoreManager in GameEngine
     public void onWordCorrect(GameSession session, Word word) {
         // Nothing — ScoreManager handles points
     }
