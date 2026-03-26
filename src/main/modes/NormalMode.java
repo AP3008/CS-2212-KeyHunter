@@ -3,55 +3,54 @@ package main.modes;
 import main.engine.GameSession;
 import main.gameplay.Word;
 
-public class NormalMode implements GameMode{
+public class NormalMode implements GameMode {
 
     private int wordsClearedThisLevel;
     private int wordsRequiredPerLevel;
 
-    public NormalMode(int wordsRequiredPerLevel){
-        this.wordsClearedThisLevel = wordsRequiredPerLevel;
+    public NormalMode(int wordsRequiredPerLevel) {
+        this.wordsRequiredPerLevel = wordsRequiredPerLevel;
+        this.wordsClearedThisLevel = 0;
     }
 
-    @Override
     public ModeType getType() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return ModeType.NORMAL;
     }
 
-    @Override
     public int getInitialLives() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return 3;
     }
 
-    @Override
-    public Difficulty getDifficultyForLevel() {
-        throw new UnsupportedOperationException("Not supported yet.");
+    // Returns spawn rate in intervals based of the level, but never goes below 0.8 seconds 
+    public double getSpawnRate(int level) {
+        double rate = 3.0 - (level - 1) * 0.3;
+        return Math.max(rate, 0.8);
     }
 
-    public void onWordCorrect(Object session, Object word) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    // Levels 1-3: EASY, Levels 4-6: MEDIUM, Levels 7+: HARD.
+    public Difficulty getDifficultyForLevel(int level) {
+        if (level <= 3) {
+            return Difficulty.EASY;
+        } else if (level <= 6) {
+            return Difficulty.MEDIUM;
+        } else {
+            return Difficulty.HARD;
+        }
     }
 
-    public void onWordIncorrect(Object session, Object word) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    public boolean isSessionComplete(Object session) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
     public void onWordCorrect(GameSession session, Word word) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        wordsClearedThisLevel++;
+        if (wordsClearedThisLevel >= wordsRequiredPerLevel) {
+            session.advanceLevel();
+            wordsClearedThisLevel = 0;
+        }
     }
 
-    @Override
     public void onWordIncorrect(GameSession session, Word word) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        session.loseLife();
     }
 
-    @Override
     public boolean isSessionComplete(GameSession session) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return session.getLives() <= 0;
     }
-
 }
