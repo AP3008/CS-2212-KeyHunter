@@ -30,7 +30,7 @@ public class AccuracyTracker {
     }
 
     public double getAccuracyPercent(){
-        return 100 * (double)(correctChars/typedChars);
+        return 100.0 * (correctChars/typedChars);
     }
 
     public int getErrorCount(){
