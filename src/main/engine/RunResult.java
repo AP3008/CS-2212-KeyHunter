@@ -33,4 +33,16 @@ public class RunResult {
     public double getAccuracyPercent(){
         return accuracyPercent; 
     }
+
+    public int getErrors(){
+        return errors; 
+    } 
+
+    public int getDurationInSeconds(){
+        return durationSeconds; 
+    }
+
+    public int getLevelReached(){
+        return levelReached; 
+    }
 }
