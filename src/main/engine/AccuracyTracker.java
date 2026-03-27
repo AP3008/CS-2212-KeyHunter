@@ -42,6 +42,10 @@ public class AccuracyTracker {
     }
 
     public void recordWordIncorrect(){
-        wordsCorrect -= 1; 
+        wordsCorrect -= 1;
+    }
+
+    public int getWordsCorrect(){
+        return wordsCorrect;
     }
 }

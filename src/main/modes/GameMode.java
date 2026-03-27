@@ -10,5 +10,6 @@ public interface GameMode {
     public void onWordCorrect(GameSession session, Word word);
     public void onWordIncorrect(GameSession session, Word word);
     public boolean isSessionComplete(GameSession session);
-    public double getSpawnRate(int level); 
+    public double getSpawnRate(int level);
+    public WordBatchConfig getWordBatchConfig(int level);
 }

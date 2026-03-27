@@ -7,11 +7,17 @@ import java.util.Random;
 public class NormalMode implements GameMode {
 
     private int wordsClearedThisLevel;
-    private int wordsRequiredPerLevel;
+    private int baseWordsRequired;
+    private int wordsIncrementPerLevel;
 
-    public NormalMode(int wordsRequiredPerLevel) {
-        this.wordsRequiredPerLevel = wordsRequiredPerLevel;
+    public NormalMode(int baseWordsRequired, int wordsIncrementPerLevel) {
+        this.baseWordsRequired = baseWordsRequired;
+        this.wordsIncrementPerLevel = wordsIncrementPerLevel;
         this.wordsClearedThisLevel = 0;
+    }
+
+    public int getWordsRequiredForLevel(int level) {
+        return baseWordsRequired + (level - 1) * wordsIncrementPerLevel;
     }
 
     public ModeType getType() {
@@ -44,7 +50,7 @@ public class NormalMode implements GameMode {
 
     public void onWordCorrect(GameSession session, Word word) {
         wordsClearedThisLevel++;
-        if (wordsClearedThisLevel >= wordsRequiredPerLevel) {
+        if (wordsClearedThisLevel >= getWordsRequiredForLevel(session.getLevel())) {
             session.advanceLevel();
             wordsClearedThisLevel = 0;
         }
@@ -56,5 +62,13 @@ public class NormalMode implements GameMode {
 
     public boolean isSessionComplete(GameSession session) {
         return session.getLives() <= 0;
+    }
+
+    public WordBatchConfig getWordBatchConfig(int level) {
+        int count = getWordsRequiredForLevel(level);
+        int easyPct = Math.max(0, 70 - (level - 1) * 8);
+        int hardPct = Math.min(55, 5 + (level - 1) * 6);
+        int mediumPct = 100 - easyPct - hardPct;
+        return new WordBatchConfig(count, easyPct, mediumPct, hardPct);
     }
 }

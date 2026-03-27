@@ -50,4 +50,8 @@ public class EndlessMode implements GameMode {
     public boolean isSessionComplete(GameSession session) {
         return session.getLives() <= 0;
     }
+
+    public WordBatchConfig getWordBatchConfig(int level) {
+        return new WordBatchConfig(30, 35, 45, 20);
+    }
 }
