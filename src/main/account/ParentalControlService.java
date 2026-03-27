@@ -1,3 +1,6 @@
+package main.account;
+import persistence.HighScoreTable;
+
 public class ParentalControlService {
 
     private String pin;

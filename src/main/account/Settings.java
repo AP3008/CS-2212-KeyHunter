@@ -1,3 +1,5 @@
+package main.account;
+
 public class Settings {
     
     private boolean musicEnabled;
