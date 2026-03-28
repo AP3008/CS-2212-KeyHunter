@@ -16,6 +16,7 @@ public class AccountManager {
 
     /** Constructs AccountManager with an empty accounts map. */
     public AccountManager() {
+        //TODO: Use persistence to populate hashmap w/ players. 
         this.accounts = new HashMap<>();
         this.currentPlayer = null;
     }

@@ -45,4 +45,8 @@ public class RunResult {
     public int getLevelReached(){
         return levelReached; 
     }
+
+    public ModeType getMode(){
+        return modeType; 
+    }
 }
