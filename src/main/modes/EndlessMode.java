@@ -2,54 +2,56 @@ package main.modes;
 
 import main.engine.GameSession;
 import main.gameplay.Word;
-import main.modes.ModeType;
+import java.util.Random;
 
-public class EndlessMode implements GameMode{
+public class EndlessMode implements GameMode {
 
-    public EndlessMode(){
-        
+    private int wordsCleared;
+
+    public EndlessMode() {
+        this.wordsCleared = 0;
     }
 
-    @Override
     public ModeType getType() {
-        
+        return ModeType.ENDLESS;
     }
 
-    @Override
     public int getInitialLives() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return 3;
     }
 
-    @Override
-    public Difficulty getDifficultyForLevel() {
-        throw new UnsupportedOperationException("Not supported yet.");
+    // though the interface takes in a level for endless mode we don't use it. 
+    // the spawn rate just progressively harder for each word cleared.
+    public double getSpawnRate(int level) {
+        double rate = 3.0 - (wordsCleared / 15) * 0.15;
+        return Math.max(rate, 0.5);
     }
 
-    public void onWordCorrect(Object session, Object word) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    // 35% EASY, 45% MEDIUM, 20% HARD — fixed distribution
+    public Difficulty getDifficultyForLevel(int level) {
+        int roll = new Random().nextInt(100);
+        if (roll < 35) {
+            return Difficulty.EASY;
+        } else if (roll < 80) {
+            return Difficulty.MEDIUM;
+        } else {
+            return Difficulty.HARD;
+        }
     }
 
-    public void onWordIncorrect(Object session, Object word) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    public boolean isSessionComplete(Object session) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
     public void onWordCorrect(GameSession session, Word word) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        wordsCleared++;
     }
 
-    @Override
     public void onWordIncorrect(GameSession session, Word word) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        session.loseLife();
     }
 
-    @Override
     public boolean isSessionComplete(GameSession session) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return session.getLives() <= 0;
     }
-    
+
+    public WordBatchConfig getWordBatchConfig(int level) {
+        return new WordBatchConfig(30, 35, 45, 20);
+    }
 }

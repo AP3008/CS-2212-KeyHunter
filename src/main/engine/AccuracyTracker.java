@@ -30,7 +30,8 @@ public class AccuracyTracker {
     }
 
     public double getAccuracyPercent(){
-        return 100 * (double)(correctChars/typedChars);
+        if (typedChars == 0) return 0.0;
+        return 100.0 * correctChars / typedChars;
     }
 
     public int getErrorCount(){
@@ -42,6 +43,10 @@ public class AccuracyTracker {
     }
 
     public void recordWordIncorrect(){
-        wordsCorrect -= 1; 
+        wordsCorrect -= 1;
+    }
+
+    public int getWordsCorrect(){
+        return wordsCorrect;
     }
 }

@@ -18,6 +18,7 @@ public class GameSession {
         this.player = player; 
         this.modeType = modeType; 
         level = startingLevel; 
+        this.state = GameState.RUNNING; 
     }
 
     public void addScore(int points){
@@ -65,8 +66,12 @@ public class GameSession {
         return this.score; 
     }
 
+    public void setLives(int lives){
+        this.lives = lives;
+    }
+
     public int getLives(){
-        return this.lives; 
+        return this.lives;
     }
 
     public int getLevel(){

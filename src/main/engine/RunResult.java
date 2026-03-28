@@ -16,6 +16,7 @@ public class RunResult {
         this.modeType = modeType; 
         this.score = score; 
         this.wpm = wpm; 
+        this.accuracyPercent = accuracyPercent; 
         this.errors = errors; 
         this.durationSeconds = durationSeconds; 
         this.levelReached = levelReached; 
@@ -31,5 +32,17 @@ public class RunResult {
 
     public double getAccuracyPercent(){
         return accuracyPercent; 
+    }
+
+    public int getErrors(){
+        return errors; 
+    } 
+
+    public int getDurationInSeconds(){
+        return durationSeconds; 
+    }
+
+    public int getLevelReached(){
+        return levelReached; 
     }
 }

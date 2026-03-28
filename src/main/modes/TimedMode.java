@@ -2,55 +2,56 @@ package main.modes;
 
 import main.engine.GameSession;
 import main.gameplay.Word;
+import java.util.Random;
 
-public class TimedMode implements GameMode{
+public class TimedMode implements GameMode {
 
     private int durationSeconds;
 
-    public TimedMode(int durationSeconds){
-        
+    public TimedMode(int durationSeconds) {
+        this.durationSeconds = durationSeconds;
     }
 
-    @Override
     public ModeType getType() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return ModeType.TIMED;
     }
 
-    @Override
+    // Lives don't matter in timed mode — player just types until time runs out
     public int getInitialLives() {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return 100;
     }
 
-    @Override
-    public Difficulty getDifficultyForLevel() {
-        throw new UnsupportedOperationException("Not supported yet.");
+    // Consistent spawn rate stays at 2.5 seconds regardless of level
+    public double getSpawnRate(int level) {
+        return 2.5;
     }
 
-    public void onWordCorrect(Object session, Object word) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    // 35% EASY, 45% MEDIUM, 20% HARD — fixed distribution
+    public Difficulty getDifficultyForLevel(int level) {
+        int roll = new Random().nextInt(100);
+        if (roll < 35) {
+            return Difficulty.EASY;
+        } else if (roll < 80) {
+            return Difficulty.MEDIUM;
+        } else {
+            return Difficulty.HARD;
+        }
     }
 
-    public void onWordIncorrect(Object session, Object word) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    public boolean isSessionComplete(Object session) {
-        throw new UnsupportedOperationException("Not supported yet.");
-    }
-
-    @Override
     public void onWordCorrect(GameSession session, Word word) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        // Nothing — ScoreManager handles points
     }
 
-    @Override
     public void onWordIncorrect(GameSession session, Word word) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        // Nothing — no lives to lose in timed mode
+        // Everything will be handled by scoring manager
     }
 
-    @Override
     public boolean isSessionComplete(GameSession session) {
-        
+        return session.getElapsedTime() >= durationSeconds * 1000L;
     }
-    
+
+    public WordBatchConfig getWordBatchConfig(int level) {
+        return new WordBatchConfig(30, 35, 45, 20);
+    }
 }
