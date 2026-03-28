@@ -1,0 +1,53 @@
+[
+  {
+    "username": "Adam",
+    "password": "password123",
+    "stats": {
+      "averageWPM": 11.80327868852459,
+      "peakWPM": 11.80327868852459,
+      "overallAccuracy": 100.0,
+      "totalWordsCorrect": 12,
+      "totalSessions": 1
+    },
+    "unlockedLevels": [1],
+    "settings": {
+      "volume": 3,
+      "musicEnabled": true,
+      "soundEffectsEnabled": false
+    }
+  },
+  {
+    "username": "q",
+    "password": "widk",
+    "stats": {
+      "averageWPM": 0.0,
+      "peakWPM": 0.0,
+      "overallAccuracy": 0.0,
+      "totalWordsCorrect": 0,
+      "totalSessions": 0
+    },
+    "unlockedLevels": [1],
+    "settings": {
+      "volume": 5,
+      "musicEnabled": true,
+      "soundEffectsEnabled": true
+    }
+  },
+  {
+    "username": "Garbv",
+    "password": "fuckItypod",
+    "stats": {
+      "averageWPM": 0.0,
+      "peakWPM": 0.0,
+      "overallAccuracy": 0.0,
+      "totalWordsCorrect": 0,
+      "totalSessions": 0
+    },
+    "unlockedLevels": [1],
+    "settings": {
+      "volume": 5,
+      "musicEnabled": true,
+      "soundEffectsEnabled": true
+    }
+  }
+]

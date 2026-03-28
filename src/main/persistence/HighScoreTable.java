@@ -58,6 +58,10 @@ public class HighScoreTable {
         return topScores;
     }
 
+    public List<HighScoreEntry> getAllEntries() {
+        return new ArrayList<>(entries);
+    }
+
     public void reset() {
         this.entries.clear();
     }

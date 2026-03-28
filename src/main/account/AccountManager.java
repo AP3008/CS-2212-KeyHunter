@@ -1,11 +1,16 @@
 package main.account;
 
+import main.persistence.PersistenceService;
+
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
  * Manages all player accounts in KeyHunter.
- * Handles login, account creation, and stat resets.
+ * Handles login, account creation, password resets, and stat resets.
+ * Integrates with PersistenceService to save/load accounts from JSON.
  * @author Jaideep Singh
  * @see PlayerProfile
  * @see PlayerStats
@@ -13,18 +18,36 @@ import java.util.Map;
 public class AccountManager {
     private Map<String, PlayerProfile> accounts;
     private PlayerProfile currentPlayer;
+    private PersistenceService persistence;
 
-    /** Constructs AccountManager with an empty accounts map. */
-    public AccountManager() {
-        //TODO: Use persistence to populate hashmap w/ players. 
+    public AccountManager(PersistenceService persistence) {
+        this.persistence = persistence;
         this.accounts = new HashMap<>();
         this.currentPlayer = null;
+        loadAll();
+    }
+
+    /** Loads all player profiles from disk into the accounts map. */
+    public void loadAll() {
+        List<PlayerProfile> players = persistence.loadPlayers();
+        accounts.clear();
+        for (PlayerProfile p : players) {
+            accounts.put(p.getUsername(), p);
+        }
+    }
+
+    /** Saves all player profiles to disk. */
+    public void saveAll() {
+        persistence.savePlayers(new ArrayList<>(accounts.values()));
     }
 
     /** @param username the username @param password the password @return true if login succeeded */
     public boolean login(String username, String password) {
         PlayerProfile p = accounts.get(username);
-        if (p != null && p.getPassword().equals(password)) { currentPlayer = p; return true; }
+        if (p != null && p.getPassword().equals(password)) {
+            currentPlayer = p;
+            return true;
+        }
         return false;
     }
 
@@ -32,17 +55,48 @@ public class AccountManager {
     public boolean createAccount(String username, String password) {
         if (accounts.containsKey(username)) return false;
         accounts.put(username, new PlayerProfile(username, password));
+        saveAll();
         return true;
     }
 
-    /** Resets a player stats. Triggered by ParentalControlService. @param username player to reset */
+    /** Finds a player profile by username. @return the profile, or null if not found */
+    public PlayerProfile findPlayer(String username) {
+        return accounts.get(username);
+    }
+
+    /** Resets a player's password. @param username player to update @param newPassword new password */
+    public void resetPassword(String username, String newPassword) {
+        PlayerProfile p = accounts.get(username);
+        if (p != null) {
+            p.setPassword(newPassword);
+            saveAll();
+        }
+    }
+
+    /** Resets a player's stats. Triggered by ParentalControlService. @param username player to reset */
     public void resetStats(String username) {
-        if (accounts.containsKey(username)) accounts.get(username).getStats().resetStats();
+        if (accounts.containsKey(username)) {
+            accounts.get(username).getStats().resetStats();
+            saveAll();
+        }
+    }
+
+    /** Deletes an account. @param username account to remove */
+    public void deleteAccount(String username) {
+        accounts.remove(username);
+        if (currentPlayer != null && currentPlayer.getUsername().equals(username)) {
+            currentPlayer = null;
+        }
+        saveAll();
     }
 
     /** @return currently logged in player, or null */
-    public PlayerProfile getCurrentPlayer() { return currentPlayer; }
+    public PlayerProfile getCurrentPlayer() {
+        return currentPlayer;
+    }
 
-    /** @return all accounts, used by PersistenceService to save players.json */
-    public Map<String, PlayerProfile> getAllAccounts() { return accounts; }
+    /** @return all accounts map, used by PersistenceService to save players.json */
+    public Map<String, PlayerProfile> getAllAccounts() {
+        return accounts;
+    }
 }

@@ -12,6 +12,7 @@ import main.modes.ModeType;
 import main.modes.NormalMode;
 import main.modes.TimedMode;
 import main.modes.WordBatchConfig;
+import main.persistence.HighScoreEntry;
 import main.persistence.HighScoreTable;
 import main.persistence.PersistenceService;
 
@@ -152,11 +153,40 @@ public class GameEngine {
         double elapsedMinutes = session.getElapsedTime() / 60000.0;
         double wpm = (elapsedMinutes > 0) ? accuracyTracker.getWordsCorrect() / elapsedMinutes : 0;
         RunResult result = session.createRunResult(wpm, accuracyTracker);
+
+        // Update player stats
+        PlayerProfile player = session.getPlayer();
+        if (player != null) {
+            player.getStats().updateStats(
+                result.getWpm(),
+                result.getAccuracyPercent(),
+                accuracyTracker.getWordsCorrect()
+            );
+        }
+
+        // Record high score
+        if (highScoreTable != null && player != null) {
+            HighScoreEntry entry = new HighScoreEntry(
+                player.getUsername(),
+                result.getScore(),
+                session.getModeType(),
+                System.currentTimeMillis()
+            );
+            highScoreTable.record(session.getModeType(), entry);
+        }
+
+        // Save high scores to disk
+        if (persistence != null && highScoreTable != null) {
+            persistence.saveHighScores(highScoreTable);
+        }
+
         return result;
     }
 
     public void saveProgress() {
-        // Delegates to persistence service when implemented
+        if (persistence != null && highScoreTable != null) {
+            persistence.saveHighScores(highScoreTable);
+        }
     }
 
     public GameSession getSession() {

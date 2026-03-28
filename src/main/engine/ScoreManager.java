@@ -13,7 +13,8 @@ public class ScoreManager {
     }
     
     public void applyCorrectWord(GameSession session, Word word){
-        int points = this.pointsPerChar * word.getText().length(); 
+        int points = this.pointsPerChar * word.getText().length();
+        if (doublePointsActive) points *= 2;
         session.addScore(points);
     }
 

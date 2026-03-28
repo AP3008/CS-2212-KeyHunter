@@ -31,7 +31,7 @@ public class ParentalControlService {
     public void resetPlayerStats(String username) {
         PlayerProfile profile = accountManager.findPlayer(username);
         if (profile != null) {
-            profile.getStats().reset();
+            profile.getStats().resetStats();
             accountManager.saveAll();
         }
     }
