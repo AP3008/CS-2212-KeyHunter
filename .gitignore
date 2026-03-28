@@ -3,5 +3,6 @@
 PLAN.md
 GameSimulator.java
 out/
+data/
 TestRunner.java
 InteractiveTest.java
