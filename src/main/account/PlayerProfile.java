@@ -1,5 +1,3 @@
-package main.account;
-
 import java.util.List;
 
 public class PlayerProfile {
