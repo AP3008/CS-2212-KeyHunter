@@ -1,5 +1,5 @@
 package main.persistence;
-import modes.ModeType;
+import main.modes.ModeType;
 
 public class HighScoreEntry {
     private String username;

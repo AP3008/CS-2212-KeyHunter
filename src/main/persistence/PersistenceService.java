@@ -1,5 +1,5 @@
 package main.persistence;
-import account.PlayerProfile;
+import main.account.PlayerProfile;
 
 public class PersistenceService {
     private String playersFilePath;

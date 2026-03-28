@@ -1,3 +1,4 @@
+package main.account; 
 import java.util.List;
 
 public class PlayerProfile {
@@ -22,7 +23,7 @@ public class PlayerProfile {
         return this.password.equals(password);
     }
     public void setPassword(String newPassword) {
-        this.password = newPassword
+        this.password = newPassword; 
     }
     public PlayerStats getStats() {
         return stats;

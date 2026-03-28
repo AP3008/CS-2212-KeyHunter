@@ -1,5 +1,5 @@
 package main.account;
-import persistence.HighScoreTable;
+import main.persistence.HighScoreTable;
 
 public class ParentalControlService {
 

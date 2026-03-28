@@ -3,7 +3,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import modes.ModeType;
+import main.modes.ModeType;
 
 public class HighScoreTable {
     private List<HighScoreEntry> entries;
