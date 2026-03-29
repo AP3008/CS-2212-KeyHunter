@@ -48,6 +48,7 @@ public class GameEngine {
         session.setTimeMili(System.currentTimeMillis());
         targetManager.reset();
         accuracyTracker.reset();
+        scoreManager.reset();
         generateAndLoadQueue();
     }
 
@@ -83,6 +84,7 @@ public class GameEngine {
                 if (target.isCompleted()) {
                     accuracyTracker.recordWordCorrect();
                     scoreManager.applyCorrectWord(session, target.getWord());
+                    scoreManager.recordCorrectWord();
                     int levelBefore = session.getLevel();
                     mode.onWordCorrect(session, target.getWord());
                     if (session.getLevel() != levelBefore) {
@@ -106,6 +108,7 @@ public class GameEngine {
         session.setElapsedTime(elapsed + (long)(deltaSeconds * 1000));
 
         targetManager.update(deltaSeconds);
+        scoreManager.update(deltaSeconds);
 
         // Check for escaped targets
         List<WordTarget> escaped = new ArrayList<>();
@@ -116,6 +119,7 @@ public class GameEngine {
         }
         for (WordTarget target : escaped) {
             scoreManager.applyMistake(session);
+            scoreManager.resetStreak();
             mode.onWordIncorrect(session, target.getWord());
             targetManager.removeTarget(target);
         }
