@@ -12,6 +12,7 @@ import java.util.List;
 /**
  * Handles saving and loading player profiles and high scores to/from JSON files.
  * Uses only standard Java I/O (no external libraries).
+ * @author Adam
  */
 public class PersistenceService {
     private String playersFilePath;
@@ -56,8 +57,7 @@ public class PersistenceService {
         writeFile(playersFilePath, sb.toString());
     }
 
-    // ── High Scores ─────────────────────────────────────────────
-
+// Loads in highscores
     public HighScoreTable loadHighScores() {
         HighScoreTable table = new HighScoreTable();
         String json = readFile(highScoresFilePath);
@@ -90,7 +90,7 @@ public class PersistenceService {
         writeFile(highScoresFilePath, sb.toString());
     }
 
-    // ── JSON Serialization ──────────────────────────────────────
+// Helper function 
 
     private String playerProfileToJson(PlayerProfile p) {
         PlayerStats s = p.getStats();
@@ -141,7 +141,7 @@ public class PersistenceService {
         return sb.toString();
     }
 
-    // ── JSON Parsing ────────────────────────────────────────────
+ // Private helpers to parse json 
 
     private PlayerProfile parsePlayerProfile(String json) {
         String username = getJsonString(json, "username");
@@ -199,7 +199,6 @@ public class PersistenceService {
         return new HighScoreEntry(username, score, modeType, timestamp);
     }
 
-    // ── JSON Utility Methods ────────────────────────────────────
 
     private String getJsonString(String json, String key) {
         String search = "\"" + key + "\"";
@@ -314,7 +313,7 @@ public class PersistenceService {
         return s.replace("\\\"", "\"").replace("\\\\", "\\");
     }
 
-    // ── File I/O ────────────────────────────────────────────────
+// Reading / Writing File functions
 
     private String readFile(String path) {
         File file = new File(path);
