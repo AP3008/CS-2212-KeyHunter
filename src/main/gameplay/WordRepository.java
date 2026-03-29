@@ -70,6 +70,8 @@ public class WordRepository {
 
     public Queue<Word> generateWordList(WordBatchConfig config) {
         int total = config.getCount();
+        if (total <= 0) return new LinkedList<>();
+
         int easyCount = total * config.getEasyPercent() / 100;
         int hardCount = total * config.getHardPercent() / 100;
         int mediumCount = total - easyCount - hardCount;
@@ -78,6 +80,8 @@ public class WordRepository {
         result.addAll(pickWords(easyWords, easyCount));
         result.addAll(pickWords(mediumWords, mediumCount));
         result.addAll(pickWords(hardWords, hardCount));
+
+        if (result.isEmpty()) return new LinkedList<>();
 
         Collections.shuffle(result, random);
         eliminateConsecutiveDuplicates(result);

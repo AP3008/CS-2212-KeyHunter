@@ -23,7 +23,7 @@ public class PersistenceService {
         this.highScoresFilePath = highScoresFilePath;
     }
 
-    // ── Player Profiles ─────────────────────────────────────────
+// Reading in player profile 
 
     public List<PlayerProfile> loadPlayers() {
         List<PlayerProfile> players = new ArrayList<>();
@@ -90,7 +90,7 @@ public class PersistenceService {
         writeFile(highScoresFilePath, sb.toString());
     }
 
-// Helper function 
+// Helper function so we can write the json. 
 
     private String playerProfileToJson(PlayerProfile p) {
         PlayerStats s = p.getStats();

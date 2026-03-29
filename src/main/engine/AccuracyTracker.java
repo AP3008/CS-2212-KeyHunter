@@ -43,7 +43,9 @@ public class AccuracyTracker {
     }
 
     public void recordWordIncorrect(){
-        wordsCorrect -= 1;
+        if (wordsCorrect > 0) {
+            wordsCorrect -= 1;
+        }
     }
 
     public int getWordsCorrect(){
