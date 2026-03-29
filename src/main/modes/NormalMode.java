@@ -52,12 +52,20 @@ public class NormalMode implements GameMode {
         wordsClearedThisLevel++;
         if (wordsClearedThisLevel >= getWordsRequiredForLevel(session.getLevel())) {
             session.advanceLevel();
+            session.getPlayer().unlockLevel(session.getLevel());
             wordsClearedThisLevel = 0;
         }
     }
 
     public void onWordIncorrect(GameSession session, Word word) {
         session.loseLife();
+    }
+
+    // TTL scales with word length, gets tighter at higher levels
+    public double getTargetTTL(Word word, int level) {
+        double baseTTL = word.getText().length() * 0.8 + 2.0;
+        double multiplier = Math.max(0.7, 1.5 - (level - 1) * 0.09);
+        return baseTTL * multiplier;
     }
 
     public boolean isSessionComplete(GameSession session) {

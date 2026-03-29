@@ -5,12 +5,16 @@ public class WordTarget{
     private int progressIndex;
     private double speed;
     private boolean escaped;
-    
-    public WordTarget(Word word, double speed) {
+    private double timeAlive;
+    private double ttl;
+
+    public WordTarget(Word word, double speed, double ttl) {
         this.word = word;
         this.speed = speed;
+        this.ttl = ttl;
         this.progressIndex = 0;
         this.escaped = false;
+        this.timeAlive = 0.0;
     }
 
     public Word getWord() {
@@ -41,5 +45,20 @@ public class WordTarget{
 
     public boolean isCompleted(){
         return progressIndex >= word.getText().length();
+    }
+
+    public void update(double deltaSeconds) {
+        timeAlive += deltaSeconds;
+        if (timeAlive >= ttl && !escaped) {
+            markEscaped();
+        }
+    }
+
+    public double getTimeAlive() {
+        return timeAlive;
+    }
+
+    public double getTtl() {
+        return ttl;
     }
 }

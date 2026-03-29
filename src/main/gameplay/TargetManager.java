@@ -24,6 +24,9 @@ public class TargetManager {
 
     public void update(double deltaSeconds) {
         timeSinceLastSpawn += deltaSeconds;
+        for (WordTarget target : activeTargets) {
+            target.update(deltaSeconds);
+        }
     }
 
     public double getTimeSinceLastSpawn() {

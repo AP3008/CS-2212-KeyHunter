@@ -130,7 +130,8 @@ public class GameEngine {
             Word word = targetManager.pollNextWord();
             if (word != null) {
                 double speed = 1.0;
-                targetManager.spawnTarget(new WordTarget(word, speed));
+                double ttl = mode.getTargetTTL(word, session.getLevel());
+                targetManager.spawnTarget(new WordTarget(word, speed, ttl));
             }
         }
 
