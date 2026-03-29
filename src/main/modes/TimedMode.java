@@ -57,7 +57,4 @@ public class TimedMode implements GameMode {
         return session.getElapsedTime() >= durationSeconds * 1000L;
     }
 
-    public WordBatchConfig getWordBatchConfig(int level) {
-        return new WordBatchConfig(30, 35, 45, 20);
-    }
 }

@@ -72,11 +72,4 @@ public class NormalMode implements GameMode {
         return session.getLives() <= 0;
     }
 
-    public WordBatchConfig getWordBatchConfig(int level) {
-        int count = getWordsRequiredForLevel(level);
-        int easyPct = Math.max(0, 70 - (level - 1) * 8);
-        int hardPct = Math.min(55, 5 + (level - 1) * 6);
-        int mediumPct = 100 - easyPct - hardPct;
-        return new WordBatchConfig(count, easyPct, mediumPct, hardPct);
-    }
 }

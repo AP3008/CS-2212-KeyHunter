@@ -12,5 +12,4 @@ public interface GameMode {
     public boolean isSessionComplete(GameSession session);
     public double getSpawnRate(int level);
     public double getTargetTTL(Word word, int level);
-    public WordBatchConfig getWordBatchConfig(int level);
 }

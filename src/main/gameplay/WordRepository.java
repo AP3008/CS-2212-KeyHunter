@@ -1,16 +1,12 @@
 package main.gameplay;
 
 import main.modes.Difficulty;
-import main.modes.WordBatchConfig;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.Queue;
 import java.util.Random;
 
 public class WordRepository {
@@ -66,53 +62,5 @@ public class WordRepository {
 
         if (targetList.isEmpty()) return null;
         return targetList.get(random.nextInt(targetList.size()));
-    }
-
-    public Queue<Word> generateWordList(WordBatchConfig config) {
-        int total = config.getCount();
-        if (total <= 0) return new LinkedList<>();
-
-        int easyCount = total * config.getEasyPercent() / 100;
-        int hardCount = total * config.getHardPercent() / 100;
-        int mediumCount = total - easyCount - hardCount;
-
-        List<Word> result = new ArrayList<>();
-        result.addAll(pickWords(easyWords, easyCount));
-        result.addAll(pickWords(mediumWords, mediumCount));
-        result.addAll(pickWords(hardWords, hardCount));
-
-        if (result.isEmpty()) return new LinkedList<>();
-
-        Collections.shuffle(result, random);
-        eliminateConsecutiveDuplicates(result);
-
-        return new LinkedList<>(result);
-    }
-
-    private List<Word> pickWords(List<Word> pool, int count) {
-        if (count <= 0 || pool.isEmpty()) return new ArrayList<>();
-
-        List<Word> shuffled = new ArrayList<>(pool);
-        Collections.shuffle(shuffled, random);
-
-        List<Word> picked = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            picked.add(shuffled.get(i % shuffled.size()));
-        }
-        return picked;
-    }
-
-    private void eliminateConsecutiveDuplicates(List<Word> list) {
-        for (int i = 1; i < list.size(); i++) {
-            if (list.get(i).getText().equals(list.get(i - 1).getText())) {
-                // Find a non-duplicate later in the list to swap with
-                for (int j = i + 1; j < list.size(); j++) {
-                    if (!list.get(j).getText().equals(list.get(i - 1).getText())) {
-                        Collections.swap(list, i, j);
-                        break;
-                    }
-                }
-            }
-        }
     }
 }

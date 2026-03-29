@@ -11,14 +11,12 @@ import main.modes.GameMode;
 import main.modes.ModeType;
 import main.modes.NormalMode;
 import main.modes.TimedMode;
-import main.modes.WordBatchConfig;
 import main.persistence.HighScoreEntry;
 import main.persistence.HighScoreTable;
 import main.persistence.PersistenceService;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Queue;
 
 public class GameEngine {
     private GameSession session;
@@ -39,7 +37,7 @@ public class GameEngine {
         this.targetManager = new TargetManager();
     }
 
-    //Starting new session for this object
+    // Starting new session for this object
     public void startNewSession(PlayerProfile player, ModeType modeType, int startingLevel) {
         this.mode = createMode(modeType);
         this.session = new GameSession(player, modeType, startingLevel);
@@ -49,13 +47,6 @@ public class GameEngine {
         targetManager.reset();
         accuracyTracker.reset();
         scoreManager.reset();
-        generateAndLoadQueue();
-    }
-
-    private void generateAndLoadQueue() {
-        WordBatchConfig config = mode.getWordBatchConfig(session.getLevel());
-        Queue<Word> words = wordRepository.generateWordList(config);
-        targetManager.loadQueue(words);
     }
 
     // Creates the correct GameMode implementation based on ModeType
@@ -85,11 +76,7 @@ public class GameEngine {
                     accuracyTracker.recordWordCorrect();
                     scoreManager.applyCorrectWord(session, target.getWord());
                     scoreManager.recordCorrectWord();
-                    int levelBefore = session.getLevel();
                     mode.onWordCorrect(session, target.getWord());
-                    if (session.getLevel() != levelBefore) {
-                        generateAndLoadQueue();
-                    }
                     targetManager.removeTarget(target);
                 }
                 return;
@@ -124,14 +111,10 @@ public class GameEngine {
             targetManager.removeTarget(target);
         }
 
-        // Refill queue if running low (for endless/timed modes with no level transitions)
-        if (targetManager.getQueueSize() <= 5) {
-            generateAndLoadQueue();
-        }
-
-        // Spawn new target if enough time has passed
+        // Spawn new target on-demand if enough time has passed
         if (targetManager.getTimeSinceLastSpawn() >= mode.getSpawnRate(session.getLevel())) {
-            Word word = targetManager.pollNextWord();
+            Difficulty diff = mode.getDifficultyForLevel(session.getLevel());
+            Word word = wordRepository.getRandomWord(diff);
             if (word != null) {
                 double speed = 1.0;
                 double ttl = mode.getTargetTTL(word, session.getLevel());
@@ -210,6 +193,10 @@ public class GameEngine {
 
     public AccuracyTracker getAccuracyTracker() {
         return accuracyTracker;
+    }
+
+    public ScoreManager getScoreManager() {
+        return scoreManager;
     }
 
     public GameMode getMode() {
