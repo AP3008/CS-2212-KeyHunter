@@ -37,6 +37,9 @@ public class PlayerProfile {
     }
 
     public PlayerStats getStats() {
+        if (stats == null) {
+            stats = new PlayerStats();
+        }
         return stats;
     }
 
@@ -63,6 +66,9 @@ public class PlayerProfile {
     }
 
     public Settings getSettings() {
+        if (settings == null) {
+            settings = new Settings();
+        }
         return settings;
     }
 
