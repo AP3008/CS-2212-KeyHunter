@@ -137,6 +137,7 @@ public class GameEngine {
         // Check if the mode says the session is over
         if (mode.isSessionComplete(session)) {
             session.setState(GameState.GAME_OVER);
+            targetManager.clearAll();
         }
     }
 
@@ -154,6 +155,7 @@ public class GameEngine {
 
     public RunResult endSession() {
         session.setState(GameState.GAME_OVER);
+        targetManager.clearAll();
         double elapsedMinutes = session.getElapsedTime() / 60000.0;
         double wpm = (elapsedMinutes > 0) ? accuracyTracker.getWordsCorrect() / elapsedMinutes : 0;
         RunResult result = session.createRunResult(wpm, accuracyTracker);
