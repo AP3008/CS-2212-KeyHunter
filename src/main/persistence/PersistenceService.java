@@ -33,7 +33,9 @@ public class PersistenceService {
         // Parse the top-level JSON array of player objects
         json = json.trim();
         if (!json.startsWith("[")) return players;
-        json = json.substring(1, json.lastIndexOf(']')).trim();
+        int closingBracket = json.lastIndexOf(']');
+        if (closingBracket == -1) return players;
+        json = json.substring(1, closingBracket).trim();
         if (json.isEmpty()) return players;
 
         List<String> objects = splitJsonObjects(json);
@@ -65,7 +67,9 @@ public class PersistenceService {
 
         json = json.trim();
         if (!json.startsWith("[")) return table;
-        json = json.substring(1, json.lastIndexOf(']')).trim();
+        int closingBracket = json.lastIndexOf(']');
+        if (closingBracket == -1) return table;
+        json = json.substring(1, closingBracket).trim();
         if (json.isEmpty()) return table;
 
         List<String> objects = splitJsonObjects(json);
@@ -335,7 +339,10 @@ public class PersistenceService {
         File file = new File(path);
         File parent = file.getParentFile();
         if (parent != null && !parent.exists()) {
-            parent.mkdirs();
+            if (!parent.mkdirs()) {
+                System.err.println("Failed to create directory: " + parent.getAbsolutePath());
+                return;
+            }
         }
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
             writer.write(content);

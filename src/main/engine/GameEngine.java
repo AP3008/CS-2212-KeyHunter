@@ -141,11 +141,15 @@ public class GameEngine {
     }
 
     public void pause() {
-        session.setState(GameState.PAUSED);
+        if (session != null && session.getState() == GameState.RUNNING) {
+            session.setState(GameState.PAUSED);
+        }
     }
 
     public void resume() {
-        session.setState(GameState.RUNNING);
+        if (session != null && session.getState() == GameState.PAUSED) {
+            session.setState(GameState.RUNNING);
+        }
     }
 
     public RunResult endSession() {
