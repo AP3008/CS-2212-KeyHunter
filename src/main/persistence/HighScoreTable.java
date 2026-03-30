@@ -1,6 +1,5 @@
 package main.persistence;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 import main.modes.ModeType;
@@ -56,6 +55,10 @@ public class HighScoreTable {
         }
 
         return topScores;
+    }
+
+    public List<HighScoreEntry> getAllEntries() {
+        return new ArrayList<>(entries);
     }
 
     public void reset() {

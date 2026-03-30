@@ -1,5 +1,9 @@
 .vscode/
 .DS_Store
 PLAN.md
+*.class
 GameSimulator.java
 out/
+data/
+TestRunner.java
+InteractiveTest.java

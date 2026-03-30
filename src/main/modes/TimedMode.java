@@ -47,11 +47,14 @@ public class TimedMode implements GameMode {
         // Everything will be handled by scoring manager
     }
 
+    // Generous TTL since there are no life penalties in timed mode
+    public double getTargetTTL(Word word, int level) {
+        double baseTTL = word.getText().length() * 0.8 + 2.0;
+        return baseTTL * 1.2;
+    }
+
     public boolean isSessionComplete(GameSession session) {
         return session.getElapsedTime() >= durationSeconds * 1000L;
     }
 
-    public WordBatchConfig getWordBatchConfig(int level) {
-        return new WordBatchConfig(30, 35, 45, 20);
-    }
 }

@@ -11,13 +11,12 @@ import main.modes.GameMode;
 import main.modes.ModeType;
 import main.modes.NormalMode;
 import main.modes.TimedMode;
-import main.modes.WordBatchConfig;
+import main.persistence.HighScoreEntry;
 import main.persistence.HighScoreTable;
 import main.persistence.PersistenceService;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Queue;
 
 public class GameEngine {
     private GameSession session;
@@ -38,7 +37,7 @@ public class GameEngine {
         this.targetManager = new TargetManager();
     }
 
-    //Starting new session for this object
+    // Starting new session for this object
     public void startNewSession(PlayerProfile player, ModeType modeType, int startingLevel) {
         this.mode = createMode(modeType);
         this.session = new GameSession(player, modeType, startingLevel);
@@ -47,13 +46,7 @@ public class GameEngine {
         session.setTimeMili(System.currentTimeMillis());
         targetManager.reset();
         accuracyTracker.reset();
-        generateAndLoadQueue();
-    }
-
-    private void generateAndLoadQueue() {
-        WordBatchConfig config = mode.getWordBatchConfig(session.getLevel());
-        Queue<Word> words = wordRepository.generateWordList(config);
-        targetManager.loadQueue(words);
+        scoreManager.reset();
     }
 
     // Creates the correct GameMode implementation based on ModeType
@@ -82,11 +75,8 @@ public class GameEngine {
                 if (target.isCompleted()) {
                     accuracyTracker.recordWordCorrect();
                     scoreManager.applyCorrectWord(session, target.getWord());
-                    int levelBefore = session.getLevel();
+                    scoreManager.recordCorrectWord();
                     mode.onWordCorrect(session, target.getWord());
-                    if (session.getLevel() != levelBefore) {
-                        generateAndLoadQueue();
-                    }
                     targetManager.removeTarget(target);
                 }
                 return;
@@ -105,6 +95,7 @@ public class GameEngine {
         session.setElapsedTime(elapsed + (long)(deltaSeconds * 1000));
 
         targetManager.update(deltaSeconds);
+        scoreManager.update(deltaSeconds);
 
         // Check for escaped targets
         List<WordTarget> escaped = new ArrayList<>();
@@ -115,48 +106,81 @@ public class GameEngine {
         }
         for (WordTarget target : escaped) {
             scoreManager.applyMistake(session);
+            scoreManager.resetStreak();
             mode.onWordIncorrect(session, target.getWord());
             targetManager.removeTarget(target);
         }
 
-        // Refill queue if running low (for endless/timed modes with no level transitions)
-        if (targetManager.getQueueSize() <= 5) {
-            generateAndLoadQueue();
-        }
-
-        // Spawn new target if enough time has passed
+        // Spawn new target on-demand if enough time has passed
         if (targetManager.getTimeSinceLastSpawn() >= mode.getSpawnRate(session.getLevel())) {
-            Word word = targetManager.pollNextWord();
+            Difficulty diff = mode.getDifficultyForLevel(session.getLevel());
+            Word word = wordRepository.getRandomWord(diff);
             if (word != null) {
                 double speed = 1.0;
-                targetManager.spawnTarget(new WordTarget(word, speed));
+                double ttl = mode.getTargetTTL(word, session.getLevel());
+                targetManager.spawnTarget(new WordTarget(word, speed, ttl));
             }
         }
 
         // Check if the mode says the session is over
         if (mode.isSessionComplete(session)) {
             session.setState(GameState.GAME_OVER);
+            targetManager.clearAll();
         }
     }
 
     public void pause() {
-        session.setState(GameState.PAUSED);
+        if (session != null && session.getState() == GameState.RUNNING) {
+            session.setState(GameState.PAUSED);
+        }
     }
 
     public void resume() {
-        session.setState(GameState.RUNNING);
+        if (session != null && session.getState() == GameState.PAUSED) {
+            session.setState(GameState.RUNNING);
+        }
     }
 
     public RunResult endSession() {
         session.setState(GameState.GAME_OVER);
+        targetManager.clearAll();
         double elapsedMinutes = session.getElapsedTime() / 60000.0;
         double wpm = (elapsedMinutes > 0) ? accuracyTracker.getWordsCorrect() / elapsedMinutes : 0;
         RunResult result = session.createRunResult(wpm, accuracyTracker);
+
+        // Update player stats
+        PlayerProfile player = session.getPlayer();
+        if (player != null) {
+            player.getStats().updateStats(
+                result.getWpm(),
+                result.getAccuracyPercent(),
+                accuracyTracker.getWordsCorrect()
+            );
+        }
+
+        // Record high score
+        if (highScoreTable != null && player != null) {
+            HighScoreEntry entry = new HighScoreEntry(
+                player.getUsername(),
+                result.getScore(),
+                session.getModeType(),
+                System.currentTimeMillis()
+            );
+            highScoreTable.record(session.getModeType(), entry);
+        }
+
+        // Save high scores to disk
+        if (persistence != null && highScoreTable != null) {
+            persistence.saveHighScores(highScoreTable);
+        }
+
         return result;
     }
 
     public void saveProgress() {
-        // Delegates to persistence service when implemented
+        if (persistence != null && highScoreTable != null) {
+            persistence.saveHighScores(highScoreTable);
+        }
     }
 
     public GameSession getSession() {
@@ -169,6 +193,10 @@ public class GameEngine {
 
     public AccuracyTracker getAccuracyTracker() {
         return accuracyTracker;
+    }
+
+    public ScoreManager getScoreManager() {
+        return scoreManager;
     }
 
     public GameMode getMode() {

@@ -47,11 +47,15 @@ public class EndlessMode implements GameMode {
         session.loseLife();
     }
 
+    // TTL scales with word length, gets tighter as more words are cleared
+    public double getTargetTTL(Word word, int level) {
+        double baseTTL = word.getText().length() * 0.8 + 2.0;
+        double multiplier = Math.max(0.6, 1.3 - (wordsCleared / 30) * 0.1);
+        return baseTTL * multiplier;
+    }
+
     public boolean isSessionComplete(GameSession session) {
         return session.getLives() <= 0;
     }
 
-    public WordBatchConfig getWordBatchConfig(int level) {
-        return new WordBatchConfig(30, 35, 45, 20);
-    }
 }

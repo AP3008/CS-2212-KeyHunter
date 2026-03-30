@@ -41,4 +41,6 @@ public class PlayerStats {
     /** @param v peak WPM */ public void setPeakWPM(double v) { peakWPM = v; }
     /** @param v accuracy */ public void setOverallAccuracy(double v) { overallAccuracy = v; }
     /** @param v total words correct */ public void setTotalWordsCorrect(int v) { totalWordsCorrect = v; }
+    /** @return total sessions */ public int getTotalSessions() { return totalSessions; }
+    /** @param v total sessions */ public void setTotalSessions(int v) { totalSessions = v; }
 }
