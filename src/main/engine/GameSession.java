@@ -1,7 +1,6 @@
 package main.engine; 
 
 import main.account.PlayerProfile;
-import main.account.PlayerStats;
 import main.modes.ModeType;
 public class GameSession {
 
