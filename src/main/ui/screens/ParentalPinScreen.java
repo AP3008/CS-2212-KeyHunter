@@ -1,0 +1,92 @@
+package main.ui.screens;
+
+import main.ui.ScreenManager;
+import main.ui.components.BackgroundPanel;
+import main.ui.components.MenuKeyHandler;
+import main.ui.components.PixelLabel;
+import main.ui.components.StyledButton;
+import main.ui.components.StyledPasswordField;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionListener;
+import java.util.Arrays;
+
+public class ParentalPinScreen extends BackgroundPanel {
+
+    private StyledPasswordField pinField;
+    private PixelLabel errorLabel;
+
+    public ParentalPinScreen(ScreenManager screenManager) {
+        super("bg/generic-menu-bg.png");
+        setLayout(new GridBagLayout());
+
+        JPanel contentPanel = new JPanel();
+        contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
+        contentPanel.setBackground(new Color(0, 0, 0, 180));
+        contentPanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
+            BorderFactory.createEmptyBorder(30, 50, 30, 50)
+        ));
+        contentPanel.setOpaque(true);
+
+        PixelLabel titleLabel = new PixelLabel("Parental Controls", 42f, new Color(255, 215, 0));
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        PixelLabel pinLabel = new PixelLabel("Enter PIN", 24f);
+        pinLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        pinField = new StyledPasswordField(10);
+        pinField.setMaximumSize(new Dimension(250, 45));
+        pinField.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        errorLabel = new PixelLabel(" ", 18f, new Color(255, 80, 80));
+        errorLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        StyledButton submitBtn = new StyledButton("Submit");
+        submitBtn.setMaximumSize(new Dimension(250, 55));
+        submitBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        StyledButton backBtn = new StyledButton("Back");
+        backBtn.setMaximumSize(new Dimension(250, 55));
+        backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        contentPanel.add(titleLabel);
+        contentPanel.add(Box.createVerticalStrut(25));
+        contentPanel.add(pinLabel);
+        contentPanel.add(Box.createVerticalStrut(8));
+        contentPanel.add(pinField);
+        contentPanel.add(Box.createVerticalStrut(8));
+        contentPanel.add(errorLabel);
+        contentPanel.add(Box.createVerticalStrut(15));
+        contentPanel.add(submitBtn);
+        contentPanel.add(Box.createVerticalStrut(8));
+        contentPanel.add(backBtn);
+
+        add(contentPanel);
+
+        ActionListener submitAction = e -> {
+            String pin = new String(pinField.getPassword()).trim();
+            if (screenManager.getParentalControlService().verifyPin(pin)) {
+                pinField.setText("");
+                errorLabel.setText(" ");
+                screenManager.showScreen(ScreenManager.PARENTAL_CONTROL);
+            } else {
+                errorLabel.setText("Incorrect PIN");
+                pinField.setText("");
+            }
+        };
+
+        submitBtn.addActionListener(submitAction);
+        pinField.addActionListener(submitAction);
+
+        backBtn.addActionListener(e -> {
+            pinField.setText("");
+            errorLabel.setText(" ");
+            screenManager.showScreen(ScreenManager.MAIN_MENU);
+        });
+
+        MenuKeyHandler keyHandler = new MenuKeyHandler(Arrays.asList(pinField, submitBtn, backBtn));
+        keyHandler.install(this);
+    }
+}

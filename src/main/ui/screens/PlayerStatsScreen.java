@@ -1,0 +1,97 @@
+package main.ui.screens;
+
+import main.account.PlayerProfile;
+import main.account.PlayerStats;
+import main.ui.Refreshable;
+import main.ui.ScreenManager;
+import main.ui.components.BackgroundPanel;
+import main.ui.components.MenuKeyHandler;
+import main.ui.components.PixelLabel;
+import main.ui.components.StyledButton;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.Arrays;
+
+public class PlayerStatsScreen extends BackgroundPanel implements Refreshable {
+
+    private ScreenManager screenManager;
+    private PixelLabel usernameLabel, avgWpmLabel, peakWpmLabel, accuracyLabel, wordsLabel, sessionsLabel;
+    private MenuKeyHandler keyHandler;
+
+    public PlayerStatsScreen(ScreenManager screenManager) {
+        super("bg/generic-menu-bg.png");
+        this.screenManager = screenManager;
+        setLayout(new GridBagLayout());
+
+        JPanel contentPanel = new JPanel();
+        contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
+        contentPanel.setBackground(new Color(0, 0, 0, 180));
+        contentPanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
+            BorderFactory.createEmptyBorder(25, 50, 25, 50)
+        ));
+        contentPanel.setOpaque(true);
+
+        PixelLabel titleLabel = new PixelLabel("Player Stats", 48f, new Color(255, 215, 0));
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        usernameLabel = new PixelLabel("Player: ---", 28f);
+        usernameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        avgWpmLabel = new PixelLabel("Average WPM: ---", 24f);
+        avgWpmLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        peakWpmLabel = new PixelLabel("Peak WPM: ---", 24f);
+        peakWpmLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        accuracyLabel = new PixelLabel("Accuracy: ---", 24f);
+        accuracyLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        wordsLabel = new PixelLabel("Words Correct: ---", 24f);
+        wordsLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        sessionsLabel = new PixelLabel("Sessions: ---", 24f);
+        sessionsLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        StyledButton backBtn = new StyledButton("Back");
+        backBtn.setMaximumSize(new Dimension(250, 55));
+        backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        backBtn.addActionListener(e -> screenManager.showScreen(ScreenManager.PLAYER));
+
+        contentPanel.add(titleLabel);
+        contentPanel.add(Box.createVerticalStrut(25));
+        contentPanel.add(usernameLabel);
+        contentPanel.add(Box.createVerticalStrut(15));
+        contentPanel.add(avgWpmLabel);
+        contentPanel.add(Box.createVerticalStrut(8));
+        contentPanel.add(peakWpmLabel);
+        contentPanel.add(Box.createVerticalStrut(8));
+        contentPanel.add(accuracyLabel);
+        contentPanel.add(Box.createVerticalStrut(8));
+        contentPanel.add(wordsLabel);
+        contentPanel.add(Box.createVerticalStrut(8));
+        contentPanel.add(sessionsLabel);
+        contentPanel.add(Box.createVerticalStrut(25));
+        contentPanel.add(backBtn);
+
+        add(contentPanel);
+
+        keyHandler = new MenuKeyHandler(Arrays.asList(backBtn));
+        keyHandler.install(this);
+    }
+
+    @Override
+    public void onScreenShown() {
+        PlayerProfile player = screenManager.getAccountManager().getCurrentPlayer();
+        if (player != null) {
+            PlayerStats stats = player.getStats();
+            usernameLabel.setText("Player: " + player.getUsername());
+            avgWpmLabel.setText(String.format("Average WPM: %.1f", stats.getAverageWPM()));
+            peakWpmLabel.setText(String.format("Peak WPM: %.1f", stats.getPeakWPM()));
+            accuracyLabel.setText(String.format("Accuracy: %.1f%%", stats.getOverallAccuracy()));
+            wordsLabel.setText("Words Correct: " + stats.getTotalWordsCorrect());
+            sessionsLabel.setText("Sessions: " + stats.getTotalSessions());
+        }
+    }
+}

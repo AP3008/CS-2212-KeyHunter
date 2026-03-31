@@ -1,0 +1,95 @@
+package main.ui;
+
+import main.account.Settings;
+
+import javax.sound.sampled.*;
+import java.io.File;
+
+public class SoundManager {
+
+    private Clip musicClip;
+    private boolean musicEnabled = true;
+    private boolean sfxEnabled = true;
+    private float volume = 0.5f;
+    private static final String AUDIO_BASE = "src/main/assets/audio/";
+
+    public void playMusic(String filename) {
+        stopMusic();
+        if (!musicEnabled) return;
+        try {
+            File file = new File(AUDIO_BASE + filename);
+            if (!file.exists()) {
+                System.err.println("Audio file not found: " + filename);
+                return;
+            }
+            AudioInputStream ais = AudioSystem.getAudioInputStream(file);
+            musicClip = AudioSystem.getClip();
+            musicClip.open(ais);
+            applyVolume(musicClip);
+            musicClip.loop(Clip.LOOP_CONTINUOUSLY);
+        } catch (Exception e) {
+            System.err.println("Failed to play music: " + filename + " - " + e.getMessage());
+        }
+    }
+
+    public void stopMusic() {
+        if (musicClip != null) {
+            if (musicClip.isRunning()) musicClip.stop();
+            musicClip.close();
+            musicClip = null;
+        }
+    }
+
+    public void playSFX(String filename) {
+        if (!sfxEnabled) return;
+        try {
+            File file = new File(AUDIO_BASE + filename);
+            if (!file.exists()) return;
+            AudioInputStream ais = AudioSystem.getAudioInputStream(file);
+            Clip clip = AudioSystem.getClip();
+            clip.open(ais);
+            applyVolume(clip);
+            clip.addLineListener(event -> {
+                if (event.getType() == LineEvent.Type.STOP) {
+                    clip.close();
+                }
+            });
+            clip.start();
+        } catch (Exception e) {
+            System.err.println("Failed to play SFX: " + filename + " - " + e.getMessage());
+        }
+    }
+
+    private void applyVolume(Clip clip) {
+        try {
+            FloatControl control = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+            float min = control.getMinimum();
+            float max = control.getMaximum();
+            float gain = min + (max - min) * volume;
+            control.setValue(gain);
+        } catch (Exception ignored) {}
+    }
+
+    public void setVolume(int level) {
+        this.volume = Math.max(0f, Math.min(1f, level / 10.0f));
+        if (musicClip != null && musicClip.isOpen()) {
+            applyVolume(musicClip);
+        }
+    }
+
+    public void setMusicEnabled(boolean enabled) {
+        this.musicEnabled = enabled;
+        if (!enabled) stopMusic();
+    }
+
+    public void setSFXEnabled(boolean enabled) {
+        this.sfxEnabled = enabled;
+    }
+
+    public void applySettings(Settings settings) {
+        if (settings == null) return;
+        setVolume(settings.getVolume());
+        setMusicEnabled(settings.isMusicEnabled());
+        setSFXEnabled(settings.isSoundEffectsEnabled());
+    }
+}
