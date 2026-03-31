@@ -10,7 +10,7 @@ public class SoundManager {
     private Clip musicClip;
     private boolean musicEnabled = true;
     private boolean sfxEnabled = true;
-    private float volume = 0.5f;
+    private float volume = 0.8f;
     private static final String AUDIO_BASE = "src/main/assets/audio/";
 
     public void playMusic(String filename) {
@@ -63,10 +63,17 @@ public class SoundManager {
     private void applyVolume(Clip clip) {
         try {
             FloatControl control = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-            float min = control.getMinimum();
-            float max = control.getMaximum();
-            float gain = min + (max - min) * volume;
-            control.setValue(gain);
+            // MASTER_GAIN is in decibels; linear interpolation sounds too quiet.
+            // Convert 0.0-1.0 to a dB range using logarithmic scale.
+            float dB;
+            if (volume <= 0f) {
+                dB = control.getMinimum();
+            } else {
+                dB = (float)(20.0 * Math.log10(volume));
+                dB = Math.max(dB, control.getMinimum());
+                dB = Math.min(dB, control.getMaximum());
+            }
+            control.setValue(dB);
         } catch (Exception ignored) {}
     }
 
