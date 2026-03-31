@@ -90,6 +90,7 @@ public class ScreenManager extends JPanel {
         add(parentalControlScreen, PARENTAL_CONTROL);
 
         showScreen(MAIN_MENU);
+        soundManager.playMusic("01. Title BGM.wav");
     }
 
     public void showScreen(String screenName) {
@@ -123,6 +124,7 @@ public class ScreenManager extends JPanel {
         accountManager.logout();
         soundManager.stopMusic();
         showScreen(MAIN_MENU);
+        soundManager.playMusic("01. Title BGM.wav");
     }
 
     public AccountManager getAccountManager() { return accountManager; }

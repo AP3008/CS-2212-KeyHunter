@@ -11,12 +11,14 @@ import main.ui.components.StyledButton;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
 public class PlayerStatsScreen extends BackgroundPanel implements Refreshable {
 
     private ScreenManager screenManager;
     private PixelLabel usernameLabel, avgWpmLabel, peakWpmLabel, accuracyLabel, wordsLabel, sessionsLabel;
+    private PixelLabel errorsLabel, timePlayedLabel, highScoreLabel, highestLevelLabel;
     private MenuKeyHandler keyHandler;
 
     public PlayerStatsScreen(ScreenManager screenManager) {
@@ -54,6 +56,18 @@ public class PlayerStatsScreen extends BackgroundPanel implements Refreshable {
         sessionsLabel = new PixelLabel("Sessions: ---", 24f);
         sessionsLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        errorsLabel = new PixelLabel("Total Errors: ---", 24f);
+        errorsLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        timePlayedLabel = new PixelLabel("Time Played: ---", 24f);
+        timePlayedLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        highScoreLabel = new PixelLabel("High Score: ---", 24f);
+        highScoreLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        highestLevelLabel = new PixelLabel("Highest Level: ---", 24f);
+        highestLevelLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
         StyledButton backBtn = new StyledButton("Back");
         backBtn.setMaximumSize(new Dimension(250, 55));
         backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -72,6 +86,14 @@ public class PlayerStatsScreen extends BackgroundPanel implements Refreshable {
         contentPanel.add(wordsLabel);
         contentPanel.add(Box.createVerticalStrut(8));
         contentPanel.add(sessionsLabel);
+        contentPanel.add(Box.createVerticalStrut(8));
+        contentPanel.add(errorsLabel);
+        contentPanel.add(Box.createVerticalStrut(8));
+        contentPanel.add(timePlayedLabel);
+        contentPanel.add(Box.createVerticalStrut(8));
+        contentPanel.add(highScoreLabel);
+        contentPanel.add(Box.createVerticalStrut(8));
+        contentPanel.add(highestLevelLabel);
         contentPanel.add(Box.createVerticalStrut(25));
         contentPanel.add(backBtn);
 
@@ -79,6 +101,15 @@ public class PlayerStatsScreen extends BackgroundPanel implements Refreshable {
 
         keyHandler = new MenuKeyHandler(Arrays.asList(backBtn));
         keyHandler.install(this);
+
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "goBack");
+        getActionMap().put("goBack", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                screenManager.showScreen(ScreenManager.PLAYER);
+            }
+        });
     }
 
     @Override
@@ -92,6 +123,15 @@ public class PlayerStatsScreen extends BackgroundPanel implements Refreshable {
             accuracyLabel.setText(String.format("Accuracy: %.1f%%", stats.getOverallAccuracy()));
             wordsLabel.setText("Words Correct: " + stats.getTotalWordsCorrect());
             sessionsLabel.setText("Sessions: " + stats.getTotalSessions());
+            errorsLabel.setText("Total Errors: " + stats.getTotalErrors());
+            long totalMs = stats.getTotalTimePlayed();
+            long totalSec = totalMs / 1000;
+            long hours = totalSec / 3600;
+            long mins = (totalSec % 3600) / 60;
+            long secs = totalSec % 60;
+            timePlayedLabel.setText(String.format("Time Played: %dh %dm %ds", hours, mins, secs));
+            highScoreLabel.setText("High Score: " + stats.getHighScore());
+            highestLevelLabel.setText("Highest Level: " + stats.getHighestLevel());
         }
     }
 }
