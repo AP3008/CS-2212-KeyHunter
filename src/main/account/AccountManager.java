@@ -90,6 +90,11 @@ public class AccountManager {
         saveAll();
     }
 
+    /** Logs out the current player. */
+    public void logout() {
+        this.currentPlayer = null;
+    }
+
     /** @return currently logged in player, or null */
     public PlayerProfile getCurrentPlayer() {
         return currentPlayer;

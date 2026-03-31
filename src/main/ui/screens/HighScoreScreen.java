@@ -1,0 +1,134 @@
+package main.ui.screens;
+
+import main.modes.ModeType;
+import main.persistence.HighScoreTable;
+import main.ui.Refreshable;
+import main.ui.ScreenManager;
+import main.ui.components.BackgroundPanel;
+import main.ui.components.MenuKeyHandler;
+import main.ui.components.PixelLabel;
+import main.ui.components.StyledButton;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.Arrays;
+
+public class HighScoreScreen extends BackgroundPanel implements Refreshable {
+
+    private ScreenManager screenManager;
+    private JPanel scoresPanel;
+    private ModeType currentMode = ModeType.NORMAL;
+    private StyledButton normalBtn, timedBtn, endlessBtn;
+    private MenuKeyHandler keyHandler;
+
+    public HighScoreScreen(ScreenManager screenManager) {
+        super("bg/generic-menu-bg.png");
+        this.screenManager = screenManager;
+        setLayout(new GridBagLayout());
+
+        JPanel contentPanel = new JPanel();
+        contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
+        contentPanel.setBackground(new Color(0, 0, 0, 180));
+        contentPanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
+            BorderFactory.createEmptyBorder(25, 40, 25, 40)
+        ));
+        contentPanel.setOpaque(true);
+
+        PixelLabel titleLabel = new PixelLabel("High Scores", 48f, new Color(255, 215, 0));
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JPanel tabPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        tabPanel.setOpaque(false);
+        normalBtn = new StyledButton("Normal", 150, 45);
+        timedBtn = new StyledButton("Timed", 150, 45);
+        endlessBtn = new StyledButton("Endless", 150, 45);
+        tabPanel.add(normalBtn);
+        tabPanel.add(timedBtn);
+        tabPanel.add(endlessBtn);
+        tabPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        tabPanel.setMaximumSize(new Dimension(500, 50));
+
+        normalBtn.addActionListener(e -> { currentMode = ModeType.NORMAL; refreshScores(); });
+        timedBtn.addActionListener(e -> { currentMode = ModeType.TIMED; refreshScores(); });
+        endlessBtn.addActionListener(e -> { currentMode = ModeType.ENDLESS; refreshScores(); });
+
+        scoresPanel = new JPanel();
+        scoresPanel.setLayout(new BoxLayout(scoresPanel, BoxLayout.Y_AXIS));
+        scoresPanel.setOpaque(false);
+        scoresPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JPanel scoresWrapper = new JPanel(new BorderLayout());
+        scoresWrapper.setOpaque(false);
+        scoresWrapper.setMaximumSize(new Dimension(550, 350));
+        scoresWrapper.setPreferredSize(new Dimension(550, 350));
+        scoresWrapper.add(scoresPanel, BorderLayout.NORTH);
+        scoresWrapper.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        StyledButton backBtn = new StyledButton("Back");
+        backBtn.setMaximumSize(new Dimension(250, 55));
+        backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        backBtn.addActionListener(e -> screenManager.showScreen(ScreenManager.MAIN_MENU));
+
+        contentPanel.add(titleLabel);
+        contentPanel.add(Box.createVerticalStrut(15));
+        contentPanel.add(tabPanel);
+        contentPanel.add(Box.createVerticalStrut(10));
+        contentPanel.add(scoresWrapper);
+        contentPanel.add(Box.createVerticalStrut(15));
+        contentPanel.add(backBtn);
+
+        add(contentPanel);
+
+        keyHandler = new MenuKeyHandler(Arrays.asList(normalBtn, timedBtn, endlessBtn, backBtn));
+        keyHandler.install(this);
+    }
+
+    @Override
+    public void onScreenShown() {
+        refreshScores();
+        keyHandler.resetFocus();
+    }
+
+    private void refreshScores() {
+        scoresPanel.removeAll();
+
+        JPanel headerRow = createRow("#", "Player", "Score", new Color(255, 215, 0));
+        scoresPanel.add(headerRow);
+        scoresPanel.add(Box.createVerticalStrut(5));
+
+        HighScoreTable table = screenManager.getHighScoreTable();
+        var entries = table.getTop(currentMode, 10);
+
+        for (int i = 0; i < 10; i++) {
+            String rank = String.valueOf(i + 1);
+            String name = "---";
+            String score = "---";
+            if (i < entries.length && entries[i] != null) {
+                name = entries[i].getUsername();
+                score = String.valueOf(entries[i].getScore());
+            }
+            Color rowColor = (i % 2 == 0) ? new Color(255, 255, 255) : new Color(200, 200, 200);
+            JPanel row = createRow(rank, name, score, rowColor);
+            scoresPanel.add(row);
+        }
+
+        scoresPanel.revalidate();
+        scoresPanel.repaint();
+    }
+
+    private JPanel createRow(String rank, String name, String score, Color textColor) {
+        JPanel row = new JPanel(new GridLayout(1, 3));
+        row.setOpaque(false);
+        row.setMaximumSize(new Dimension(550, 30));
+
+        PixelLabel rankLabel = new PixelLabel(rank, 22f, textColor);
+        PixelLabel nameLabel = new PixelLabel(name, 22f, textColor);
+        PixelLabel scoreLabel = new PixelLabel(score, 22f, textColor);
+
+        row.add(rankLabel);
+        row.add(nameLabel);
+        row.add(scoreLabel);
+        return row;
+    }
+}

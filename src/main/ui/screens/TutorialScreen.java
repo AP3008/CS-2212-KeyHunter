@@ -1,0 +1,89 @@
+package main.ui.screens;
+
+import main.ui.AssetLoader;
+import main.ui.ScreenManager;
+import main.ui.components.BackgroundPanel;
+import main.ui.components.MenuKeyHandler;
+import main.ui.components.PixelLabel;
+import main.ui.components.StyledButton;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.Arrays;
+
+public class TutorialScreen extends BackgroundPanel {
+
+    public TutorialScreen(ScreenManager screenManager) {
+        super("bg/generic-menu-bg.png");
+        setLayout(new GridBagLayout());
+
+        JPanel contentPanel = new JPanel();
+        contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
+        contentPanel.setBackground(new Color(0, 0, 0, 180));
+        contentPanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
+            BorderFactory.createEmptyBorder(25, 40, 25, 40)
+        ));
+        contentPanel.setOpaque(true);
+
+        PixelLabel titleLabel = new PixelLabel("Tutorial", 48f, new Color(255, 215, 0));
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JTextArea tutorialText = new JTextArea();
+        tutorialText.setFont(AssetLoader.getPixelFont(20f));
+        tutorialText.setBackground(new Color(30, 30, 30));
+        tutorialText.setForeground(Color.WHITE);
+        tutorialText.setEditable(false);
+        tutorialText.setFocusable(false);
+        tutorialText.setLineWrap(true);
+        tutorialText.setWrapStyleWord(true);
+        tutorialText.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        tutorialText.setText(
+            "Welcome to KeyHunter!\n\n" +
+            "HOW TO PLAY:\n" +
+            "Words will appear on screen attached to flying ducks.\n" +
+            "Type the words correctly before they escape!\n" +
+            "Each correct letter turns green. Complete a word to\n" +
+            "shoot down the duck and score points.\n\n" +
+            "GAME MODES:\n" +
+            "- Normal: Progress through 10 levels of increasing\n" +
+            "  difficulty. You have 3 lives - lose one each time\n" +
+            "  a word escapes.\n" +
+            "- Timed: Score as many points as you can in 60\n" +
+            "  seconds! No lives to worry about.\n" +
+            "- Endless: Play until you run out of lives. Words\n" +
+            "  get progressively harder.\n\n" +
+            "STREAK BONUS:\n" +
+            "Complete 10 words in a row to activate DOUBLE POINTS\n" +
+            "for 10 seconds! The streak bar shows your progress.\n\n" +
+            "CONTROLS:\n" +
+            "- Type letters to match words on screen\n" +
+            "- ESC to pause during gameplay\n" +
+            "- Arrow keys to navigate menus\n" +
+            "- ENTER to select menu options"
+        );
+
+        JScrollPane scrollPane = new JScrollPane(tutorialText);
+        scrollPane.setPreferredSize(new Dimension(550, 380));
+        scrollPane.setMaximumSize(new Dimension(550, 380));
+        scrollPane.setBorder(BorderFactory.createLineBorder(new Color(80, 80, 80), 2));
+        scrollPane.setAlignmentX(Component.CENTER_ALIGNMENT);
+        scrollPane.getViewport().setBackground(new Color(30, 30, 30));
+
+        StyledButton backBtn = new StyledButton("Back");
+        backBtn.setMaximumSize(new Dimension(250, 55));
+        backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        backBtn.addActionListener(e -> screenManager.showScreen(ScreenManager.MAIN_MENU));
+
+        contentPanel.add(titleLabel);
+        contentPanel.add(Box.createVerticalStrut(15));
+        contentPanel.add(scrollPane);
+        contentPanel.add(Box.createVerticalStrut(15));
+        contentPanel.add(backBtn);
+
+        add(contentPanel);
+
+        MenuKeyHandler keyHandler = new MenuKeyHandler(Arrays.asList(backBtn));
+        keyHandler.install(this);
+    }
+}
