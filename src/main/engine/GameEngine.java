@@ -156,6 +156,12 @@ public class GameEngine {
                 result.getAccuracyPercent(),
                 accuracyTracker.getWordsCorrect()
             );
+            player.getStats().updateExtendedStats(
+                accuracyTracker.getErrorCount(),
+                session.getElapsedTime(),
+                result.getScore(),
+                result.getLevelReached()
+            );
         }
 
         // Record high score

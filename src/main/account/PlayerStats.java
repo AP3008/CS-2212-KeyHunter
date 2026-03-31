@@ -12,10 +12,15 @@ public class PlayerStats {
     private double overallAccuracy;
     private int totalWordsCorrect;
     private int totalSessions;
+    private int totalErrors;
+    private long totalTimePlayed;
+    private int highScore;
+    private int highestLevel;
 
     public PlayerStats() {
         averageWPM = 0.0; peakWPM = 0.0;
         overallAccuracy = 0.0; totalWordsCorrect = 0; totalSessions = 0;
+        totalErrors = 0; totalTimePlayed = 0; highScore = 0; highestLevel = 1;
     }
 
     /** @param newWPM wpm this session @param accuracy accuracy this session @param wordsCorrect words typed correctly */
@@ -27,10 +32,18 @@ public class PlayerStats {
         totalSessions++;
     }
 
+    public void updateExtendedStats(int errors, long timePlayedMillis, int score, int levelReached) {
+        totalErrors += errors;
+        totalTimePlayed += timePlayedMillis;
+        if (score > highScore) highScore = score;
+        if (levelReached > highestLevel) highestLevel = levelReached;
+    }
+
     /** Resets everything to zero. Called by ParentalControlService. */
     public void resetStats() {
         averageWPM = 0.0; peakWPM = 0.0;
         overallAccuracy = 0.0; totalWordsCorrect = 0; totalSessions = 0;
+        totalErrors = 0; totalTimePlayed = 0; highScore = 0; highestLevel = 1;
     }
 
     /** @return average WPM */ public double getAverageWPM() { return averageWPM; }
@@ -43,4 +56,12 @@ public class PlayerStats {
     /** @param v total words correct */ public void setTotalWordsCorrect(int v) { totalWordsCorrect = v; }
     /** @return total sessions */ public int getTotalSessions() { return totalSessions; }
     /** @param v total sessions */ public void setTotalSessions(int v) { totalSessions = v; }
+    /** @return total errors */ public int getTotalErrors() { return totalErrors; }
+    /** @param v total errors */ public void setTotalErrors(int v) { totalErrors = v; }
+    /** @return total time played in ms */ public long getTotalTimePlayed() { return totalTimePlayed; }
+    /** @param v total time played in ms */ public void setTotalTimePlayed(long v) { totalTimePlayed = v; }
+    /** @return high score */ public int getHighScore() { return highScore; }
+    /** @param v high score */ public void setHighScore(int v) { highScore = v; }
+    /** @return highest level reached */ public int getHighestLevel() { return highestLevel; }
+    /** @param v highest level */ public void setHighestLevel(int v) { highestLevel = v; }
 }
