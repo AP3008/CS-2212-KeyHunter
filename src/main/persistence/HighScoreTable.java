@@ -12,6 +12,17 @@ public class HighScoreTable {
     }
 
     public void record(ModeType mode, HighScoreEntry entry) {
+        // Only keep one entry per player per mode — replace if new score is higher
+        for (int i = 0; i < entries.size(); i++) {
+            HighScoreEntry existing = entries.get(i);
+            if (existing.getModeType() == mode
+                    && existing.getUsername().equals(entry.getUsername())) {
+                if (entry.getScore() > existing.getScore()) {
+                    entries.set(i, entry);
+                }
+                return;
+            }
+        }
         this.entries.add(entry);
     }
 
