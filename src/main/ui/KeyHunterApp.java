@@ -28,7 +28,8 @@ public class KeyHunterApp {
             JFrame frame = new JFrame(TITLE);
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
-            frame.setResizable(false);
+            frame.setResizable(true);
+            frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
 
             ScreenManager screenManager = new ScreenManager(
                 frame, accountManager, gameEngine, highScoreTable,

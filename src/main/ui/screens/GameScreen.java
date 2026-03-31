@@ -15,6 +15,8 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
@@ -38,10 +40,10 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
     private BufferedImage heartImg;
     private BufferedImage duckFrame;
 
-    private static final int PLAYFIELD_X_MIN = 50;
-    private static final int PLAYFIELD_X_MAX = 750;
-    private static final int PLAYFIELD_Y_MIN = 90;
-    private static final int PLAYFIELD_Y_MAX = 600;
+    private static final double PLAYFIELD_X_MIN_RATIO = 50.0 / 1024;
+    private static final double PLAYFIELD_X_MAX_RATIO = 750.0 / 1024;
+    private static final double PLAYFIELD_Y_MIN_RATIO = 90.0 / 768;
+    private static final double PLAYFIELD_Y_MAX_RATIO = 600.0 / 768;
     private static final int TARGET_PADDING = 20;
 
     public GameScreen(ScreenManager screenManager) {
@@ -58,9 +60,16 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         extractDuckFrame();
 
         pauseOverlay = new PauseOverlay(this);
-        pauseOverlay.setBounds(312, 184, 400, 400);
         pauseOverlay.setVisible(false);
         add(pauseOverlay);
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                int pw = 400, ph = 400;
+                pauseOverlay.setBounds((getWidth() - pw) / 2, (getHeight() - ph) / 2, pw, ph);
+            }
+        });
 
         gameTimer = new Timer(16, this);
 
@@ -155,10 +164,17 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
     }
 
     private void assignPositionsToNewTargets(List<WordTarget> targets) {
+        int w = getWidth();
+        int h = getHeight();
+        int xMin = (int)(w * PLAYFIELD_X_MIN_RATIO);
+        int xMax = (int)(w * PLAYFIELD_X_MAX_RATIO);
+        int yMin = (int)(h * PLAYFIELD_Y_MIN_RATIO);
+        int yMax = (int)(h * PLAYFIELD_Y_MAX_RATIO);
+
         for (WordTarget t : targets) {
             if (!targetPositions.containsKey(t)) {
-                int x = PLAYFIELD_X_MIN + random.nextInt(PLAYFIELD_X_MAX - PLAYFIELD_X_MIN);
-                int y = PLAYFIELD_Y_MIN + random.nextInt(PLAYFIELD_Y_MAX - PLAYFIELD_Y_MIN);
+                int x = xMin + random.nextInt(Math.max(1, xMax - xMin));
+                int y = yMin + random.nextInt(Math.max(1, yMax - yMin));
 
                 for (int attempt = 0; attempt < 10; attempt++) {
                     boolean overlap = false;
@@ -169,8 +185,8 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
                         }
                     }
                     if (!overlap) break;
-                    x = PLAYFIELD_X_MIN + random.nextInt(PLAYFIELD_X_MAX - PLAYFIELD_X_MIN);
-                    y = PLAYFIELD_Y_MIN + random.nextInt(PLAYFIELD_Y_MAX - PLAYFIELD_Y_MIN);
+                    x = xMin + random.nextInt(Math.max(1, xMax - xMin));
+                    y = yMin + random.nextInt(Math.max(1, yMax - yMin));
                 }
 
                 targetPositions.put(t, new int[]{x, y});

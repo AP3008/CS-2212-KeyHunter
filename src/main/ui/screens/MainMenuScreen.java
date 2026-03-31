@@ -5,12 +5,23 @@ import main.ui.components.BackgroundPanel;
 import main.ui.components.ImageButton;
 import main.ui.components.MenuKeyHandler;
 
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.util.Arrays;
+import javax.swing.*;
 
 public class MainMenuScreen extends BackgroundPanel {
 
     private ScreenManager screenManager;
     private MenuKeyHandler keyHandler;
+
+    private static final double BTN_X_RATIO = 700.0 / 1024;
+    private static final double BTN_Y_START_RATIO = 280.0 / 768;
+    private static final double BTN_W_RATIO = 250.0 / 1024;
+    private static final double BTN_H_RATIO = 55.0 / 768;
+    private static final double BTN_GAP_RATIO = 70.0 / 768;
+
+    private JComponent[] buttons;
 
     public MainMenuScreen(ScreenManager screenManager) {
         super("bg/home-screen-bg.png");
@@ -23,17 +34,7 @@ public class MainMenuScreen extends BackgroundPanel {
         ImageButton parentalBtn = new ImageButton("parental-control-button");
         ImageButton exitBtn = new ImageButton("exit-button");
 
-        int btnW = 250;
-        int btnH = 55;
-        int startX = 700;
-        int startY = 280;
-        int gap = 70;
-
-        loginBtn.setBounds(startX, startY, btnW, btnH);
-        tutorialBtn.setBounds(startX, startY + gap, btnW, btnH);
-        highScoresBtn.setBounds(startX, startY + gap * 2, btnW, btnH);
-        parentalBtn.setBounds(startX, startY + gap * 3, btnW, btnH);
-        exitBtn.setBounds(startX, startY + gap * 4, btnW, btnH);
+        buttons = new JComponent[]{loginBtn, tutorialBtn, highScoresBtn, parentalBtn, exitBtn};
 
         add(loginBtn);
         add(tutorialBtn);
@@ -49,6 +50,29 @@ public class MainMenuScreen extends BackgroundPanel {
 
         keyHandler = new MenuKeyHandler(Arrays.asList(loginBtn, tutorialBtn, highScoresBtn, parentalBtn, exitBtn));
         keyHandler.install(this);
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                layoutButtons();
+            }
+        });
+    }
+
+    private void layoutButtons() {
+        int w = getWidth();
+        int h = getHeight();
+        if (w == 0 || h == 0) return;
+
+        int btnW = (int)(w * BTN_W_RATIO);
+        int btnH = (int)(h * BTN_H_RATIO);
+        int startX = (int)(w * BTN_X_RATIO);
+        int startY = (int)(h * BTN_Y_START_RATIO);
+        int gap = (int)(h * BTN_GAP_RATIO);
+
+        for (int i = 0; i < buttons.length; i++) {
+            buttons[i].setBounds(startX, startY + gap * i, btnW, btnH);
+        }
     }
 
     public void playTitleMusic() {
