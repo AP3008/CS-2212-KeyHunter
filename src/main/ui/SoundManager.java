@@ -10,7 +10,7 @@ public class SoundManager {
     private Clip musicClip;
     private boolean musicEnabled = true;
     private boolean sfxEnabled = true;
-    private float volume = 0.8f;
+    private float volume = 0.5f;
     private static final String AUDIO_BASE = "src/main/assets/audio/";
 
     public void playMusic(String filename) {

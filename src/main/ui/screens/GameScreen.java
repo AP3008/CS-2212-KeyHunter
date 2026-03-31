@@ -289,15 +289,17 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         int modeX = (getWidth() - fm.stringWidth(modeInfo)) / 2;
         g2.drawString(modeInfo, modeX, 35);
 
-        // Lives (right) - heart sprites
-        int heartSize = 28;
-        int heartsX = getWidth() - 20 - (session.getLives() * (heartSize + 5));
-        for (int i = 0; i < session.getLives(); i++) {
-            if (heartImg != null) {
-                g2.drawImage(heartImg, heartsX + i * (heartSize + 5), 8, heartSize, heartSize, null);
-            } else {
-                g2.setColor(new Color(255, 50, 50));
-                g2.fillOval(heartsX + i * (heartSize + 5), 8, heartSize, heartSize);
+        // Lives (right) - heart sprites (skip for Timed mode — no lives)
+        if (mode != ModeType.TIMED) {
+            int heartSize = 28;
+            int heartsX = getWidth() - 20 - (session.getLives() * (heartSize + 5));
+            for (int i = 0; i < session.getLives(); i++) {
+                if (heartImg != null) {
+                    g2.drawImage(heartImg, heartsX + i * (heartSize + 5), 8, heartSize, heartSize, null);
+                } else {
+                    g2.setColor(new Color(255, 50, 50));
+                    g2.fillOval(heartsX + i * (heartSize + 5), 8, heartSize, heartSize);
+                }
             }
         }
 
