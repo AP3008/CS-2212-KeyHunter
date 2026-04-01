@@ -100,14 +100,15 @@ public class SettingsPanel extends JPanel {
         musicCheck.addActionListener(e -> {
             musicOn = musicCheck.isSelected();
             soundManager.setMusicEnabled(musicOn);
-            if (player != null) player.getSettings().setMusicEnabled(musicOn);
+            if (musicOn) soundManager.playMusic("in-game-bg.wav");
+            if (this.player != null) this.player.getSettings().setMusicEnabled(musicOn);
             if (onSettingChanged != null) onSettingChanged.run();
         });
 
         sfxCheck.addActionListener(e -> {
             sfxOn = sfxCheck.isSelected();
             soundManager.setSFXEnabled(sfxOn);
-            if (player != null) player.getSettings().setSoundEffectsEnabled(sfxOn);
+            if (this.player != null) this.player.getSettings().setSoundEffectsEnabled(sfxOn);
             if (onSettingChanged != null) onSettingChanged.run();
         });
     }

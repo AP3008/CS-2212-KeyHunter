@@ -47,7 +47,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
     private List<BirdSprite> activeBirds;
 
     private static final int TARGET_PADDING = 20;
-    private static final int BIRD_DRAW_SIZE = 50;
+    private static final int BIRD_DRAW_SIZE = 70;
 
     private static final BirdSprite.SpawnDirection[] DIRECTIONS = BirdSprite.SpawnDirection.values();
 
@@ -219,6 +219,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
                 lastLevel = currentLevel;
                 return;
             } else {
+                screenManager.getSoundManager().stopMusic();
                 screenManager.getSoundManager().playSFX("06. Clear.wav");
                 showLevelPassed();
                 lastLevel = currentLevel;
@@ -430,6 +431,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         screenManager.getGameEngine().resume();
         levelPassedOverlay.setVisible(false);
         lastNanoTime = System.nanoTime();
+        screenManager.getSoundManager().playMusic("in-game-bg.wav");
         requestFocusInWindow();
         repaint();
     }
