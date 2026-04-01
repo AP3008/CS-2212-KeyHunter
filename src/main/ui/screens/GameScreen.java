@@ -337,6 +337,15 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
             g2.setColor(new Color(180, 180, 180));
             g2.drawString("Streak: " + streak + "/10", 230, 62);
         }
+
+        // WPM (right side of bottom row)
+        double elapsedMinutes = session.getElapsedTime() / 60000.0;
+        double wpm = (elapsedMinutes > 0) ? engine.getAccuracyTracker().getWordsCorrect() / elapsedMinutes : 0;
+        String wpmText = String.format("WPM: %.1f", wpm);
+        g2.setFont(smallFont);
+        FontMetrics smFm = g2.getFontMetrics();
+        g2.setColor(new Color(100, 200, 255));
+        g2.drawString(wpmText, getWidth() - smFm.stringWidth(wpmText) - 20, 62);
     }
 
     public void togglePause() {
