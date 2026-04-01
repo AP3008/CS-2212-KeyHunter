@@ -135,8 +135,11 @@ public class CreateChildAccountScreen extends BackgroundPanel implements Refresh
 
         boolean created = screenManager.getAccountManager().createAccount(username, password);
         if (created) {
-            setStatus("Account created for: " + username, true);
             clearFields();
+            JOptionPane.showMessageDialog(this,
+                "Account \"" + username + "\" has been created successfully!",
+                "Account Created",
+                JOptionPane.INFORMATION_MESSAGE);
         } else {
             setStatus("Username already exists", false);
         }
