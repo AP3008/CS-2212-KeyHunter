@@ -5,12 +5,14 @@ import main.modes.ModeType;
 import main.ui.Refreshable;
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
+import main.ui.components.ImageButton;
 import main.ui.components.MenuKeyHandler;
 import main.ui.components.PixelLabel;
 import main.ui.components.StyledButton;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,7 +21,7 @@ public class LevelSelectScreen extends BackgroundPanel implements Refreshable {
     private ScreenManager screenManager;
     private StyledButton[] levelButtons = new StyledButton[10];
     private MenuKeyHandler keyHandler;
-    private StyledButton backBtn;
+    private ImageButton backBtn;
 
     public LevelSelectScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
@@ -50,7 +52,7 @@ public class LevelSelectScreen extends BackgroundPanel implements Refreshable {
             gridPanel.add(levelButtons[i]);
         }
 
-        backBtn = new StyledButton("Back");
+        backBtn = new ImageButton("back-button");
         backBtn.setMaximumSize(new Dimension(250, 55));
         backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         backBtn.addActionListener(e -> screenManager.showScreen(ScreenManager.MODE_SELECT));
@@ -89,5 +91,14 @@ public class LevelSelectScreen extends BackgroundPanel implements Refreshable {
         navigables.add(backBtn);
         keyHandler = new MenuKeyHandler(navigables);
         keyHandler.install(this);
+
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "goBack");
+        getActionMap().put("goBack", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                screenManager.showScreen(ScreenManager.MODE_SELECT);
+            }
+        });
     }
 }

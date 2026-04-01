@@ -1,85 +1,86 @@
 package main.ui.screens;
 
 import main.modes.ModeType;
+import main.ui.Refreshable;
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
+import main.ui.components.ImageButton;
 import main.ui.components.MenuKeyHandler;
-import main.ui.components.PixelLabel;
-import main.ui.components.StyledButton;
 
 import javax.swing.*;
-import java.awt.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
-public class GameModeSelectScreen extends BackgroundPanel {
+public class GameModeSelectScreen extends BackgroundPanel implements Refreshable {
 
     private MenuKeyHandler keyHandler;
 
+    private static final double BTN_X_RATIO = 0.5;
+    private static final double BTN_W_RATIO = 300.0 / 1024;
+    private static final double BTN_H_RATIO = 65.0 / 768;
+    private static final double BTN_Y_START_RATIO = 350.0 / 768;
+    private static final double BTN_GAP_RATIO = 85.0 / 768;
+
+    private JComponent[] buttons;
+
     public GameModeSelectScreen(ScreenManager screenManager) {
-        super("bg/generic-menu-bg.png");
-        setLayout(new GridBagLayout());
+        super("bg/game-mode-select-bg.png");
+        setLayout(null);
 
-        JPanel contentPanel = new JPanel();
-        contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
-        contentPanel.setBackground(new Color(0, 0, 0, 180));
-        contentPanel.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
-            BorderFactory.createEmptyBorder(30, 50, 30, 50)
-        ));
-        contentPanel.setOpaque(true);
+        ImageButton normalBtn = new ImageButton("normal-button");
+        ImageButton timedBtn = new ImageButton("timed-button");
+        ImageButton endlessBtn = new ImageButton("endless-button");
 
-        PixelLabel titleLabel = new PixelLabel("Select Game Mode", 48f, new Color(255, 215, 0));
-        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        buttons = new JComponent[]{normalBtn, timedBtn, endlessBtn};
 
-        StyledButton normalBtn = new StyledButton("Normal", 300, 65);
-        normalBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        normalBtn.setMaximumSize(new Dimension(300, 65));
-
-        StyledButton timedBtn = new StyledButton("Timed", 300, 65);
-        timedBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        timedBtn.setMaximumSize(new Dimension(300, 65));
-
-        StyledButton endlessBtn = new StyledButton("Endless", 300, 65);
-        endlessBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        endlessBtn.setMaximumSize(new Dimension(300, 65));
-
-        PixelLabel normalDesc = new PixelLabel("Progress through 10 levels", 18f, new Color(180, 180, 180));
-        normalDesc.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        PixelLabel timedDesc = new PixelLabel("Score as much as you can in 60 seconds", 18f, new Color(180, 180, 180));
-        timedDesc.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        PixelLabel endlessDesc = new PixelLabel("Play until you run out of lives", 18f, new Color(180, 180, 180));
-        endlessDesc.setAlignmentX(Component.CENTER_ALIGNMENT);
-
-        StyledButton backBtn = new StyledButton("Back");
-        backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
-        backBtn.setMaximumSize(new Dimension(250, 55));
+        add(normalBtn);
+        add(timedBtn);
+        add(endlessBtn);
 
         normalBtn.addActionListener(e -> screenManager.showScreen(ScreenManager.LEVEL_SELECT));
         timedBtn.addActionListener(e -> screenManager.startGame(ModeType.TIMED, 1));
         endlessBtn.addActionListener(e -> screenManager.startGame(ModeType.ENDLESS, 1));
-        backBtn.addActionListener(e -> screenManager.showScreen(ScreenManager.PLAYER));
 
-        contentPanel.add(titleLabel);
-        contentPanel.add(Box.createVerticalStrut(30));
-        contentPanel.add(normalBtn);
-        contentPanel.add(Box.createVerticalStrut(5));
-        contentPanel.add(normalDesc);
-        contentPanel.add(Box.createVerticalStrut(20));
-        contentPanel.add(timedBtn);
-        contentPanel.add(Box.createVerticalStrut(5));
-        contentPanel.add(timedDesc);
-        contentPanel.add(Box.createVerticalStrut(20));
-        contentPanel.add(endlessBtn);
-        contentPanel.add(Box.createVerticalStrut(5));
-        contentPanel.add(endlessDesc);
-        contentPanel.add(Box.createVerticalStrut(25));
-        contentPanel.add(backBtn);
-
-        add(contentPanel);
-
-        keyHandler = new MenuKeyHandler(Arrays.asList(normalBtn, timedBtn, endlessBtn, backBtn));
+        keyHandler = new MenuKeyHandler(Arrays.asList(normalBtn, timedBtn, endlessBtn));
         keyHandler.install(this);
+
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "goBack");
+        getActionMap().put("goBack", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                screenManager.showScreen(ScreenManager.PLAYER);
+            }
+        });
+
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                layoutButtons();
+            }
+        });
+    }
+
+    @Override
+    public void onScreenShown() {
+        keyHandler.resetFocus();
+    }
+
+    private void layoutButtons() {
+        int w = getWidth();
+        int h = getHeight();
+        if (w == 0 || h == 0) return;
+
+        int btnW = (int)(w * BTN_W_RATIO);
+        int btnH = (int)(h * BTN_H_RATIO);
+        int startX = (int)(w * BTN_X_RATIO) - btnW / 2;
+        int startY = (int)(h * BTN_Y_START_RATIO);
+        int gap = (int)(h * BTN_GAP_RATIO);
+
+        for (int i = 0; i < buttons.length; i++) {
+            buttons[i].setBounds(startX, startY + gap * i, btnW, btnH);
+        }
     }
 }

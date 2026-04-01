@@ -84,9 +84,17 @@ public class SoundManager {
         }
     }
 
+    public boolean isMusicEnabled() {
+        return musicEnabled;
+    }
+
     public void setMusicEnabled(boolean enabled) {
         this.musicEnabled = enabled;
         if (!enabled) stopMusic();
+    }
+
+    public boolean isSFXEnabled() {
+        return sfxEnabled;
     }
 
     public void setSFXEnabled(boolean enabled) {

@@ -1,7 +1,9 @@
 package main.ui.screens;
 
+import main.ui.Refreshable;
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
+import main.ui.components.ImageButton;
 import main.ui.components.MenuKeyHandler;
 import main.ui.components.PixelLabel;
 import main.ui.components.StyledButton;
@@ -10,9 +12,12 @@ import main.ui.components.StyledPasswordField;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
-public class ParentalPinScreen extends BackgroundPanel {
+public class ParentalPinScreen extends BackgroundPanel implements Refreshable {
+
+    private MenuKeyHandler keyHandler;
 
     private StyledPasswordField pinField;
     private PixelLabel errorLabel;
@@ -47,7 +52,7 @@ public class ParentalPinScreen extends BackgroundPanel {
         submitBtn.setMaximumSize(new Dimension(250, 55));
         submitBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        StyledButton backBtn = new StyledButton("Back");
+        ImageButton backBtn = new ImageButton("back-button");
         backBtn.setMaximumSize(new Dimension(250, 55));
         backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
 
@@ -86,7 +91,25 @@ public class ParentalPinScreen extends BackgroundPanel {
             screenManager.showScreen(ScreenManager.MAIN_MENU);
         });
 
-        MenuKeyHandler keyHandler = new MenuKeyHandler(Arrays.asList(pinField, submitBtn, backBtn));
+        keyHandler = new MenuKeyHandler(Arrays.asList(pinField, submitBtn, backBtn));
         keyHandler.install(this);
+
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "goBack");
+        getActionMap().put("goBack", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                pinField.setText("");
+                errorLabel.setText(" ");
+                screenManager.showScreen(ScreenManager.MAIN_MENU);
+            }
+        });
+    }
+
+    @Override
+    public void onScreenShown() {
+        pinField.setText("");
+        errorLabel.setText(" ");
+        keyHandler.resetFocus();
     }
 }

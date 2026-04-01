@@ -5,12 +5,14 @@ import main.persistence.HighScoreTable;
 import main.ui.Refreshable;
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
+import main.ui.components.ImageButton;
 import main.ui.components.MenuKeyHandler;
 import main.ui.components.PixelLabel;
 import main.ui.components.StyledButton;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
 public class HighScoreScreen extends BackgroundPanel implements Refreshable {
@@ -65,7 +67,7 @@ public class HighScoreScreen extends BackgroundPanel implements Refreshable {
         scoresWrapper.add(scoresPanel, BorderLayout.NORTH);
         scoresWrapper.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        StyledButton backBtn = new StyledButton("Back");
+        ImageButton backBtn = new ImageButton("back-button");
         backBtn.setMaximumSize(new Dimension(250, 55));
         backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         backBtn.addActionListener(e -> screenManager.showScreen(ScreenManager.MAIN_MENU));
@@ -82,6 +84,15 @@ public class HighScoreScreen extends BackgroundPanel implements Refreshable {
 
         keyHandler = new MenuKeyHandler(Arrays.asList(normalBtn, timedBtn, endlessBtn, backBtn));
         keyHandler.install(this);
+
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "goBack");
+        getActionMap().put("goBack", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                screenManager.showScreen(ScreenManager.MAIN_MENU);
+            }
+        });
     }
 
     @Override

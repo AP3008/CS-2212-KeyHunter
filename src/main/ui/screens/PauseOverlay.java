@@ -13,12 +13,14 @@ import java.util.Arrays;
 public class PauseOverlay extends JPanel {
 
     private MenuKeyHandler keyHandler;
+    private SettingsPanel settingsPanel;
+    private ScreenManager sm;
 
     public PauseOverlay(GameScreen gameScreen) {
         setOpaque(false);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
-        ScreenManager sm = gameScreen.getScreenManager();
+        sm = gameScreen.getScreenManager();
 
         PixelLabel pauseLabel = new PixelLabel("PAUSED", 48f, new Color(255, 215, 0));
         pauseLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -36,7 +38,8 @@ public class PauseOverlay extends JPanel {
         quitBtn.setMaximumSize(new Dimension(200, 50));
 
         PlayerProfile player = sm.getAccountManager().getCurrentPlayer();
-        SettingsPanel settingsPanel = new SettingsPanel(sm.getSoundManager(), player);
+        settingsPanel = new SettingsPanel(sm.getSoundManager(), player,
+                () -> sm.getAccountManager().saveAll());
         settingsPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
         settingsPanel.setMaximumSize(new Dimension(250, 180));
 
@@ -57,6 +60,10 @@ public class PauseOverlay extends JPanel {
 
         keyHandler = new MenuKeyHandler(Arrays.asList(resumeBtn, saveBtn, quitBtn));
         keyHandler.install(this);
+    }
+
+    public void refresh() {
+        settingsPanel.refresh(sm.getAccountManager().getCurrentPlayer());
     }
 
     @Override
