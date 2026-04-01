@@ -412,6 +412,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
     public void resumeFromLevelPassed() {
         levelPassedShowing = false;
         paused = false;
+        screenManager.getGameEngine().getSession().reset();
         screenManager.getGameEngine().resume();
         levelPassedOverlay.setVisible(false);
         lastNanoTime = System.nanoTime();
