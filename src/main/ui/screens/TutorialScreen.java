@@ -3,9 +3,9 @@ package main.ui.screens;
 import main.ui.AssetLoader;
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
+import main.ui.components.ImageButton;
 import main.ui.components.MenuKeyHandler;
 import main.ui.components.PixelLabel;
-import main.ui.components.StyledButton;
 
 import javax.swing.*;
 import java.awt.*;
@@ -70,7 +70,7 @@ public class TutorialScreen extends BackgroundPanel {
         scrollPane.setAlignmentX(Component.CENTER_ALIGNMENT);
         scrollPane.getViewport().setBackground(new Color(30, 30, 30));
 
-        StyledButton backBtn = new StyledButton("Back");
+        ImageButton backBtn = new ImageButton("back-button");
         backBtn.setMaximumSize(new Dimension(250, 55));
         backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         backBtn.addActionListener(e -> screenManager.showScreen(ScreenManager.MAIN_MENU));

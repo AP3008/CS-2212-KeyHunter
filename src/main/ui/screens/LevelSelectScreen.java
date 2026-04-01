@@ -5,6 +5,7 @@ import main.modes.ModeType;
 import main.ui.Refreshable;
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
+import main.ui.components.ImageButton;
 import main.ui.components.MenuKeyHandler;
 import main.ui.components.PixelLabel;
 import main.ui.components.StyledButton;
@@ -19,7 +20,7 @@ public class LevelSelectScreen extends BackgroundPanel implements Refreshable {
     private ScreenManager screenManager;
     private StyledButton[] levelButtons = new StyledButton[10];
     private MenuKeyHandler keyHandler;
-    private StyledButton backBtn;
+    private ImageButton backBtn;
 
     public LevelSelectScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
@@ -50,7 +51,7 @@ public class LevelSelectScreen extends BackgroundPanel implements Refreshable {
             gridPanel.add(levelButtons[i]);
         }
 
-        backBtn = new StyledButton("Back");
+        backBtn = new ImageButton("back-button");
         backBtn.setMaximumSize(new Dimension(250, 55));
         backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         backBtn.addActionListener(e -> screenManager.showScreen(ScreenManager.MODE_SELECT));

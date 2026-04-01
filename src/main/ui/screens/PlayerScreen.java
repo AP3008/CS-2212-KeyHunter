@@ -3,9 +3,9 @@ package main.ui.screens;
 import main.ui.Refreshable;
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
+import main.ui.components.ImageButton;
 import main.ui.components.MenuKeyHandler;
 import main.ui.components.PixelLabel;
-import main.ui.components.StyledButton;
 
 import java.awt.*;
 import java.awt.event.ComponentAdapter;
@@ -38,10 +38,10 @@ public class PlayerScreen extends BackgroundPanel implements Refreshable {
 
         welcomeLabel = new PixelLabel("Welcome, Player!", 36f, new Color(255, 215, 0));
 
-        StyledButton playBtn = new StyledButton("Play Game");
-        StyledButton statsBtn = new StyledButton("Player Stats");
-        StyledButton logoutBtn = new StyledButton("Logout");
-        StyledButton exitBtn = new StyledButton("Exit");
+        ImageButton playBtn = new ImageButton("play-game-button");
+        ImageButton statsBtn = new ImageButton("player-stats");
+        ImageButton logoutBtn = new ImageButton("logout-button");
+        ImageButton exitBtn = new ImageButton("exit-button");
 
         buttons = new JComponent[]{playBtn, statsBtn, logoutBtn, exitBtn};
 

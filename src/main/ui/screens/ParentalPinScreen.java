@@ -2,6 +2,7 @@ package main.ui.screens;
 
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
+import main.ui.components.ImageButton;
 import main.ui.components.MenuKeyHandler;
 import main.ui.components.PixelLabel;
 import main.ui.components.StyledButton;
@@ -47,7 +48,7 @@ public class ParentalPinScreen extends BackgroundPanel {
         submitBtn.setMaximumSize(new Dimension(250, 55));
         submitBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        StyledButton backBtn = new StyledButton("Back");
+        ImageButton backBtn = new ImageButton("back-button");
         backBtn.setMaximumSize(new Dimension(250, 55));
         backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
 

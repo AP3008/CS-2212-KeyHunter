@@ -35,6 +35,12 @@ public class ScreenManager extends JPanel {
     private PlayerStatsScreen playerStatsScreen;
     private ParentalPinScreen parentalPinScreen;
     private ParentalControlScreen parentalControlScreen;
+    private ResetMenuScreen resetMenuScreen;
+    private CreateChildAccountScreen createChildAccountScreen;
+    private ResetPasswordParentalScreen resetPasswordParentalScreen;
+    private ResetHighScoresScreen resetHighScoresScreen;
+    private ResetStatsScreen resetStatsScreen;
+    private ViewPlayerStatsParentalScreen viewPlayerStatsParentalScreen;
     private LevelCompleteScreen levelCompleteScreen;
     private CongratulationsScreen congratulationsScreen;
 
@@ -50,6 +56,12 @@ public class ScreenManager extends JPanel {
     public static final String PLAYER_STATS = "PLAYER_STATS";
     public static final String PARENTAL_PIN = "PARENTAL_PIN";
     public static final String PARENTAL_CONTROL = "PARENTAL_CONTROL";
+    public static final String RESET_MENU = "RESET_MENU";
+    public static final String CREATE_CHILD_ACCOUNT = "CREATE_CHILD_ACCOUNT";
+    public static final String RESET_PASSWORD_PARENTAL = "RESET_PASSWORD_PARENTAL";
+    public static final String RESET_HIGH_SCORES = "RESET_HIGH_SCORES";
+    public static final String RESET_STATS = "RESET_STATS";
+    public static final String VIEW_PLAYER_STATS_PARENTAL = "VIEW_PLAYER_STATS_PARENTAL";
     public static final String LEVEL_COMPLETE = "LEVEL_COMPLETE";
     public static final String CONGRATULATIONS = "CONGRATULATIONS";
 
@@ -79,6 +91,12 @@ public class ScreenManager extends JPanel {
         playerStatsScreen = new PlayerStatsScreen(this);
         parentalPinScreen = new ParentalPinScreen(this);
         parentalControlScreen = new ParentalControlScreen(this);
+        resetMenuScreen = new ResetMenuScreen(this);
+        createChildAccountScreen = new CreateChildAccountScreen(this);
+        resetPasswordParentalScreen = new ResetPasswordParentalScreen(this);
+        resetHighScoresScreen = new ResetHighScoresScreen(this);
+        resetStatsScreen = new ResetStatsScreen(this);
+        viewPlayerStatsParentalScreen = new ViewPlayerStatsParentalScreen(this);
         levelCompleteScreen = new LevelCompleteScreen(this);
         congratulationsScreen = new CongratulationsScreen(this);
 
@@ -94,6 +112,12 @@ public class ScreenManager extends JPanel {
         add(playerStatsScreen, PLAYER_STATS);
         add(parentalPinScreen, PARENTAL_PIN);
         add(parentalControlScreen, PARENTAL_CONTROL);
+        add(resetMenuScreen, RESET_MENU);
+        add(createChildAccountScreen, CREATE_CHILD_ACCOUNT);
+        add(resetPasswordParentalScreen, RESET_PASSWORD_PARENTAL);
+        add(resetHighScoresScreen, RESET_HIGH_SCORES);
+        add(resetStatsScreen, RESET_STATS);
+        add(viewPlayerStatsParentalScreen, VIEW_PLAYER_STATS_PARENTAL);
         add(levelCompleteScreen, LEVEL_COMPLETE);
         add(congratulationsScreen, CONGRATULATIONS);
 

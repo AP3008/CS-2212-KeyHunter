@@ -5,6 +5,7 @@ import main.persistence.HighScoreTable;
 import main.ui.Refreshable;
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
+import main.ui.components.ImageButton;
 import main.ui.components.MenuKeyHandler;
 import main.ui.components.PixelLabel;
 import main.ui.components.StyledButton;
@@ -65,7 +66,7 @@ public class HighScoreScreen extends BackgroundPanel implements Refreshable {
         scoresWrapper.add(scoresPanel, BorderLayout.NORTH);
         scoresWrapper.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        StyledButton backBtn = new StyledButton("Back");
+        ImageButton backBtn = new ImageButton("back-button");
         backBtn.setMaximumSize(new Dimension(250, 55));
         backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
         backBtn.addActionListener(e -> screenManager.showScreen(ScreenManager.MAIN_MENU));

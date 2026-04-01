@@ -55,7 +55,7 @@ public class LoginScreen extends BackgroundPanel {
         loginBtn.setMaximumSize(new Dimension(250, 55));
         loginBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        StyledButton backBtn = new StyledButton("Back");
+        ImageButton backBtn = new ImageButton("back-button");
         backBtn.setMaximumSize(new Dimension(250, 55));
         backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
 

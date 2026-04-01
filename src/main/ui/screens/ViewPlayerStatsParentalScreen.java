@@ -1,0 +1,141 @@
+package main.ui.screens;
+
+import main.account.PlayerProfile;
+import main.account.PlayerStats;
+import main.ui.Refreshable;
+import main.ui.ScreenManager;
+import main.ui.components.BackgroundPanel;
+import main.ui.components.ImageButton;
+import main.ui.components.MenuKeyHandler;
+import main.ui.components.PixelLabel;
+import main.ui.components.StyledButton;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+public class ViewPlayerStatsParentalScreen extends BackgroundPanel implements Refreshable {
+
+    private ScreenManager screenManager;
+    private JPanel listPanel;
+    private JPanel statsPanel;
+
+    public ViewPlayerStatsParentalScreen(ScreenManager screenManager) {
+        super("bg/generic-menu-bg.png");
+        this.screenManager = screenManager;
+        setLayout(new GridBagLayout());
+
+        JPanel contentPanel = new JPanel();
+        contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
+        contentPanel.setBackground(new Color(0, 0, 0, 180));
+        contentPanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
+            BorderFactory.createEmptyBorder(20, 40, 20, 40)
+        ));
+        contentPanel.setOpaque(true);
+
+        PixelLabel titleLabel = new PixelLabel("Player Stats", 48f, new Color(255, 215, 0));
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        listPanel = new JPanel();
+        listPanel.setLayout(new BoxLayout(listPanel, BoxLayout.Y_AXIS));
+        listPanel.setOpaque(false);
+
+        JScrollPane scrollPane = new JScrollPane(listPanel);
+        scrollPane.setOpaque(false);
+        scrollPane.getViewport().setOpaque(false);
+        scrollPane.setBorder(null);
+        scrollPane.setMaximumSize(new Dimension(400, 200));
+        scrollPane.setPreferredSize(new Dimension(400, 200));
+        scrollPane.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        statsPanel = new JPanel();
+        statsPanel.setLayout(new BoxLayout(statsPanel, BoxLayout.Y_AXIS));
+        statsPanel.setOpaque(false);
+        statsPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        ImageButton backBtn = new ImageButton("back-button");
+        backBtn.setMaximumSize(new Dimension(250, 55));
+        backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        backBtn.addActionListener(e -> screenManager.showScreen(ScreenManager.PARENTAL_CONTROL));
+
+        contentPanel.add(titleLabel);
+        contentPanel.add(Box.createVerticalStrut(10));
+        contentPanel.add(scrollPane);
+        contentPanel.add(Box.createVerticalStrut(10));
+        contentPanel.add(statsPanel);
+        contentPanel.add(Box.createVerticalStrut(15));
+        contentPanel.add(backBtn);
+
+        add(contentPanel);
+    }
+
+    @Override
+    public void onScreenShown() {
+        statsPanel.removeAll();
+        statsPanel.revalidate();
+        statsPanel.repaint();
+        rebuildPlayerList();
+    }
+
+    private void rebuildPlayerList() {
+        listPanel.removeAll();
+        List<JComponent> navItems = new ArrayList<>();
+
+        Map<String, PlayerProfile> accounts = screenManager.getAccountManager().getAllAccounts();
+        for (String username : accounts.keySet()) {
+            StyledButton playerBtn = new StyledButton(username, 350, 45);
+            playerBtn.setMaximumSize(new Dimension(350, 45));
+            playerBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+            playerBtn.addActionListener(e -> showStatsFor(username));
+            listPanel.add(playerBtn);
+            listPanel.add(Box.createVerticalStrut(5));
+            navItems.add(playerBtn);
+        }
+
+        listPanel.revalidate();
+        listPanel.repaint();
+
+        MenuKeyHandler keyHandler = new MenuKeyHandler(navItems);
+        keyHandler.install(this);
+    }
+
+    private void showStatsFor(String username) {
+        statsPanel.removeAll();
+
+        PlayerStats stats = screenManager.getParentalControlService().viewPlayerStats(username);
+        if (stats == null) {
+            PixelLabel notFound = new PixelLabel("Player not found", 18f, new Color(255, 80, 80));
+            notFound.setAlignmentX(Component.CENTER_ALIGNMENT);
+            statsPanel.add(notFound);
+        } else {
+            addStatLine("Player: " + username, 22f, new Color(255, 215, 0));
+            addStatLine(String.format("Average WPM: %.1f", stats.getAverageWPM()), 18f, Color.WHITE);
+            addStatLine(String.format("Peak WPM: %.1f", stats.getPeakWPM()), 18f, Color.WHITE);
+            addStatLine(String.format("Accuracy: %.1f%%", stats.getOverallAccuracy()), 18f, Color.WHITE);
+            addStatLine("Words Correct: " + stats.getTotalWordsCorrect(), 18f, Color.WHITE);
+            addStatLine("Sessions: " + stats.getTotalSessions(), 18f, Color.WHITE);
+            addStatLine("Total Errors: " + stats.getTotalErrors(), 18f, Color.WHITE);
+            long totalMs = stats.getTotalTimePlayed();
+            long totalSec = totalMs / 1000;
+            long hours = totalSec / 3600;
+            long mins = (totalSec % 3600) / 60;
+            long secs = totalSec % 60;
+            addStatLine(String.format("Time Played: %dh %dm %ds", hours, mins, secs), 18f, Color.WHITE);
+            addStatLine("High Score: " + stats.getHighScore(), 18f, Color.WHITE);
+            addStatLine("Highest Level: " + stats.getHighestLevel(), 18f, Color.WHITE);
+        }
+
+        statsPanel.revalidate();
+        statsPanel.repaint();
+    }
+
+    private void addStatLine(String text, float size, Color color) {
+        PixelLabel label = new PixelLabel(text, size, color);
+        label.setAlignmentX(Component.CENTER_ALIGNMENT);
+        statsPanel.add(label);
+        statsPanel.add(Box.createVerticalStrut(4));
+    }
+}
