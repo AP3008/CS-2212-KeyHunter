@@ -28,10 +28,10 @@ public class NormalMode implements GameMode {
         return 3;
     }
 
-    // Returns spawn rate in intervals based of the level, but never goes below 0.8 seconds 
+    // Returns spawn rate in intervals based of the level, but never goes below 1.5 seconds
     public double getSpawnRate(int level) {
-        double rate = 3.0 - (level - 1) * 0.3;
-        return Math.max(rate, 0.8);
+        double rate = 3.0 - (level - 1) * 0.15;
+        return Math.max(rate, 1.5);
     }
 
     // Progressive difficulty: starts mostly EASY, by level 10 no EASY words.
