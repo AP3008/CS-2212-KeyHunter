@@ -8,6 +8,8 @@ import main.engine.ScoreManager;
 import main.gameplay.WordTarget;
 import main.modes.ModeType;
 import main.ui.AssetLoader;
+import main.ui.BirdSprite;
+import main.ui.BirdSpriteSheet;
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
 
@@ -20,17 +22,18 @@ import java.awt.event.ComponentEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 public class GameScreen extends BackgroundPanel implements ActionListener {
 
     private ScreenManager screenManager;
     private Timer gameTimer;
     private long lastNanoTime;
-    private Map<WordTarget, int[]> targetPositions;
     private Random random;
     private PauseOverlay pauseOverlay;
     private LevelPassedOverlay levelPassedOverlay;
@@ -40,18 +43,18 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
     private boolean lastDoublePointsState;
 
     private BufferedImage heartImg;
-    private BufferedImage duckFrame;
+    private BirdSpriteSheet spriteSheet;
+    private List<BirdSprite> activeBirds;
 
-    private static final double PLAYFIELD_X_MIN_RATIO = 50.0 / 1024;
-    private static final double PLAYFIELD_X_MAX_RATIO = 750.0 / 1024;
-    private static final double PLAYFIELD_Y_MIN_RATIO = 90.0 / 768;
-    private static final double PLAYFIELD_Y_MAX_RATIO = 600.0 / 768;
     private static final int TARGET_PADDING = 20;
+    private static final int BIRD_DRAW_SIZE = 50;
+
+    private static final BirdSprite.SpawnDirection[] DIRECTIONS = BirdSprite.SpawnDirection.values();
 
     public GameScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
         this.screenManager = screenManager;
-        this.targetPositions = new HashMap<>();
+        this.activeBirds = new ArrayList<>();
         this.random = new Random();
         this.paused = false;
         this.levelPassedShowing = false;
@@ -60,7 +63,8 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         setFocusable(true);
 
         heartImg = AssetLoader.loadImage("sprites/pixel-heart.png");
-        extractDuckFrame();
+        spriteSheet = new BirdSpriteSheet();
+        spriteSheet.load();
 
         pauseOverlay = new PauseOverlay(this);
         pauseOverlay.setVisible(false);
@@ -89,7 +93,6 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
                 if (c != KeyEvent.CHAR_UNDEFINED && !Character.isISOControl(c)) {
                     GameEngine engine = screenManager.getGameEngine();
                     engine.handleKeystroke(c);
-                    screenManager.getSoundManager().playSFX("99 - Dead Duck Falls (SFX).wav");
                     repaint();
                 }
             }
@@ -103,17 +106,8 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         });
     }
 
-    private void extractDuckFrame() {
-        BufferedImage spritesheet = AssetLoader.loadImage("sprites/duck-spritesheet.png");
-        if (spritesheet != null) {
-            int fw = Math.min(34, spritesheet.getWidth());
-            int fh = Math.min(34, spritesheet.getHeight());
-            duckFrame = spritesheet.getSubimage(0, 0, fw, fh);
-        }
-    }
-
     public void startGameLoop() {
-        targetPositions.clear();
+        activeBirds.clear();
         paused = false;
         levelPassedShowing = false;
         pauseOverlay.setVisible(false);
@@ -143,8 +137,60 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         GameEngine engine = screenManager.getGameEngine();
         engine.update(delta);
 
-        assignPositionsToNewTargets(engine.getActiveTargets());
-        removeStalePositions(engine.getActiveTargets());
+        List<WordTarget> engineTargets = engine.getActiveTargets();
+
+        // --- Spawn birds for newly appeared targets ---
+        Set<WordTarget> tracked = new HashSet<>();
+        for (BirdSprite bird : activeBirds) {
+            if (bird.getTarget() != null) {
+                tracked.add(bird.getTarget());
+            }
+        }
+        for (WordTarget t : engineTargets) {
+            if (!tracked.contains(t)) {
+                int birdType = random.nextInt(BirdSpriteSheet.BIRD_TYPES);
+                BirdSprite.SpawnDirection dir = DIRECTIONS[random.nextInt(DIRECTIONS.length)];
+                activeBirds.add(new BirdSprite(t, birdType, dir, getWidth(), getHeight()));
+            }
+        }
+
+        // --- Detect completed / escaped targets → trigger death or removal ---
+        Set<WordTarget> activeSet = new HashSet<>(engineTargets);
+        for (BirdSprite bird : activeBirds) {
+            if (bird.getTarget() != null && bird.getState() == BirdSprite.VisualState.FLYING) {
+                if (!activeSet.contains(bird.getTarget())) {
+                    // Target was removed by engine
+                    if (bird.getTarget().isCompleted()) {
+                        // Word typed correctly → strike the bird
+                        bird.strike();
+                        screenManager.getSoundManager().playSFX("99 - Dead Duck Falls (SFX).wav");
+                    }
+                    // else: escaped / timed out — just mark for removal
+                    bird.clearTarget();
+                }
+            }
+        }
+
+        // --- Update all birds ---
+        for (BirdSprite bird : activeBirds) {
+            bird.update(delta);
+        }
+
+        // --- Remove birds that are done ---
+        Iterator<BirdSprite> it = activeBirds.iterator();
+        while (it.hasNext()) {
+            BirdSprite bird = it.next();
+            // Escaped birds with no target and still FLYING → remove immediately
+            if (bird.getTarget() == null && bird.getState() == BirdSprite.VisualState.FLYING) {
+                it.remove();
+                continue;
+            }
+            // Falling birds that went off-screen → play land SFX and remove
+            if (bird.getState() == BirdSprite.VisualState.FALLING && bird.isOffScreen(getWidth(), getHeight())) {
+                screenManager.getSoundManager().playSFX("99 - Dead Duck Lands (SFX).wav");
+                it.remove();
+            }
+        }
 
         GameSession session = engine.getSession();
         if (session.getState() == GameState.GAME_OVER) {
@@ -165,7 +211,6 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         int currentLevel = session.getLevel();
         if (currentLevel != lastLevel && session.getModeType() == ModeType.NORMAL) {
             if (lastLevel == 10) {
-                // Completed level 10 -> Congratulations
                 gameTimer.stop();
                 screenManager.getSoundManager().stopMusic();
                 screenManager.getSoundManager().playSFX("06. Clear.wav");
@@ -174,7 +219,6 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
                 lastLevel = currentLevel;
                 return;
             } else {
-                // Completed levels 1-9 -> Level Passed overlay
                 screenManager.getSoundManager().playSFX("06. Clear.wav");
                 showLevelPassed();
                 lastLevel = currentLevel;
@@ -191,41 +235,6 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         repaint();
     }
 
-    private void assignPositionsToNewTargets(List<WordTarget> targets) {
-        int w = getWidth();
-        int h = getHeight();
-        int xMin = (int)(w * PLAYFIELD_X_MIN_RATIO);
-        int xMax = (int)(w * PLAYFIELD_X_MAX_RATIO);
-        int yMin = (int)(h * PLAYFIELD_Y_MIN_RATIO);
-        int yMax = (int)(h * PLAYFIELD_Y_MAX_RATIO);
-
-        for (WordTarget t : targets) {
-            if (!targetPositions.containsKey(t)) {
-                int x = xMin + random.nextInt(Math.max(1, xMax - xMin));
-                int y = yMin + random.nextInt(Math.max(1, yMax - yMin));
-
-                for (int attempt = 0; attempt < 10; attempt++) {
-                    boolean overlap = false;
-                    for (int[] pos : targetPositions.values()) {
-                        if (Math.abs(pos[0] - x) < 120 && Math.abs(pos[1] - y) < 50) {
-                            overlap = true;
-                            break;
-                        }
-                    }
-                    if (!overlap) break;
-                    x = xMin + random.nextInt(Math.max(1, xMax - xMin));
-                    y = yMin + random.nextInt(Math.max(1, yMax - yMin));
-                }
-
-                targetPositions.put(t, new int[]{x, y});
-            }
-        }
-    }
-
-    private void removeStalePositions(List<WordTarget> activeTargets) {
-        targetPositions.keySet().removeIf(t -> !activeTargets.contains(t));
-    }
-
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -236,68 +245,73 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         GameEngine engine = screenManager.getGameEngine();
         if (engine.getSession() == null) return;
 
-        drawTargets(g2, engine);
+        drawBirds(g2, engine);
         drawHUD(g2, engine);
     }
 
-    private void drawTargets(Graphics2D g2, GameEngine engine) {
-        List<WordTarget> targets = engine.getActiveTargets();
+    private void drawBirds(Graphics2D g2, GameEngine engine) {
         Font wordFont = AssetLoader.getPixelFont(24f);
 
-        for (WordTarget target : targets) {
-            int[] pos = targetPositions.get(target);
-            if (pos == null) continue;
+        for (BirdSprite bird : activeBirds) {
+            int bx = (int) bird.getX();
+            int by = (int) bird.getY();
 
-            String text = target.getWord().getText();
-            int progress = target.getProgressIndex();
-
-            g2.setFont(wordFont);
-            FontMetrics fm = g2.getFontMetrics();
-            int textW = fm.stringWidth(text);
-            int textH = fm.getHeight();
-
-            int boxW = textW + TARGET_PADDING * 2;
-            int boxH = textH + TARGET_PADDING;
-            int duckSize = 40;
-            int duckOffsetX = -duckSize - 5;
-
-            // Draw duck sprite
-            if (duckFrame != null) {
-                g2.drawImage(duckFrame, pos[0] + duckOffsetX, pos[1] - duckSize / 2 + boxH / 2 - 5, duckSize, duckSize, null);
+            // Draw bird sprite
+            BufferedImage frame = bird.getImage(spriteSheet);
+            if (frame != null) {
+                g2.drawImage(frame, bx, by, BIRD_DRAW_SIZE, BIRD_DRAW_SIZE, null);
             }
 
-            // TTL bar above word
-            double ttlRatio = 1.0 - (target.getTimeAlive() / target.getTtl());
-            ttlRatio = Math.max(0, Math.min(1, ttlRatio));
-            int barW = boxW;
-            int barH = 4;
-            int barY = pos[1] - barH - 3;
-            g2.setColor(new Color(40, 40, 40, 150));
-            g2.fillRect(pos[0], barY, barW, barH);
-            Color barColor = ttlRatio > 0.5 ? new Color(0, 200, 0) : ttlRatio > 0.25 ? new Color(255, 200, 0) : new Color(255, 50, 50);
-            g2.setColor(barColor);
-            g2.fillRect(pos[0], barY, (int)(barW * ttlRatio), barH);
-
-            // Dark rounded background behind text
-            g2.setColor(new Color(20, 20, 20, 200));
-            g2.fillRoundRect(pos[0], pos[1], boxW, boxH, 8, 8);
-            g2.setColor(new Color(80, 80, 80));
-            g2.drawRoundRect(pos[0], pos[1], boxW, boxH, 8, 8);
-
-            // Draw text: typed chars green, remaining white
-            int textX = pos[0] + TARGET_PADDING;
-            int textY = pos[1] + TARGET_PADDING / 2 + fm.getAscent();
-
-            for (int i = 0; i < text.length(); i++) {
-                if (i < progress) {
-                    g2.setColor(new Color(0, 220, 0));
-                } else {
-                    g2.setColor(Color.WHITE);
-                }
-                String ch = String.valueOf(text.charAt(i));
-                g2.drawString(ch, textX, textY);
-                textX += fm.stringWidth(ch);
+            // Draw word label (only while FLYING or briefly during STRUCK)
+            WordTarget target = bird.getTarget();
+            if (target != null && bird.getState() == BirdSprite.VisualState.FLYING) {
+                drawWordLabel(g2, wordFont, target, bx, by + BIRD_DRAW_SIZE + 4);
+            } else if (bird.getState() == BirdSprite.VisualState.STRUCK) {
+                // Show the word briefly with a flash during struck
+                // (target was cleared, but we can still show a visual cue)
             }
+        }
+    }
+
+    private void drawWordLabel(Graphics2D g2, Font font, WordTarget target, int x, int y) {
+        String text = target.getWord().getText();
+        int progress = target.getProgressIndex();
+
+        g2.setFont(font);
+        FontMetrics fm = g2.getFontMetrics();
+        int textW = fm.stringWidth(text);
+        int textH = fm.getHeight();
+        int boxW = textW + TARGET_PADDING * 2;
+        int boxH = textH + TARGET_PADDING;
+
+        // TTL bar above word
+        double ttlRatio = 1.0 - (target.getTimeAlive() / target.getTtl());
+        ttlRatio = Math.max(0, Math.min(1, ttlRatio));
+        int barW = boxW;
+        int barH = 4;
+        int barY = y - barH - 3;
+        g2.setColor(new Color(40, 40, 40, 150));
+        g2.fillRect(x, barY, barW, barH);
+        Color barColor = ttlRatio > 0.5 ? new Color(0, 200, 0)
+                : ttlRatio > 0.25 ? new Color(255, 200, 0)
+                : new Color(255, 50, 50);
+        g2.setColor(barColor);
+        g2.fillRect(x, barY, (int) (barW * ttlRatio), barH);
+
+        // Dark rounded background behind text
+        g2.setColor(new Color(20, 20, 20, 200));
+        g2.fillRoundRect(x, y, boxW, boxH, 8, 8);
+        g2.setColor(new Color(80, 80, 80));
+        g2.drawRoundRect(x, y, boxW, boxH, 8, 8);
+
+        // Draw text: typed chars green, remaining white
+        int textX = x + TARGET_PADDING;
+        int textY = y + TARGET_PADDING / 2 + fm.getAscent();
+        for (int i = 0; i < text.length(); i++) {
+            g2.setColor(i < progress ? new Color(0, 220, 0) : Color.WHITE);
+            String ch = String.valueOf(text.charAt(i));
+            g2.drawString(ch, textX, textY);
+            textX += fm.stringWidth(ch);
         }
     }
 
@@ -324,7 +338,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
             modeInfo = "Level " + session.getLevel();
         } else if (mode == ModeType.TIMED) {
             long elapsed = session.getElapsedTime();
-            int remaining = Math.max(0, 60 - (int)(elapsed / 1000));
+            int remaining = Math.max(0, 60 - (int) (elapsed / 1000));
             modeInfo = "Time: " + remaining + "s";
         } else if (mode == ModeType.ENDLESS) {
             modeInfo = "Endless";
@@ -333,7 +347,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         int modeX = (getWidth() - fm.stringWidth(modeInfo)) / 2;
         g2.drawString(modeInfo, modeX, 35);
 
-        // Lives (right) - heart sprites (skip for Timed mode — no lives)
+        // Lives (right) - heart sprites (skip for Timed mode)
         if (mode != ModeType.TIMED) {
             int heartSize = 28;
             int heartsX = getWidth() - 20 - (session.getLives() * (heartSize + 5));
@@ -356,17 +370,16 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
             g2.setColor(new Color(255, 215, 0));
             g2.drawString("DOUBLE POINTS!", 20, 60);
         } else {
-            // Streak progress bar
             g2.setColor(new Color(60, 60, 60));
             g2.fillRect(20, 50, 200, 12);
-            int streakFill = (int)((streak / 10.0) * 200);
+            int streakFill = (int) ((streak / 10.0) * 200);
             g2.setColor(new Color(255, 165, 0));
             g2.fillRect(20, 50, streakFill, 12);
             g2.setColor(new Color(180, 180, 180));
             g2.drawString("Streak: " + streak + "/10", 230, 62);
         }
 
-        // WPM (right side of bottom row)
+        // WPM (right side)
         double elapsedMinutes = session.getElapsedTime() / 60000.0;
         double wpm = (elapsedMinutes > 0) ? engine.getAccuracyTracker().getWordsCorrect() / elapsedMinutes : 0;
         String wpmText = String.format("WPM: %.1f", wpm);
