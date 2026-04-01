@@ -93,6 +93,10 @@ public class SoundManager {
         if (!enabled) stopMusic();
     }
 
+    public boolean isSFXEnabled() {
+        return sfxEnabled;
+    }
+
     public void setSFXEnabled(boolean enabled) {
         this.sfxEnabled = enabled;
     }

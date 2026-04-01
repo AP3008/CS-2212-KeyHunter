@@ -384,6 +384,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
             paused = true;
             engine.pause();
             screenManager.getSoundManager().playSFX("99 - Pause (SFX).wav");
+            pauseOverlay.refresh();
             pauseOverlay.setVisible(true);
             pauseOverlay.requestFocusInWindow();
             repaint();
@@ -424,6 +425,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         gameTimer.stop();
         screenManager.getSoundManager().stopMusic();
         screenManager.getGameEngine().endSession();
+        screenManager.getAccountManager().saveAll();
         screenManager.showScreen(ScreenManager.PLAYER);
     }
 

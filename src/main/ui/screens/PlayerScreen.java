@@ -1,5 +1,6 @@
 package main.ui.screens;
 
+import main.account.PlayerProfile;
 import main.ui.AssetLoader;
 import main.ui.Refreshable;
 import main.ui.ScreenManager;
@@ -124,6 +125,11 @@ public class PlayerScreen extends BackgroundPanel implements Refreshable {
     private void toggleMusic() {
         musicOn = !musicOn;
         screenManager.getSoundManager().setMusicEnabled(musicOn);
+        PlayerProfile player = screenManager.getAccountManager().getCurrentPlayer();
+        if (player != null) {
+            player.getSettings().setMusicEnabled(musicOn);
+            screenManager.getAccountManager().saveAll();
+        }
         if (musicOn) {
             musicToggle.setIcon(iconOn);
             screenManager.getSoundManager().playMusic("01. Title BGM.wav");
