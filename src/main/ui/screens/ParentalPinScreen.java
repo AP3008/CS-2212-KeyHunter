@@ -11,6 +11,7 @@ import main.ui.components.StyledPasswordField;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
 public class ParentalPinScreen extends BackgroundPanel {
@@ -89,5 +90,16 @@ public class ParentalPinScreen extends BackgroundPanel {
 
         MenuKeyHandler keyHandler = new MenuKeyHandler(Arrays.asList(pinField, submitBtn, backBtn));
         keyHandler.install(this);
+
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "goBack");
+        getActionMap().put("goBack", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                pinField.setText("");
+                errorLabel.setText(" ");
+                screenManager.showScreen(ScreenManager.MAIN_MENU);
+            }
+        });
     }
 }

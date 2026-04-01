@@ -11,6 +11,7 @@ import main.ui.components.StyledButton;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -67,6 +68,15 @@ public class ResetHighScoresScreen extends BackgroundPanel implements Refreshabl
         contentPanel.add(backBtn);
 
         add(contentPanel);
+
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "goBack");
+        getActionMap().put("goBack", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                screenManager.showScreen(ScreenManager.RESET_MENU);
+            }
+        });
     }
 
     @Override

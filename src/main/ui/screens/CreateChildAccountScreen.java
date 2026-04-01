@@ -12,6 +12,7 @@ import main.ui.components.StyledTextField;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
 public class CreateChildAccountScreen extends BackgroundPanel implements Refreshable {
@@ -105,6 +106,16 @@ public class CreateChildAccountScreen extends BackgroundPanel implements Refresh
 
         MenuKeyHandler keyHandler = new MenuKeyHandler(Arrays.asList(usernameField, passwordField, confirmPasswordField, doneBtn, backBtn));
         keyHandler.install(this);
+
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "goBack");
+        getActionMap().put("goBack", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                clearFields();
+                screenManager.showScreen(ScreenManager.PARENTAL_CONTROL);
+            }
+        });
     }
 
     private void createAccount() {

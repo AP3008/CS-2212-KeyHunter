@@ -12,6 +12,7 @@ import main.ui.components.StyledButton;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -70,6 +71,15 @@ public class ViewPlayerStatsParentalScreen extends BackgroundPanel implements Re
         contentPanel.add(backBtn);
 
         add(contentPanel);
+
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "goBack");
+        getActionMap().put("goBack", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                screenManager.showScreen(ScreenManager.PARENTAL_CONTROL);
+            }
+        });
     }
 
     @Override

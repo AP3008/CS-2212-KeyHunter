@@ -9,6 +9,7 @@ import main.ui.components.PixelLabel;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
 public class TutorialScreen extends BackgroundPanel {
@@ -85,5 +86,14 @@ public class TutorialScreen extends BackgroundPanel {
 
         MenuKeyHandler keyHandler = new MenuKeyHandler(Arrays.asList(backBtn));
         keyHandler.install(this);
+
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "goBack");
+        getActionMap().put("goBack", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                screenManager.showScreen(ScreenManager.MAIN_MENU);
+            }
+        });
     }
 }
