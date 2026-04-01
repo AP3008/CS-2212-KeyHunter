@@ -54,6 +54,11 @@ public class ResetHighScoresScreen extends BackgroundPanel implements Refreshabl
         scrollPane.setPreferredSize(new Dimension(400, 350));
         scrollPane.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        StyledButton resetAllBtn = new StyledButton("Reset ALL High Scores + Stats", 350, 50);
+        resetAllBtn.setMaximumSize(new Dimension(350, 50));
+        resetAllBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        resetAllBtn.addActionListener(e -> resetAll());
+
         ImageButton backBtn = new ImageButton("back-button");
         backBtn.setMaximumSize(new Dimension(250, 55));
         backBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -64,7 +69,9 @@ public class ResetHighScoresScreen extends BackgroundPanel implements Refreshabl
         contentPanel.add(statusLabel);
         contentPanel.add(Box.createVerticalStrut(10));
         contentPanel.add(scrollPane);
-        contentPanel.add(Box.createVerticalStrut(15));
+        contentPanel.add(Box.createVerticalStrut(10));
+        contentPanel.add(resetAllBtn);
+        contentPanel.add(Box.createVerticalStrut(10));
         contentPanel.add(backBtn);
 
         add(contentPanel);
@@ -83,6 +90,25 @@ public class ResetHighScoresScreen extends BackgroundPanel implements Refreshabl
     public void onScreenShown() {
         statusLabel.setText(" ");
         rebuildPlayerList();
+    }
+
+    private void resetAll() {
+        int confirm = JOptionPane.showConfirmDialog(this,
+            "Reset ALL high scores AND all player stats? This cannot be undone.",
+            "Confirm Reset All", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (confirm != JOptionPane.YES_OPTION) return;
+
+        // Reset entire high score table
+        screenManager.getParentalControlService().resetHighScores();
+        screenManager.getPersistence().saveHighScores(screenManager.getHighScoreTable());
+
+        // Wipe every player's stats
+        for (String username : screenManager.getAccountManager().getAllAccounts().keySet()) {
+            screenManager.getParentalControlService().resetPlayerStats(username);
+        }
+
+        statusLabel.setForeground(new Color(0, 220, 0));
+        statusLabel.setText("All high scores and stats have been reset.");
     }
 
     private void rebuildPlayerList() {

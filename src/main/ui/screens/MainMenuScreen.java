@@ -1,5 +1,6 @@
 package main.ui.screens;
 
+import main.ui.Refreshable;
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
 import main.ui.components.ImageButton;
@@ -10,7 +11,7 @@ import java.awt.event.ComponentEvent;
 import java.util.Arrays;
 import javax.swing.*;
 
-public class MainMenuScreen extends BackgroundPanel {
+public class MainMenuScreen extends BackgroundPanel implements Refreshable {
 
     private ScreenManager screenManager;
     private MenuKeyHandler keyHandler;
@@ -73,6 +74,11 @@ public class MainMenuScreen extends BackgroundPanel {
         for (int i = 0; i < buttons.length; i++) {
             buttons[i].setBounds(startX, startY + gap * i, btnW, btnH);
         }
+    }
+
+    @Override
+    public void onScreenShown() {
+        keyHandler.resetFocus();
     }
 
     public void playTitleMusic() {

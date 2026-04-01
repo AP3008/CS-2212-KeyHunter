@@ -1,5 +1,6 @@
 package main.ui.screens;
 
+import main.ui.Refreshable;
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
 import main.ui.components.ImageButton;
@@ -10,7 +11,9 @@ import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
-public class ResetMenuScreen extends BackgroundPanel {
+public class ResetMenuScreen extends BackgroundPanel implements Refreshable {
+
+    private MenuKeyHandler keyHandler;
 
     public ResetMenuScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
@@ -61,7 +64,7 @@ public class ResetMenuScreen extends BackgroundPanel {
 
         add(contentPanel);
 
-        MenuKeyHandler keyHandler = new MenuKeyHandler(Arrays.asList(resetPasswordBtn, resetStatsBtn, resetHighScoresBtn, backBtn));
+        keyHandler = new MenuKeyHandler(Arrays.asList(resetPasswordBtn, resetStatsBtn, resetHighScoresBtn, backBtn));
         keyHandler.install(this);
 
         getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
@@ -72,5 +75,10 @@ public class ResetMenuScreen extends BackgroundPanel {
                 screenManager.showScreen(ScreenManager.PARENTAL_CONTROL);
             }
         });
+    }
+
+    @Override
+    public void onScreenShown() {
+        keyHandler.resetFocus();
     }
 }

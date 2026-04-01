@@ -1,19 +1,19 @@
 package main.ui.screens;
 
 import main.modes.ModeType;
+import main.ui.Refreshable;
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
 import main.ui.components.ImageButton;
 import main.ui.components.MenuKeyHandler;
 
 import javax.swing.*;
-import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
-public class GameModeSelectScreen extends BackgroundPanel {
+public class GameModeSelectScreen extends BackgroundPanel implements Refreshable {
 
     private MenuKeyHandler keyHandler;
 
@@ -61,6 +61,11 @@ public class GameModeSelectScreen extends BackgroundPanel {
                 layoutButtons();
             }
         });
+    }
+
+    @Override
+    public void onScreenShown() {
+        keyHandler.resetFocus();
     }
 
     private void layoutButtons() {

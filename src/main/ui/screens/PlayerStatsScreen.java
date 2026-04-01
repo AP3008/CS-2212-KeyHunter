@@ -133,5 +133,6 @@ public class PlayerStatsScreen extends BackgroundPanel implements Refreshable {
             highScoreLabel.setText("High Score: " + stats.getHighScore());
             highestLevelLabel.setText("Highest Level: " + stats.getHighestLevel());
         }
+        keyHandler.resetFocus();
     }
 }

@@ -1,5 +1,6 @@
 package main.ui.screens;
 
+import main.ui.Refreshable;
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
 import main.ui.components.ImageButton;
@@ -14,7 +15,9 @@ import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
-public class ParentalPinScreen extends BackgroundPanel {
+public class ParentalPinScreen extends BackgroundPanel implements Refreshable {
+
+    private MenuKeyHandler keyHandler;
 
     private StyledPasswordField pinField;
     private PixelLabel errorLabel;
@@ -88,7 +91,7 @@ public class ParentalPinScreen extends BackgroundPanel {
             screenManager.showScreen(ScreenManager.MAIN_MENU);
         });
 
-        MenuKeyHandler keyHandler = new MenuKeyHandler(Arrays.asList(pinField, submitBtn, backBtn));
+        keyHandler = new MenuKeyHandler(Arrays.asList(pinField, submitBtn, backBtn));
         keyHandler.install(this);
 
         getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
@@ -101,5 +104,12 @@ public class ParentalPinScreen extends BackgroundPanel {
                 screenManager.showScreen(ScreenManager.MAIN_MENU);
             }
         });
+    }
+
+    @Override
+    public void onScreenShown() {
+        pinField.setText("");
+        errorLabel.setText(" ");
+        keyHandler.resetFocus();
     }
 }

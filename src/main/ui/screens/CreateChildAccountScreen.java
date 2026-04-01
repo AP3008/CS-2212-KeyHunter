@@ -18,6 +18,7 @@ import java.util.Arrays;
 public class CreateChildAccountScreen extends BackgroundPanel implements Refreshable {
 
     private ScreenManager screenManager;
+    private MenuKeyHandler keyHandler;
     private StyledTextField usernameField;
     private StyledPasswordField passwordField;
     private StyledPasswordField confirmPasswordField;
@@ -104,7 +105,7 @@ public class CreateChildAccountScreen extends BackgroundPanel implements Refresh
             screenManager.showScreen(ScreenManager.PARENTAL_CONTROL);
         });
 
-        MenuKeyHandler keyHandler = new MenuKeyHandler(Arrays.asList(usernameField, passwordField, confirmPasswordField, doneBtn, backBtn));
+        keyHandler = new MenuKeyHandler(Arrays.asList(usernameField, passwordField, confirmPasswordField, doneBtn, backBtn));
         keyHandler.install(this);
 
         getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
@@ -156,5 +157,6 @@ public class CreateChildAccountScreen extends BackgroundPanel implements Refresh
     @Override
     public void onScreenShown() {
         clearFields();
+        keyHandler.resetFocus();
     }
 }

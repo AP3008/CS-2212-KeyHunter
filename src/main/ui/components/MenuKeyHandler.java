@@ -20,15 +20,13 @@ public class MenuKeyHandler extends KeyAdapter {
         for (JComponent c : navigables) {
             c.addKeyListener(this);
         }
-        if (!navigables.isEmpty()) {
-            navigables.get(0).requestFocusInWindow();
-        }
+        resetFocus();
     }
 
     public void resetFocus() {
         focusIndex = 0;
         if (!navigables.isEmpty()) {
-            navigables.get(0).requestFocusInWindow();
+            SwingUtilities.invokeLater(() -> navigables.get(0).requestFocusInWindow());
         }
     }
 

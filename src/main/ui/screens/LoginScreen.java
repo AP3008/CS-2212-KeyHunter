@@ -1,6 +1,7 @@
 package main.ui.screens;
 
 import main.account.AccountManager;
+import main.ui.Refreshable;
 import main.ui.ScreenManager;
 import main.ui.components.*;
 
@@ -10,7 +11,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
-public class LoginScreen extends BackgroundPanel {
+public class LoginScreen extends BackgroundPanel implements Refreshable {
 
     private ScreenManager screenManager;
     private StyledTextField usernameField;
@@ -99,6 +100,11 @@ public class LoginScreen extends BackgroundPanel {
                 screenManager.showScreen(ScreenManager.MAIN_MENU);
             }
         });
+    }
+
+    @Override
+    public void onScreenShown() {
+        keyHandler.resetFocus();
     }
 
     private void attemptLogin() {
