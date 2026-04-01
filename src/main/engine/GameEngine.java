@@ -53,13 +53,13 @@ public class GameEngine {
     private GameMode createMode(ModeType modeType) {
         switch (modeType) {
             case NORMAL:
-                return new NormalMode(15, 5);
+                return new NormalMode(10, 2);
             case ENDLESS:
                 return new EndlessMode();
             case TIMED:
                 return new TimedMode(60);
             default:
-                return new NormalMode(15, 5);
+                return new NormalMode(10, 2);
         }
     }
 

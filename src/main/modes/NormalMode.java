@@ -36,8 +36,8 @@ public class NormalMode implements GameMode {
 
     // Progressive difficulty: starts mostly EASY, by level 10 no EASY words.
     public Difficulty getDifficultyForLevel(int level) {
-        int easyChance = Math.max(0, 70 - (level - 1) * 8);
-        int hardChance = Math.min(55, 5 + (level - 1) * 6);
+        int easyChance = Math.max(5, 100 - (level - 1) * 20);
+        int hardChance = Math.min(20, Math.max(0, (level - 4) * 10));
         int roll = new Random().nextInt(100);
         if (roll < easyChance) {
             return Difficulty.EASY;
