@@ -1,13 +1,18 @@
 package main.ui.screens;
 
+import main.ui.AssetLoader;
 import main.ui.Refreshable;
 import main.ui.ScreenManager;
 import main.ui.components.BackgroundPanel;
 import main.ui.components.ImageButton;
 import main.ui.components.MenuKeyHandler;
 
+import java.awt.*;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import javax.swing.*;
 
@@ -22,7 +27,15 @@ public class MainMenuScreen extends BackgroundPanel implements Refreshable {
     private static final double BTN_H_RATIO = 55.0 / 768;
     private static final double BTN_GAP_RATIO = 70.0 / 768;
 
+    private static final double ICON_X_RATIO = 935.0 / 1024;
+    private static final double ICON_Y_RATIO = 700.0 / 768;
+    private static final int ICON_SIZE = 50;
+
     private JComponent[] buttons;
+    private JLabel musicToggle;
+    private ImageIcon iconOn;
+    private ImageIcon iconOff;
+    private boolean musicOn = true;
 
     public MainMenuScreen(ScreenManager screenManager) {
         super("bg/home-screen-bg.png");
@@ -52,6 +65,21 @@ public class MainMenuScreen extends BackgroundPanel implements Refreshable {
         keyHandler = new MenuKeyHandler(Arrays.asList(loginBtn, tutorialBtn, highScoresBtn, parentalBtn, exitBtn));
         keyHandler.install(this);
 
+        BufferedImage imgOn = AssetLoader.loadImage("ui/music-on-icon.png");
+        BufferedImage imgOff = AssetLoader.loadImage("ui/music-off-icon.png");
+        if (imgOn != null) iconOn = new ImageIcon(AssetLoader.scaleImage(imgOn, ICON_SIZE, ICON_SIZE));
+        if (imgOff != null) iconOff = new ImageIcon(AssetLoader.scaleImage(imgOff, ICON_SIZE, ICON_SIZE));
+
+        musicToggle = new JLabel(iconOn);
+        musicToggle.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        musicToggle.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                toggleMusic();
+            }
+        });
+        add(musicToggle);
+
         addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
@@ -74,10 +102,29 @@ public class MainMenuScreen extends BackgroundPanel implements Refreshable {
         for (int i = 0; i < buttons.length; i++) {
             buttons[i].setBounds(startX, startY + gap * i, btnW, btnH);
         }
+
+        musicToggle.setBounds(
+            (int)(w * ICON_X_RATIO),
+            (int)(h * ICON_Y_RATIO),
+            ICON_SIZE, ICON_SIZE
+        );
+    }
+
+    private void toggleMusic() {
+        musicOn = !musicOn;
+        screenManager.getSoundManager().setMusicEnabled(musicOn);
+        if (musicOn) {
+            musicToggle.setIcon(iconOn);
+            screenManager.getSoundManager().playMusic("01. Title BGM.wav");
+        } else {
+            musicToggle.setIcon(iconOff);
+        }
     }
 
     @Override
     public void onScreenShown() {
+        musicOn = screenManager.getSoundManager().isMusicEnabled();
+        musicToggle.setIcon(musicOn ? iconOn : iconOff);
         keyHandler.resetFocus();
     }
 
