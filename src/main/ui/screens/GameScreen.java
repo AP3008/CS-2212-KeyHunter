@@ -33,7 +33,9 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
     private Map<WordTarget, int[]> targetPositions;
     private Random random;
     private PauseOverlay pauseOverlay;
+    private LevelPassedOverlay levelPassedOverlay;
     private boolean paused;
+    private boolean levelPassedShowing;
     private int lastLevel;
     private boolean lastDoublePointsState;
 
@@ -52,6 +54,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         this.targetPositions = new HashMap<>();
         this.random = new Random();
         this.paused = false;
+        this.levelPassedShowing = false;
 
         setLayout(null);
         setFocusable(true);
@@ -63,11 +66,16 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         pauseOverlay.setVisible(false);
         add(pauseOverlay);
 
+        levelPassedOverlay = new LevelPassedOverlay(this);
+        levelPassedOverlay.setVisible(false);
+        add(levelPassedOverlay);
+
         addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
                 int pw = 400, ph = 400;
                 pauseOverlay.setBounds((getWidth() - pw) / 2, (getHeight() - ph) / 2, pw, ph);
+                levelPassedOverlay.setBounds((getWidth() - pw) / 2, (getHeight() - ph) / 2, pw, ph);
             }
         });
 
@@ -76,7 +84,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         addKeyListener(new KeyAdapter() {
             @Override
             public void keyTyped(KeyEvent e) {
-                if (paused) return;
+                if (paused || levelPassedShowing) return;
                 char c = e.getKeyChar();
                 if (c != KeyEvent.CHAR_UNDEFINED && !Character.isISOControl(c)) {
                     GameEngine engine = screenManager.getGameEngine();
@@ -88,7 +96,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
 
             @Override
             public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+                if (e.getKeyCode() == KeyEvent.VK_ESCAPE && !levelPassedShowing) {
                     togglePause();
                 }
             }
@@ -107,7 +115,9 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
     public void startGameLoop() {
         targetPositions.clear();
         paused = false;
+        levelPassedShowing = false;
         pauseOverlay.setVisible(false);
+        levelPassedOverlay.setVisible(false);
         lastNanoTime = System.nanoTime();
         GameEngine engine = screenManager.getGameEngine();
         lastLevel = engine.getSession().getLevel();
@@ -140,17 +150,35 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         if (session.getState() == GameState.GAME_OVER) {
             gameTimer.stop();
             screenManager.getSoundManager().stopMusic();
-            screenManager.getSoundManager().playSFX("10. Game Over.wav");
             RunResult result = engine.endSession();
-            screenManager.showGameOver(result);
+            if (session.getModeType() == ModeType.TIMED) {
+                screenManager.getSoundManager().playSFX("06. Clear.wav");
+                screenManager.showLevelComplete(result);
+            } else {
+                screenManager.getSoundManager().playSFX("10. Game Over.wav");
+                screenManager.showGameOver(result);
+            }
             return;
         }
 
         // Detect level clear (Normal mode)
         int currentLevel = session.getLevel();
-        if (currentLevel != lastLevel) {
-            screenManager.getSoundManager().playSFX("06. Clear.wav");
-            lastLevel = currentLevel;
+        if (currentLevel != lastLevel && session.getModeType() == ModeType.NORMAL) {
+            if (lastLevel == 10) {
+                // Completed level 10 -> Congratulations
+                gameTimer.stop();
+                screenManager.getSoundManager().stopMusic();
+                screenManager.getSoundManager().playSFX("06. Clear.wav");
+                RunResult result = engine.endSession();
+                screenManager.showCongratulations(result);
+                lastLevel = currentLevel;
+                return;
+            } else {
+                // Completed levels 1-9 -> Level Passed overlay
+                screenManager.getSoundManager().playSFX("06. Clear.wav");
+                showLevelPassed();
+                lastLevel = currentLevel;
+            }
         }
 
         // Detect double points activation
@@ -366,6 +394,26 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         paused = false;
         screenManager.getGameEngine().resume();
         pauseOverlay.setVisible(false);
+        lastNanoTime = System.nanoTime();
+        requestFocusInWindow();
+        repaint();
+    }
+
+    public void showLevelPassed() {
+        paused = true;
+        levelPassedShowing = true;
+        screenManager.getGameEngine().pause();
+        screenManager.getAccountManager().saveAll();
+        levelPassedOverlay.setVisible(true);
+        levelPassedOverlay.requestFocusInWindow();
+        repaint();
+    }
+
+    public void resumeFromLevelPassed() {
+        levelPassedShowing = false;
+        paused = false;
+        screenManager.getGameEngine().resume();
+        levelPassedOverlay.setVisible(false);
         lastNanoTime = System.nanoTime();
         requestFocusInWindow();
         repaint();

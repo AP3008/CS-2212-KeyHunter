@@ -1,0 +1,90 @@
+package main.ui.screens;
+
+import main.engine.RunResult;
+import main.ui.ScreenManager;
+import main.ui.components.BackgroundPanel;
+import main.ui.components.MenuKeyHandler;
+import main.ui.components.PixelLabel;
+import main.ui.components.StyledButton;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.Arrays;
+
+public class CongratulationsScreen extends BackgroundPanel {
+
+    private PixelLabel scoreLabel, wpmLabel, accuracyLabel, errorsLabel, durationLabel, levelLabel;
+    private MenuKeyHandler keyHandler;
+
+    public CongratulationsScreen(ScreenManager screenManager) {
+        super("bg/generic-menu-bg.png");
+        setLayout(new GridBagLayout());
+
+        JPanel contentPanel = new JPanel();
+        contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
+        contentPanel.setBackground(new Color(0, 0, 0, 180));
+        contentPanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
+            BorderFactory.createEmptyBorder(25, 50, 25, 50)
+        ));
+        contentPanel.setOpaque(true);
+
+        PixelLabel titleLabel = new PixelLabel("CONGRATULATIONS!", 52f, new Color(255, 215, 0));
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        scoreLabel = new PixelLabel("Score: 0", 30f, new Color(255, 215, 0));
+        scoreLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        wpmLabel = new PixelLabel("WPM: 0", 24f);
+        wpmLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        accuracyLabel = new PixelLabel("Accuracy: 0%", 24f);
+        accuracyLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        errorsLabel = new PixelLabel("Errors: 0", 24f);
+        errorsLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        durationLabel = new PixelLabel("Duration: 0s", 24f);
+        durationLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        levelLabel = new PixelLabel("Level: 10", 24f);
+        levelLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        StyledButton quitBtn = new StyledButton("Quit");
+        quitBtn.setMaximumSize(new Dimension(250, 55));
+        quitBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        contentPanel.add(titleLabel);
+        contentPanel.add(Box.createVerticalStrut(20));
+        contentPanel.add(scoreLabel);
+        contentPanel.add(Box.createVerticalStrut(10));
+        contentPanel.add(wpmLabel);
+        contentPanel.add(Box.createVerticalStrut(5));
+        contentPanel.add(accuracyLabel);
+        contentPanel.add(Box.createVerticalStrut(5));
+        contentPanel.add(errorsLabel);
+        contentPanel.add(Box.createVerticalStrut(5));
+        contentPanel.add(durationLabel);
+        contentPanel.add(Box.createVerticalStrut(5));
+        contentPanel.add(levelLabel);
+        contentPanel.add(Box.createVerticalStrut(20));
+        contentPanel.add(quitBtn);
+
+        add(contentPanel);
+
+        quitBtn.addActionListener(e -> screenManager.showScreen(ScreenManager.PLAYER));
+
+        keyHandler = new MenuKeyHandler(Arrays.asList(quitBtn));
+        keyHandler.install(this);
+    }
+
+    public void setResult(RunResult result) {
+        scoreLabel.setText("Score: " + result.getScore());
+        wpmLabel.setText(String.format("WPM: %.1f", result.getWpm()));
+        accuracyLabel.setText(String.format("Accuracy: %.1f%%", result.getAccuracyPercent()));
+        errorsLabel.setText("Errors: " + result.getErrors());
+        double seconds = result.getDurationInSeconds() / 1000.0;
+        durationLabel.setText(String.format("Duration: %.1fs", seconds));
+        levelLabel.setText("Level: " + result.getLevelReached());
+    }
+}

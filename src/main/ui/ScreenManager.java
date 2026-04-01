@@ -35,6 +35,8 @@ public class ScreenManager extends JPanel {
     private PlayerStatsScreen playerStatsScreen;
     private ParentalPinScreen parentalPinScreen;
     private ParentalControlScreen parentalControlScreen;
+    private LevelCompleteScreen levelCompleteScreen;
+    private CongratulationsScreen congratulationsScreen;
 
     public static final String MAIN_MENU = "MAIN_MENU";
     public static final String LOGIN = "LOGIN";
@@ -48,6 +50,8 @@ public class ScreenManager extends JPanel {
     public static final String PLAYER_STATS = "PLAYER_STATS";
     public static final String PARENTAL_PIN = "PARENTAL_PIN";
     public static final String PARENTAL_CONTROL = "PARENTAL_CONTROL";
+    public static final String LEVEL_COMPLETE = "LEVEL_COMPLETE";
+    public static final String CONGRATULATIONS = "CONGRATULATIONS";
 
     public ScreenManager(JFrame frame, AccountManager accountManager, GameEngine gameEngine,
                          HighScoreTable highScoreTable, ParentalControlService parentalControlService,
@@ -75,6 +79,8 @@ public class ScreenManager extends JPanel {
         playerStatsScreen = new PlayerStatsScreen(this);
         parentalPinScreen = new ParentalPinScreen(this);
         parentalControlScreen = new ParentalControlScreen(this);
+        levelCompleteScreen = new LevelCompleteScreen(this);
+        congratulationsScreen = new CongratulationsScreen(this);
 
         add(mainMenuScreen, MAIN_MENU);
         add(loginScreen, LOGIN);
@@ -88,6 +94,8 @@ public class ScreenManager extends JPanel {
         add(playerStatsScreen, PLAYER_STATS);
         add(parentalPinScreen, PARENTAL_PIN);
         add(parentalControlScreen, PARENTAL_CONTROL);
+        add(levelCompleteScreen, LEVEL_COMPLETE);
+        add(congratulationsScreen, CONGRATULATIONS);
 
         showScreen(MAIN_MENU);
         soundManager.playMusic("01. Title BGM.wav");
@@ -117,6 +125,16 @@ public class ScreenManager extends JPanel {
     public void showGameOver(RunResult result) {
         gameOverScreen.setResult(result);
         showScreen(GAME_OVER);
+    }
+
+    public void showLevelComplete(RunResult result) {
+        levelCompleteScreen.setResult(result);
+        showScreen(LEVEL_COMPLETE);
+    }
+
+    public void showCongratulations(RunResult result) {
+        congratulationsScreen.setResult(result);
+        showScreen(CONGRATULATIONS);
     }
 
     public void logout() {
