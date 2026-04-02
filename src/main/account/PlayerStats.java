@@ -39,7 +39,7 @@ public class PlayerStats {
         totalSessions++;
     }
 
-    public void updateExtendedStats(int errors, long timePlayedMillis, int score, int levelReached) {
+    private void updateExtendedStats(int errors, long timePlayedMillis, int score, int levelReached) {
         totalErrors += errors;
         totalTimePlayed += timePlayedMillis;
         if (score > highScore) highScore = score;

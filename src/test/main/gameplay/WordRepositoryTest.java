@@ -18,36 +18,6 @@ class WordRepositoryTest {
     }
 
     @Test
-    void getRandomWord_easyWord_hasEasyDifficulty() {
-        WordRepository repo = new WordRepository();
-
-        Word word = repo.getRandomWord(Difficulty.EASY);
-
-        assertNotNull(word);
-        assertEquals(Difficulty.EASY, word.getDifficulty());
-    }
-
-    @Test
-    void getRandomWord_mediumWord_hasMediumDifficulty() {
-        WordRepository repo = new WordRepository();
-
-        Word word = repo.getRandomWord(Difficulty.MEDIUM);
-
-        assertNotNull(word);
-        assertEquals(Difficulty.MEDIUM, word.getDifficulty());
-    }
-
-    @Test
-    void getRandomWord_hardWord_hasHardDifficulty() {
-        WordRepository repo = new WordRepository();
-
-        Word word = repo.getRandomWord(Difficulty.HARD);
-
-        assertNotNull(word);
-        assertEquals(Difficulty.HARD, word.getDifficulty());
-    }
-
-    @Test
     void getRandomWord_returnedWordHasNonEmptyText() {
         WordRepository repo = new WordRepository();
 

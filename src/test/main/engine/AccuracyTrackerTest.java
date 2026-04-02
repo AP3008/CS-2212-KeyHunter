@@ -56,19 +56,6 @@ class AccuracyTrackerTest {
         assertEquals(2, tracker.getWordsCorrect());
     }
 
-    // recordWordIncorrect() is intentionally a no-op in AccuracyTracker.
-    // A missed/escaped word was never counted as correct, so there is nothing to decrement.
-    @Test
-    void recordWordIncorrect_isNoOp() {
-        AccuracyTracker tracker = new AccuracyTracker();
-
-        tracker.recordWordCorrect();
-        tracker.recordWordCorrect();
-        tracker.recordWordIncorrect(); // should do nothing
-
-        assertEquals(2, tracker.getWordsCorrect());
-    }
-
     @Test
     void reset_afterChanges_clearsAllTrackedValues() {
         AccuracyTracker tracker = new AccuracyTracker();

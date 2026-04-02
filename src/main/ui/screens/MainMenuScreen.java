@@ -134,7 +134,4 @@ public class MainMenuScreen extends BackgroundPanel implements Refreshable {
         keyHandler.resetFocus();
     }
 
-    public void playTitleMusic() {
-        screenManager.getSoundManager().playMusic("01. Title BGM.wav");
-    }
 }

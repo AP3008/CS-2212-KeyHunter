@@ -15,7 +15,6 @@ class WordTargetTest {
         assertFalse(target.hasEscaped());
         assertFalse(target.hasSlowdownPowerup());
         assertFalse(target.hasExtraLifePowerup());
-        assertEquals(1.5, target.getSpeed());
         assertEquals(5.0, target.getTtl());
         assertEquals(word, target.getWord());
     }
@@ -63,16 +62,6 @@ class WordTargetTest {
         target.advanceProgress();
 
         assertTrue(target.isCompleted());
-    }
-
-    @Test
-    void markEscaped_setsEscapedTrue() {
-        Word word = new Word("a", Difficulty.EASY);
-        WordTarget target = new WordTarget(word, 1.0, 5.0);
-
-        target.markEscaped();
-
-        assertTrue(target.hasEscaped());
     }
 
     @Test

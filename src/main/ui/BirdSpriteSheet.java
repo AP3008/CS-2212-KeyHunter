@@ -39,7 +39,7 @@ public class BirdSpriteSheet {
 
     public static final int BIRD_TYPES = 3;
     public static final int FLYING_FRAMES = 3;
-    public static final int FLYING_DIRS = 3;
+    private static final int FLYING_DIRS = 3;
 
     // [birdType][frame]
     private BufferedImage[][][] flying; // [direction][birdType][frame]
@@ -111,7 +111,4 @@ public class BirdSpriteSheet {
         return falling[birdType];
     }
 
-    public boolean isLoaded() {
-        return loaded;
-    }
 }

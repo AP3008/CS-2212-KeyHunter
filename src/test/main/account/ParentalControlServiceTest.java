@@ -88,13 +88,6 @@ class ParentalControlServiceTest {
     }
 
     @Test
-    void createAccount_delegatesToAccountManager() {
-        service.createAccount("newuser", "newpass");
-
-        assertNotNull(accountManager.findPlayer("newuser"));
-    }
-
-    @Test
     void resetPassword_delegatesToAccountManager() {
         accountManager.createAccount("alice", "old");
 

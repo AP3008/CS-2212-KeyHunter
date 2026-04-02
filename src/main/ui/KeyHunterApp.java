@@ -11,9 +11,9 @@ import javax.swing.*;
 
 public class KeyHunterApp {
 
-    public static final int WINDOW_WIDTH = 1024;
-    public static final int WINDOW_HEIGHT = 768;
-    public static final String TITLE = "KeyHunter";
+    private static final int WINDOW_WIDTH = 1024;
+    private static final int WINDOW_HEIGHT = 768;
+    private static final String TITLE = "KeyHunter";
 
     public static void main(String[] args) {
         PersistenceService persistence = new PersistenceService("data/players.json", "data/highscores.json");

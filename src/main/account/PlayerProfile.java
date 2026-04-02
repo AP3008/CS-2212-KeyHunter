@@ -40,10 +40,6 @@ public class PlayerProfile {
         return stats;
     }
 
-    public void setStats(PlayerStats stats) {
-        this.stats = stats;
-    }
-
     public List<Integer> getUnlockedLevels() {
         return Collections.unmodifiableList(unlockedLevels);
     }

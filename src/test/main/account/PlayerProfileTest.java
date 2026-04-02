@@ -66,7 +66,6 @@ class PlayerProfileTest {
     @Test
     void getStats_neverReturnsNull() {
         PlayerProfile profile = new PlayerProfile("alice", "pass");
-        profile.setStats(null);
 
         assertNotNull(profile.getStats());
     }

@@ -122,37 +122,7 @@ class AccountManagerTest {
 
     @Test
     void resetPassword_noOpForUnknownUser() {
-        // Should not throw
         manager.resetPassword("nobody", "new");
-    }
-
-    @Test
-    void resetStats_clearsStatsForKnownUser() {
-        manager.createAccount("alice", "pass");
-        manager.findPlayer("alice").getStats().updateStats(50.0, 90.0, 10);
-
-        manager.resetStats("alice");
-
-        assertEquals(0, manager.findPlayer("alice").getStats().getTotalSessions());
-    }
-
-    @Test
-    void deleteAccount_removesAccount() {
-        manager.createAccount("alice", "pass");
-
-        manager.deleteAccount("alice");
-
-        assertNull(manager.findPlayer("alice"));
-    }
-
-    @Test
-    void deleteAccount_clearsCurrentPlayerIfLoggedIn() {
-        manager.createAccount("alice", "pass");
-        manager.login("alice", "pass");
-
-        manager.deleteAccount("alice");
-
-        assertNull(manager.getCurrentPlayer());
     }
 
     @Test

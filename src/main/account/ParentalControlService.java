@@ -22,9 +22,6 @@ public class ParentalControlService {
         }
         return null;
     }
-    public void createAccount(String username, String password) {
-        accountManager.createAccount(username, password);
-    }
    public void resetPassword(String username, String newPassword) {
         accountManager.resetPassword(username, newPassword);
     }

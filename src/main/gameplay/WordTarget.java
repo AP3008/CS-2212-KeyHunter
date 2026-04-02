@@ -3,7 +3,6 @@ package main.gameplay;
 public class WordTarget{
     private Word word;
     private int progressIndex;
-    private double speed;
     private boolean escaped;
     private double timeAlive;
     private double ttl;
@@ -12,7 +11,6 @@ public class WordTarget{
 
     public WordTarget(Word word, double speed, double ttl) {
         this.word = word;
-        this.speed = speed;
         this.ttl = ttl;
         this.progressIndex = 0;
         this.escaped = false;
@@ -29,15 +27,11 @@ public class WordTarget{
         return progressIndex;
     }
 
-    public double getSpeed() {
-        return speed;
-    }
-
     public boolean hasEscaped() {
         return escaped;
     }
 
-    public void markEscaped() {
+    private void markEscaped() {
         escaped = true;
     }
 

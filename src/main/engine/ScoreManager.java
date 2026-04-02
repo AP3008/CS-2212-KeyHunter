@@ -48,7 +48,7 @@ public class ScoreManager {
         currentStreak = 0;
     }
 
-    public void activateDoublePoints(double durationSeconds) {
+    private void activateDoublePoints(double durationSeconds) {
         doublePointsActive = true;
         doublePointsRemaining = durationSeconds;
     }

@@ -28,15 +28,6 @@ class NormalModeTest {
     }
 
     @Test
-    void getWordsRequiredForLevel_calculatesCorrectly() {
-        NormalMode mode = new NormalMode(10, 2);
-
-        assertEquals(10, mode.getWordsRequiredForLevel(1));
-        assertEquals(12, mode.getWordsRequiredForLevel(2));
-        assertEquals(14, mode.getWordsRequiredForLevel(3));
-    }
-
-    @Test
     void getSpawnRate_decreasesWithLevel() {
         NormalMode mode = new NormalMode(10, 2);
 

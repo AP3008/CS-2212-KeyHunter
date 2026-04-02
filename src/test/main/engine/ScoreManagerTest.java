@@ -20,18 +20,6 @@ class ScoreManagerTest {
     }
 
     @Test
-    void applyCorrectWord_addsDoubleScore() {
-        ScoreManager manager = new ScoreManager(10, -1, false);
-        GameSession session = new GameSession(null, ModeType.NORMAL, 1);
-        Word word = new Word("hat", Difficulty.EASY);
-
-        manager.activateDoublePoints(1000.0);
-        manager.applyCorrectWord(session, word);
-
-        assertEquals(60, session.getScore());
-    }
-
-    @Test
     void applyMistake_addsPenaltyToScore() {
         ScoreManager manager = new ScoreManager(10, -1, false);
         GameSession session = new GameSession(null, ModeType.NORMAL, 1);
@@ -76,26 +64,6 @@ class ScoreManagerTest {
     }
 
     @Test
-    void update_whenDoublePointsExpires_turnsItOff() {
-        ScoreManager manager = new ScoreManager(10, -5, false);
-
-        manager.activateDoublePoints(1.0);
-        manager.update(1.5);
-
-        assertFalse(manager.isDoublePointsActive());
-    }
-
-    @Test
-    void update_whenDoublePointsStillHasTime_keepsItActive() {
-        ScoreManager manager = new ScoreManager(10, -5, false);
-
-        manager.activateDoublePoints(5.0);
-        manager.update(1.0);
-
-        assertTrue(manager.isDoublePointsActive());
-    }
-
-    @Test
     void activateSlowdown_setsSlowdownActive() {
         ScoreManager manager = new ScoreManager(10, -5, false);
 
@@ -118,7 +86,6 @@ class ScoreManagerTest {
     void reset_clearsDoublePointsAndStreak() {
         ScoreManager manager = new ScoreManager(10, -5, false);
 
-        manager.activateDoublePoints(5.0);
         manager.activateSlowdown();
         manager.recordCorrectWord();
         manager.reset();

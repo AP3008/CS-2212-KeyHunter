@@ -126,9 +126,6 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         requestFocusInWindow();
     }
 
-    public void stopGameLoop() {
-        gameTimer.stop();
-    }
 
     @Override
     public void actionPerformed(ActionEvent e) {
