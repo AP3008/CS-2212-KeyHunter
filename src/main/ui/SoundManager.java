@@ -25,6 +25,7 @@ public class SoundManager {
             AudioInputStream ais = AudioSystem.getAudioInputStream(file);
             musicClip = AudioSystem.getClip();
             musicClip.open(ais);
+            ais.close();
             applyVolume(musicClip);
             musicClip.loop(Clip.LOOP_CONTINUOUSLY);
         } catch (Exception e) {
@@ -48,6 +49,7 @@ public class SoundManager {
             AudioInputStream ais = AudioSystem.getAudioInputStream(file);
             Clip clip = AudioSystem.getClip();
             clip.open(ais);
+            ais.close();
             applyVolume(clip);
             clip.addLineListener(event -> {
                 if (event.getType() == LineEvent.Type.STOP) {

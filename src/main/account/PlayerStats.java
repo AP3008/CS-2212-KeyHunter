@@ -63,5 +63,5 @@ public class PlayerStats {
     /** @return high score */ public int getHighScore() { return highScore; }
     /** @param v high score */ public void setHighScore(int v) { highScore = v; }
     /** @return highest level reached */ public int getHighestLevel() { return highestLevel; }
-    /** @param v highest level */ public void setHighestLevel(int v) { highestLevel = v; }
+    /** @param v highest level */ public void setHighestLevel(int v) { highestLevel = Math.min(v, 10); }
 }

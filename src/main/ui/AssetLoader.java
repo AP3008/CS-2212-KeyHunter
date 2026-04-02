@@ -3,13 +3,13 @@ package main.ui;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import javax.imageio.ImageIO;
 
 public class AssetLoader {
 
-    private static final Map<String, BufferedImage> imageCache = new HashMap<>();
+    private static final Map<String, BufferedImage> imageCache = new ConcurrentHashMap<>();
     private static Font pixelFont = null;
     private static final String ASSET_BASE = "src/main/assets/";
 

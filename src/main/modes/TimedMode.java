@@ -7,6 +7,7 @@ import java.util.Random;
 public class TimedMode implements GameMode {
 
     private int durationSeconds;
+    private final Random random = new Random();
 
     public TimedMode(int durationSeconds) {
         this.durationSeconds = durationSeconds;
@@ -28,7 +29,7 @@ public class TimedMode implements GameMode {
 
     // 35% EASY, 45% MEDIUM, 20% HARD — fixed distribution
     public Difficulty getDifficultyForLevel(int level) {
-        int roll = new Random().nextInt(100);
+        int roll = random.nextInt(100);
         if (roll < 35) {
             return Difficulty.EASY;
         } else if (roll < 80) {

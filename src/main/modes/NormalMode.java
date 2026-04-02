@@ -10,7 +10,12 @@ public class NormalMode implements GameMode {
     private int baseWordsRequired;
     private int wordsIncrementPerLevel;
 
+    private final Random random = new Random();
+
     public NormalMode(int baseWordsRequired, int wordsIncrementPerLevel) {
+        if (baseWordsRequired <= 0 || wordsIncrementPerLevel < 0) {
+            throw new IllegalArgumentException("baseWordsRequired must be > 0 and wordsIncrementPerLevel must be >= 0");
+        }
         this.baseWordsRequired = baseWordsRequired;
         this.wordsIncrementPerLevel = wordsIncrementPerLevel;
         this.wordsClearedThisLevel = 0;
@@ -38,7 +43,7 @@ public class NormalMode implements GameMode {
     public Difficulty getDifficultyForLevel(int level) {
         int easyChance = Math.max(5, 100 - (level - 1) * 20);
         int hardChance = Math.min(20, Math.max(0, (level - 4) * 10));
-        int roll = new Random().nextInt(100);
+        int roll = random.nextInt(100);
         if (roll < easyChance) {
             return Difficulty.EASY;
         } else if (roll < 100 - hardChance) {
@@ -51,8 +56,8 @@ public class NormalMode implements GameMode {
     public void onWordCorrect(GameSession session, Word word) {
         wordsClearedThisLevel++;
         if (wordsClearedThisLevel >= getWordsRequiredForLevel(session.getLevel())) {
-            if (session.getLevel() < 10) {
-                session.advanceLevel();
+            session.advanceLevel();
+            if (session.getLevel() <= 10) {
                 session.getPlayer().unlockLevel(session.getLevel());
             }
             wordsClearedThisLevel = 0;

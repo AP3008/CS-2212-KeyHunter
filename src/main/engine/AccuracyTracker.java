@@ -43,9 +43,8 @@ public class AccuracyTracker {
     }
 
     public void recordWordIncorrect(){
-        if (wordsCorrect > 0) {
-            wordsCorrect -= 1;
-        }
+        // No-op: a missed/escaped word was never counted as correct,
+        // so there is nothing to decrement.
     }
 
     public int getWordsCorrect(){

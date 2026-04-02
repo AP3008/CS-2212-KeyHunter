@@ -1,6 +1,7 @@
 package main.account;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class PlayerProfile {
@@ -48,7 +49,7 @@ public class PlayerProfile {
     }
 
     public List<Integer> getUnlockedLevels() {
-        return unlockedLevels;
+        return Collections.unmodifiableList(unlockedLevels);
     }
 
     public void setUnlockedLevels(List<Integer> unlockedLevels) {
@@ -56,7 +57,7 @@ public class PlayerProfile {
     }
 
     public void unlockLevel(int level) {
-        if (!unlockedLevels.contains(level)) {
+        if (level >= 1 && level <= 10 && !unlockedLevels.contains(level)) {
             unlockedLevels.add(level);
         }
     }

@@ -124,7 +124,7 @@ public class ResetHighScoresScreen extends BackgroundPanel implements Refreshabl
                 int confirm = JOptionPane.showConfirmDialog(this,
                     "Reset high scores for " + username + "?", "Confirm", JOptionPane.YES_NO_OPTION);
                 if (confirm == JOptionPane.YES_OPTION) {
-                    screenManager.getParentalControlService().resetHighScores();
+                    screenManager.getHighScoreTable().resetForPlayer(username);
                     screenManager.getPersistence().saveHighScores(screenManager.getHighScoreTable());
                     statusLabel.setForeground(new Color(0, 220, 0));
                     statusLabel.setText("High scores reset for: " + username);
