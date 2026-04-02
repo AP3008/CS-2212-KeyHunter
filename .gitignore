@@ -1,7 +1,8 @@
 .vscode/
 .DS_Store
-PLAN.md
-GUI.md
+.*
+.*/
+*.local
 *.class
 GameSimulator.java
 out/
