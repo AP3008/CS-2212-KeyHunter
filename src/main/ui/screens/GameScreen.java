@@ -479,6 +479,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         activeBirds.clear();
         screenManager.getGameEngine().getSession().reset();
         screenManager.getGameEngine().getScoreManager().reset();
+        screenManager.getGameEngine().getAccuracyTracker().reset();
         lastDoublePointsState = false;
         lastSlowdownState = false;
         screenManager.getGameEngine().resume();
