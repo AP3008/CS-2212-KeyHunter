@@ -31,6 +31,8 @@ public class GameEngine {
     private Random random;
 
     private static final double SLOWDOWN_CHANCE = 0.075;
+    private static final double EXTRA_LIFE_CHANCE = 0.05;
+    private static final int MAX_LIVES_FOR_EXTRA_LIFE = 4;
 
     public GameEngine(WordRepository wordRepository, PersistenceService persistence, HighScoreTable highScoreTable) {
         this.wordRepository = wordRepository;
@@ -84,6 +86,9 @@ public class GameEngine {
                     if (target.hasSlowdownPowerup()) {
                         scoreManager.activateSlowdown();
                     }
+                    if (target.hasExtraLifePowerup()) {
+                        session.gainLife();
+                    }
                     mode.onWordCorrect(session, target.getWord());
                     targetManager.removeTarget(target);
                 }
@@ -132,6 +137,12 @@ public class GameEngine {
                 WordTarget newTarget = new WordTarget(word, speed, ttl);
                 if (random.nextDouble() < SLOWDOWN_CHANCE) {
                     newTarget.setSlowdownPowerup(true);
+                } else if (random.nextDouble() < EXTRA_LIFE_CHANCE) {
+                    ModeType currentMode = session.getModeType();
+                    if ((currentMode == ModeType.NORMAL || currentMode == ModeType.ENDLESS)
+                            && session.getLives() < MAX_LIVES_FOR_EXTRA_LIFE) {
+                        newTarget.setExtraLifePowerup(true);
+                    }
                 }
                 targetManager.spawnTarget(newTarget);
             } else {

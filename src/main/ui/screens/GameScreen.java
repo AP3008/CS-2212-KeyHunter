@@ -42,6 +42,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
     private int lastLevel;
     private boolean lastDoublePointsState;
     private boolean lastSlowdownState;
+    private int lastLivesCount;
 
     private BufferedImage heartImg;
     private BirdSpriteSheet spriteSheet;
@@ -118,6 +119,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         lastLevel = engine.getSession().getLevel();
         lastDoublePointsState = engine.getScoreManager().isDoublePointsActive();
         lastSlowdownState = engine.getScoreManager().isSlowdownActive();
+        lastLivesCount = engine.getSession().getLives();
         screenManager.getSoundManager().playMusic("in-game-bg.wav");
         gameTimer.start();
         requestFocusInWindow();
@@ -243,6 +245,13 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         }
         lastSlowdownState = slowdownNow;
 
+        // Detect extra life gained
+        int currentLives = session.getLives();
+        if (currentLives > lastLivesCount) {
+            screenManager.getSoundManager().playSFX("Double-points-active.wav");
+        }
+        lastLivesCount = currentLives;
+
         repaint();
     }
 
@@ -276,7 +285,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
             // Draw word label (only while FLYING or briefly during STRUCK)
             WordTarget target = bird.getTarget();
             if (target != null && bird.getState() == BirdSprite.VisualState.FLYING) {
-                drawWordLabel(g2, wordFont, target, bx, by + BIRD_DRAW_SIZE + 4, target.hasSlowdownPowerup());
+                drawWordLabel(g2, wordFont, target, bx, by + BIRD_DRAW_SIZE + 4, target.hasSlowdownPowerup(), target.hasExtraLifePowerup());
             } else if (bird.getState() == BirdSprite.VisualState.STRUCK) {
                 // Show the word briefly with a flash during struck
                 // (target was cleared, but we can still show a visual cue)
@@ -284,7 +293,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         }
     }
 
-    private void drawWordLabel(Graphics2D g2, Font font, WordTarget target, int x, int y, boolean hasSlowdownPowerup) {
+    private void drawWordLabel(Graphics2D g2, Font font, WordTarget target, int x, int y, boolean hasSlowdownPowerup, boolean hasExtraLifePowerup) {
         String text = target.getWord().getText();
         int progress = target.getProgressIndex();
 
@@ -319,7 +328,15 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         int textX = x + TARGET_PADDING;
         int textY = y + TARGET_PADDING / 2 + fm.getAscent();
         for (int i = 0; i < text.length(); i++) {
-            g2.setColor(i < progress ? new Color(0, 220, 0) : (hasSlowdownPowerup ? new Color(80, 160, 255) : Color.WHITE));
+            Color untyped;
+            if (hasSlowdownPowerup) {
+                untyped = new Color(80, 160, 255);
+            } else if (hasExtraLifePowerup) {
+                untyped = new Color(255, 105, 180);
+            } else {
+                untyped = Color.WHITE;
+            }
+            g2.setColor(i < progress ? new Color(0, 220, 0) : untyped);
             String ch = String.valueOf(text.charAt(i));
             g2.drawString(ch, textX, textY);
             textX += fm.stringWidth(ch);
