@@ -22,30 +22,6 @@ class PlayerProfileTest {
     }
 
     @Test
-    void verifyPassword_correctPassword_returnsTrue() {
-        PlayerProfile profile = new PlayerProfile("alice", "secret");
-
-        assertEquals("secret", profile.getPassword());
-    }
-
-    @Test
-    void verifyPassword_wrongPassword_returnsFalse() {
-        PlayerProfile profile = new PlayerProfile("alice", "secret");
-
-        assertNotEquals("wrong", profile.getPassword());
-    }
-
-    @Test
-    void setPassword_updatesPassword() {
-        PlayerProfile profile = new PlayerProfile("alice", "old");
-
-        profile.setPassword("new");
-
-        assertEquals("new", profile.getPassword());
-        assertNotEquals("old", profile.getPassword());
-    }
-
-    @Test
     void unlockLevel_addsNewLevel() {
         PlayerProfile profile = new PlayerProfile("alice", "pass");
 

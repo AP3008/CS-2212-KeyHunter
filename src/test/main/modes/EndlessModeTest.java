@@ -53,7 +53,7 @@ class EndlessModeTest {
             mode.onWordCorrect(session, word);
         }
 
-        assertTrue(mode.getSpawnRate(1) >= 0.5);
+        assertEquals(0.5, mode.getSpawnRate(1), 0.001);
     }
 
     @Test

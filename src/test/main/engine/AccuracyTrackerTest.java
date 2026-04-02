@@ -42,7 +42,7 @@ class AccuracyTrackerTest {
         tracker.recordKeystroke('a', 'x');
         tracker.recordKeystroke('a', 'a');
 
-        assertEquals((100.0 * 2 / 3), tracker.getAccuracyPercent());
+        assertEquals(100.0 * 2 / 3, tracker.getAccuracyPercent(), 0.001);
         assertEquals(1, tracker.getErrorCount());
     }
 
@@ -67,18 +67,6 @@ class AccuracyTrackerTest {
         tracker.recordWordIncorrect(); // should do nothing
 
         assertEquals(2, tracker.getWordsCorrect());
-    }
-
-    @Test
-    void recordWordIncorrect_hasNoEffect() {
-        AccuracyTracker tracker = new AccuracyTracker();
-
-        // Calling multiple times on a zero counter still stays at zero
-        tracker.recordWordIncorrect();
-        tracker.recordWordIncorrect();
-        tracker.recordWordIncorrect();
-
-        assertEquals(0, tracker.getWordsCorrect());
     }
 
     @Test

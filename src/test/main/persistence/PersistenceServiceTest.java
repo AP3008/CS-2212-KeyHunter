@@ -64,9 +64,17 @@ class PersistenceServiceTest {
         List<PlayerProfile> loaded = service.loadPlayers();
         PlayerStats stats = loaded.get(0).getStats();
 
+        assertEquals(55.0, stats.getAverageWPM(), 0.001);
+        assertEquals(55.0, stats.getPeakWPM(), 0.001);
+        assertEquals(92.0, stats.getOverallAccuracy(), 0.001);
         assertEquals(1, stats.getTotalSessions());
         assertEquals(15, stats.getTotalWordsCorrect());
+        assertEquals(3, stats.getTotalErrors());
+        assertEquals(60000L, stats.getTotalTimePlayed());
+        assertEquals(400, stats.getHighScore());
         assertEquals(400, stats.getHighScoreNormal());
+        assertEquals(0, stats.getHighScoreTimed());
+        assertEquals(0, stats.getHighScoreEndless());
         assertEquals(5, stats.getHighestLevel());
     }
 

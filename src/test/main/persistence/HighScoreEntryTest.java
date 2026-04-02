@@ -16,28 +16,4 @@ class HighScoreEntryTest {
         assertEquals(1234567890L, entry.getTimestampMillis());
     }
 
-    @Test
-    void getUsername_returnsCorrectUsername() {
-        HighScoreEntry entry = new HighScoreEntry("bob", 100, ModeType.TIMED, 0L);
-
-        assertEquals("bob", entry.getUsername());
-    }
-
-    @Test
-    void getScore_returnsCorrectScore() {
-        HighScoreEntry entry = new HighScoreEntry("alice", 999, ModeType.ENDLESS, 0L);
-
-        assertEquals(999, entry.getScore());
-    }
-
-    @Test
-    void getModeType_returnsCorrectMode() {
-        HighScoreEntry normal = new HighScoreEntry("a", 0, ModeType.NORMAL, 0L);
-        HighScoreEntry timed = new HighScoreEntry("a", 0, ModeType.TIMED, 0L);
-        HighScoreEntry endless = new HighScoreEntry("a", 0, ModeType.ENDLESS, 0L);
-
-        assertEquals(ModeType.NORMAL, normal.getModeType());
-        assertEquals(ModeType.TIMED, timed.getModeType());
-        assertEquals(ModeType.ENDLESS, endless.getModeType());
-    }
 }

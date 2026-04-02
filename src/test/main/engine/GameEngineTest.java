@@ -137,7 +137,7 @@ class GameEngineTest {
         int lives = engine.getSession().getLives();
         engine.update(0.2);
         assertFalse(engine.getActiveTargets().contains(target));
-        assertTrue(engine.getSession().getLives() != lives);
+        assertEquals(lives - 1, engine.getSession().getLives());
     }
 
     @Test

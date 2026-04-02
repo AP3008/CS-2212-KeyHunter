@@ -6,7 +6,6 @@ import main.modes.Difficulty;
 
 // NOTE: WordRepository loads CSV files at relative paths like "src/main/gameplay/easy.csv".
 // These tests must be run from the project root directory (group09/).
-// In IntelliJ: Run → Edit Configurations → Working directory → set to project root.
 class WordRepositoryTest {
 
     @Test

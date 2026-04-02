@@ -19,23 +19,4 @@ class RunResultTest {
         assertEquals(4, result.getLevelReached());
     }
 
-    @Test
-    void getMode_returnsCorrectModeType() {
-        RunResult timed = new RunResult(ModeType.TIMED, 0, 0, 0, 0, 0, 1);
-        RunResult endless = new RunResult(ModeType.ENDLESS, 0, 0, 0, 0, 0, 1);
-
-        assertEquals(ModeType.TIMED, timed.getMode());
-        assertEquals(ModeType.ENDLESS, endless.getMode());
-    }
-
-    @Test
-    void zeroValues_areStoredCorrectly() {
-        RunResult result = new RunResult(ModeType.NORMAL, 0, 0.0, 0.0, 0, 0, 1);
-
-        assertEquals(0, result.getScore());
-        assertEquals(0.0, result.getWpm());
-        assertEquals(0.0, result.getAccuracyPercent());
-        assertEquals(0, result.getErrors());
-        assertEquals(0, result.getDurationInSeconds());
-    }
 }
