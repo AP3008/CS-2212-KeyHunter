@@ -14,13 +14,26 @@ public class MenuKeyHandler extends KeyAdapter {
         this.navigables = navigables;
     }
 
+    private JComponent installedContainer;
+
     public void install(JComponent container) {
         container.setFocusable(true);
         container.addKeyListener(this);
+        installedContainer = container;
         for (JComponent c : navigables) {
             c.addKeyListener(this);
         }
         resetFocus();
+    }
+
+    public void uninstall() {
+        if (installedContainer != null) {
+            installedContainer.removeKeyListener(this);
+        }
+        for (JComponent c : navigables) {
+            c.removeKeyListener(this);
+        }
+        installedContainer = null;
     }
 
     public void resetFocus() {

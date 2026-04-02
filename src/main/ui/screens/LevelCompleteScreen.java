@@ -24,14 +24,19 @@ public class LevelCompleteScreen extends BackgroundPanel {
         this.screenManager = screenManager;
         setLayout(new GridBagLayout());
 
-        JPanel contentPanel = new JPanel();
+        JPanel contentPanel = new JPanel() {
+            @Override protected void paintComponent(Graphics g) {
+                g.setColor(getBackground());
+                g.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
         contentPanel.setBackground(new Color(0, 0, 0, 180));
         contentPanel.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
             BorderFactory.createEmptyBorder(25, 50, 25, 50)
         ));
-        contentPanel.setOpaque(true);
+        contentPanel.setOpaque(false);
 
         PixelLabel titleLabel = new PixelLabel("LEVEL COMPLETE!", 52f, new Color(0, 220, 0));
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -90,7 +95,7 @@ public class LevelCompleteScreen extends BackgroundPanel {
         wpmLabel.setText(String.format("WPM: %.1f", result.getWpm()));
         accuracyLabel.setText(String.format("Accuracy: %.1f%%", result.getAccuracyPercent()));
         errorsLabel.setText("Errors: " + result.getErrors());
-        double seconds = result.getDurationInSeconds() / 1000.0;
-        durationLabel.setText(String.format("Duration: %.1fs", seconds));
+        int seconds = result.getDurationInSeconds();
+        durationLabel.setText(String.format("Duration: %ds", seconds));
     }
 }

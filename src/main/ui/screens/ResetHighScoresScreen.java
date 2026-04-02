@@ -21,20 +21,26 @@ public class ResetHighScoresScreen extends BackgroundPanel implements Refreshabl
     private ScreenManager screenManager;
     private JPanel listPanel;
     private PixelLabel statusLabel;
+    private MenuKeyHandler keyHandler;
 
     public ResetHighScoresScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
         this.screenManager = screenManager;
         setLayout(new GridBagLayout());
 
-        JPanel contentPanel = new JPanel();
+        JPanel contentPanel = new JPanel() {
+            @Override protected void paintComponent(Graphics g) {
+                g.setColor(getBackground());
+                g.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
         contentPanel.setBackground(new Color(0, 0, 0, 180));
         contentPanel.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
             BorderFactory.createEmptyBorder(20, 40, 20, 40)
         ));
-        contentPanel.setOpaque(true);
+        contentPanel.setOpaque(false);
 
         PixelLabel titleLabel = new PixelLabel("Reset High Scores", 48f, new Color(255, 215, 0));
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -138,7 +144,8 @@ public class ResetHighScoresScreen extends BackgroundPanel implements Refreshabl
         listPanel.revalidate();
         listPanel.repaint();
 
-        MenuKeyHandler keyHandler = new MenuKeyHandler(navItems);
+        if (keyHandler != null) keyHandler.uninstall();
+        keyHandler = new MenuKeyHandler(navItems);
         keyHandler.install(this);
     }
 }

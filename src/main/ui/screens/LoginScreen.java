@@ -24,14 +24,19 @@ public class LoginScreen extends BackgroundPanel implements Refreshable {
         this.screenManager = screenManager;
         setLayout(new GridBagLayout());
 
-        JPanel formPanel = new JPanel();
+        JPanel formPanel = new JPanel() {
+            @Override protected void paintComponent(Graphics g) {
+                g.setColor(getBackground());
+                g.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
         formPanel.setLayout(new BoxLayout(formPanel, BoxLayout.Y_AXIS));
         formPanel.setBackground(new Color(0, 0, 0, 180));
         formPanel.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
             BorderFactory.createEmptyBorder(30, 50, 30, 50)
         ));
-        formPanel.setOpaque(true);
+        formPanel.setOpaque(false);
 
         PixelLabel titleLabel = new PixelLabel("Login", 48f);
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
