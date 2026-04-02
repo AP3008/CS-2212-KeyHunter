@@ -15,7 +15,7 @@ public class GameOverScreen extends BackgroundPanel {
 
     private ScreenManager screenManager;
     private PixelLabel scoreLabel, wpmLabel, accuracyLabel, errorsLabel, durationLabel, levelLabel;
-    private StyledButton playAgainBtn, nextLevelBtn, menuBtn;
+    private StyledButton playAgainBtn, menuBtn;
     private RunResult result;
     private MenuKeyHandler keyHandler;
 
@@ -63,10 +63,6 @@ public class GameOverScreen extends BackgroundPanel {
         playAgainBtn.setMaximumSize(new Dimension(250, 55));
         playAgainBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        nextLevelBtn = new StyledButton("Next Level");
-        nextLevelBtn.setMaximumSize(new Dimension(250, 55));
-        nextLevelBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
-
         menuBtn = new StyledButton("Back to Menu");
         menuBtn.setMaximumSize(new Dimension(250, 55));
         menuBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -87,8 +83,6 @@ public class GameOverScreen extends BackgroundPanel {
         contentPanel.add(Box.createVerticalStrut(20));
         contentPanel.add(playAgainBtn);
         contentPanel.add(Box.createVerticalStrut(8));
-        contentPanel.add(nextLevelBtn);
-        contentPanel.add(Box.createVerticalStrut(8));
         contentPanel.add(menuBtn);
 
         add(contentPanel);
@@ -98,15 +92,6 @@ public class GameOverScreen extends BackgroundPanel {
                 ModeType mode = result.getMode();
                 int level = (mode == ModeType.NORMAL) ? result.getLevelReached() : 1;
                 screenManager.startGame(mode, level);
-            }
-        });
-
-        nextLevelBtn.addActionListener(e -> {
-            if (result != null && result.getMode() == ModeType.NORMAL) {
-                int nextLevel = result.getLevelReached() + 1;
-                if (nextLevel <= 10) {
-                    screenManager.startGame(ModeType.NORMAL, nextLevel);
-                }
             }
         });
 
@@ -124,20 +109,9 @@ public class GameOverScreen extends BackgroundPanel {
         durationLabel.setText(String.format("Duration: %ds", seconds));
         levelLabel.setText("Level: " + result.getLevelReached());
 
-        // Next level only for Normal mode
-        boolean showNext = result.getMode() == ModeType.NORMAL && result.getLevelReached() < 10;
-        if (showNext) {
-            var player = screenManager.getAccountManager().getCurrentPlayer();
-            if (player != null) {
-                showNext = player.isLevelUnlocked(result.getLevelReached() + 1);
-            }
-        }
-        nextLevelBtn.setVisible(showNext);
-
-        // Rebuild key handler based on visible buttons
+        // Rebuild key handler for visible buttons
         java.util.List<JComponent> navs = new java.util.ArrayList<>();
         navs.add(playAgainBtn);
-        if (showNext) navs.add(nextLevelBtn);
         navs.add(menuBtn);
         if (keyHandler != null) keyHandler.uninstall();
         keyHandler = new MenuKeyHandler(navs);
