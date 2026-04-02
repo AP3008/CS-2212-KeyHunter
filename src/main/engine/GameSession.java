@@ -103,7 +103,8 @@ public class GameSession {
 
     public RunResult createRunResult(double wpm, AccuracyTracker accuracy){
         int timeSeconds = (int)(elapsedTime / 1000);
-        RunResult rr = new RunResult(this.modeType, this.score, wpm, accuracy.getAccuracyPercent(), accuracy.getErrorCount(), timeSeconds, level);
+        int cappedLevel = Math.min(level, 10);
+        RunResult rr = new RunResult(this.modeType, this.score, wpm, accuracy.getAccuracyPercent(), accuracy.getErrorCount(), timeSeconds, cappedLevel);
         return rr;
     }
 }
