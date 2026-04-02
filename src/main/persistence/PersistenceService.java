@@ -118,6 +118,9 @@ public class PersistenceService {
         sb.append("      \"totalErrors\": ").append(s.getTotalErrors()).append(",\n");
         sb.append("      \"totalTimePlayed\": ").append(s.getTotalTimePlayed()).append(",\n");
         sb.append("      \"highScore\": ").append(s.getHighScore()).append(",\n");
+        sb.append("      \"highScoreNormal\": ").append(s.getHighScoreNormal()).append(",\n");
+        sb.append("      \"highScoreTimed\": ").append(s.getHighScoreTimed()).append(",\n");
+        sb.append("      \"highScoreEndless\": ").append(s.getHighScoreEndless()).append(",\n");
         sb.append("      \"highestLevel\": ").append(s.getHighestLevel()).append("\n");
         sb.append("    },\n");
 
@@ -172,6 +175,9 @@ public class PersistenceService {
             stats.setTotalErrors(getJsonInt(statsJson, "totalErrors"));
             stats.setTotalTimePlayed(getJsonLong(statsJson, "totalTimePlayed"));
             stats.setHighScore(getJsonInt(statsJson, "highScore"));
+            stats.setHighScoreNormal(getJsonInt(statsJson, "highScoreNormal"));
+            stats.setHighScoreTimed(getJsonInt(statsJson, "highScoreTimed"));
+            stats.setHighScoreEndless(getJsonInt(statsJson, "highScoreEndless"));
             stats.setHighestLevel(getJsonInt(statsJson, "highestLevel"));
         }
 

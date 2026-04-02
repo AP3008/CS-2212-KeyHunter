@@ -142,6 +142,9 @@ public class ViewPlayerStatsParentalScreen extends BackgroundPanel implements Re
             long secs = totalSec % 60;
             addStatLine(String.format("Time Played: %dh %dm %ds", hours, mins, secs), 18f, Color.WHITE);
             addStatLine("High Score: " + stats.getHighScore(), 18f, Color.WHITE);
+            addStatLine("Normal High Score: " + stats.getHighScoreNormal(), 18f, Color.WHITE);
+            addStatLine("Timed High Score: " + stats.getHighScoreTimed(), 18f, Color.WHITE);
+            addStatLine("Endless High Score: " + stats.getHighScoreEndless(), 18f, Color.WHITE);
             addStatLine("Highest Level: " + stats.getHighestLevel(), 18f, Color.WHITE);
         }
 

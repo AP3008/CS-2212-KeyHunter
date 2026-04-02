@@ -1,5 +1,6 @@
 package main.ui.screens;
 
+import main.account.PlayerProfile;
 import main.engine.GameEngine;
 import main.engine.GameSession;
 import main.engine.GameState;
@@ -374,6 +375,19 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         FontMetrics fm = g2.getFontMetrics();
         int modeX = (getWidth() - fm.stringWidth(modeInfo)) / 2;
         g2.drawString(modeInfo, modeX, 35);
+
+        // High score for current mode (centered below mode info)
+        PlayerProfile player = session.getPlayer();
+        if (player != null) {
+            Font hsFont = AssetLoader.getPixelFont(18f);
+            g2.setFont(hsFont);
+            int modeHighScore = player.getStats().getHighScoreForMode(mode);
+            String hsText = "High Score: " + modeHighScore;
+            FontMetrics hsFm = g2.getFontMetrics();
+            int hsX = (getWidth() - hsFm.stringWidth(hsText)) / 2;
+            g2.setColor(new Color(255, 215, 0));
+            g2.drawString(hsText, hsX, 52);
+        }
 
         // Lives (right) - heart sprites (skip for Timed mode)
         if (mode != ModeType.TIMED) {

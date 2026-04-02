@@ -19,6 +19,7 @@ public class PlayerStatsScreen extends BackgroundPanel implements Refreshable {
     private ScreenManager screenManager;
     private PixelLabel usernameLabel, avgWpmLabel, peakWpmLabel, accuracyLabel, wordsLabel, sessionsLabel;
     private PixelLabel errorsLabel, timePlayedLabel, highScoreLabel, highestLevelLabel;
+    private PixelLabel highScoreNormalLabel, highScoreTimedLabel, highScoreEndlessLabel;
     private MenuKeyHandler keyHandler;
 
     public PlayerStatsScreen(ScreenManager screenManager) {
@@ -70,6 +71,15 @@ public class PlayerStatsScreen extends BackgroundPanel implements Refreshable {
         highScoreLabel = new PixelLabel("High Score: ---", 24f);
         highScoreLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        highScoreNormalLabel = new PixelLabel("Normal High Score: ---", 24f);
+        highScoreNormalLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        highScoreTimedLabel = new PixelLabel("Timed High Score: ---", 24f);
+        highScoreTimedLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        highScoreEndlessLabel = new PixelLabel("Endless High Score: ---", 24f);
+        highScoreEndlessLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
         highestLevelLabel = new PixelLabel("Highest Level: ---", 24f);
         highestLevelLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
@@ -97,6 +107,12 @@ public class PlayerStatsScreen extends BackgroundPanel implements Refreshable {
         contentPanel.add(timePlayedLabel);
         contentPanel.add(Box.createVerticalStrut(8));
         contentPanel.add(highScoreLabel);
+        contentPanel.add(Box.createVerticalStrut(8));
+        contentPanel.add(highScoreNormalLabel);
+        contentPanel.add(Box.createVerticalStrut(8));
+        contentPanel.add(highScoreTimedLabel);
+        contentPanel.add(Box.createVerticalStrut(8));
+        contentPanel.add(highScoreEndlessLabel);
         contentPanel.add(Box.createVerticalStrut(8));
         contentPanel.add(highestLevelLabel);
         contentPanel.add(Box.createVerticalStrut(25));
@@ -136,6 +152,9 @@ public class PlayerStatsScreen extends BackgroundPanel implements Refreshable {
             long secs = totalSec % 60;
             timePlayedLabel.setText(String.format("Time Played: %dh %dm %ds", hours, mins, secs));
             highScoreLabel.setText("High Score: " + stats.getHighScore());
+            highScoreNormalLabel.setText("Normal High Score: " + stats.getHighScoreNormal());
+            highScoreTimedLabel.setText("Timed High Score: " + stats.getHighScoreTimed());
+            highScoreEndlessLabel.setText("Endless High Score: " + stats.getHighScoreEndless());
             highestLevelLabel.setText("Highest Level: " + stats.getHighestLevel());
         }
         keyHandler.resetFocus();
