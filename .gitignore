@@ -11,3 +11,4 @@ TestRunner.java
 InteractiveTest.java
 *.jar
 lib/
+target/
