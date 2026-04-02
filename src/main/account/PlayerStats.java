@@ -1,5 +1,7 @@
 package main.account;
 
+import main.modes.ModeType;
+
 /**
  * Tracks long-term player statistics across all sessions.
  * Each PlayerProfile owns exactly one PlayerStats instance.
@@ -15,12 +17,17 @@ public class PlayerStats {
     private int totalErrors;
     private long totalTimePlayed;
     private int highScore;
+    private int highScoreNormal;
+    private int highScoreTimed;
+    private int highScoreEndless;
     private int highestLevel;
 
     public PlayerStats() {
         averageWPM = 0.0; peakWPM = 0.0;
         overallAccuracy = 0.0; totalWordsCorrect = 0; totalSessions = 0;
-        totalErrors = 0; totalTimePlayed = 0; highScore = 0; highestLevel = 1;
+        totalErrors = 0; totalTimePlayed = 0; highScore = 0;
+        highScoreNormal = 0; highScoreTimed = 0; highScoreEndless = 0;
+        highestLevel = 1;
     }
 
     /** @param newWPM wpm this session @param accuracy accuracy this session @param wordsCorrect words typed correctly */
@@ -39,11 +46,20 @@ public class PlayerStats {
         if (levelReached > highestLevel) highestLevel = Math.min(levelReached, 10);
     }
 
+    public void updateExtendedStats(int errors, long timePlayedMillis, int score, int levelReached, ModeType modeType) {
+        updateExtendedStats(errors, timePlayedMillis, score, levelReached);
+        if (modeType == ModeType.NORMAL && score > highScoreNormal) highScoreNormal = score;
+        else if (modeType == ModeType.TIMED && score > highScoreTimed) highScoreTimed = score;
+        else if (modeType == ModeType.ENDLESS && score > highScoreEndless) highScoreEndless = score;
+    }
+
     /** Resets everything to zero. Called by ParentalControlService. */
     public void resetStats() {
         averageWPM = 0.0; peakWPM = 0.0;
         overallAccuracy = 0.0; totalWordsCorrect = 0; totalSessions = 0;
-        totalErrors = 0; totalTimePlayed = 0; highScore = 0; highestLevel = 1;
+        totalErrors = 0; totalTimePlayed = 0; highScore = 0;
+        highScoreNormal = 0; highScoreTimed = 0; highScoreEndless = 0;
+        highestLevel = 1;
     }
 
     /** @return average WPM */ public double getAverageWPM() { return averageWPM; }
@@ -62,6 +78,20 @@ public class PlayerStats {
     /** @param v total time played in ms */ public void setTotalTimePlayed(long v) { totalTimePlayed = v; }
     /** @return high score */ public int getHighScore() { return highScore; }
     /** @param v high score */ public void setHighScore(int v) { highScore = v; }
+    /** @return normal mode high score */ public int getHighScoreNormal() { return highScoreNormal; }
+    /** @param v normal mode high score */ public void setHighScoreNormal(int v) { highScoreNormal = v; }
+    /** @return timed mode high score */ public int getHighScoreTimed() { return highScoreTimed; }
+    /** @param v timed mode high score */ public void setHighScoreTimed(int v) { highScoreTimed = v; }
+    /** @return endless mode high score */ public int getHighScoreEndless() { return highScoreEndless; }
+    /** @param v endless mode high score */ public void setHighScoreEndless(int v) { highScoreEndless = v; }
+    public int getHighScoreForMode(ModeType modeType) {
+        switch (modeType) {
+            case NORMAL: return highScoreNormal;
+            case TIMED: return highScoreTimed;
+            case ENDLESS: return highScoreEndless;
+            default: return highScore;
+        }
+    }
     /** @return highest level reached */ public int getHighestLevel() { return highestLevel; }
     /** @param v highest level */ public void setHighestLevel(int v) { highestLevel = Math.min(v, 10); }
 }

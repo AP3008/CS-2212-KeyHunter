@@ -189,7 +189,8 @@ public class GameEngine {
                 accuracyTracker.getErrorCount(),
                 session.getElapsedTime(),
                 result.getScore(),
-                result.getLevelReached()
+                result.getLevelReached(),
+                session.getModeType()
             );
         }
 
