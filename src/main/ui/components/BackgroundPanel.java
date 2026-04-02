@@ -15,11 +15,6 @@ public class BackgroundPanel extends JPanel {
         setOpaque(false);
     }
 
-    public BackgroundPanel(BufferedImage image) {
-        this.backgroundImage = image;
-        setOpaque(false);
-    }
-
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -30,13 +25,4 @@ public class BackgroundPanel extends JPanel {
         }
     }
 
-    public void setBackgroundImage(BufferedImage img) {
-        this.backgroundImage = img;
-        repaint();
-    }
-
-    public void setBackgroundImage(String path) {
-        this.backgroundImage = AssetLoader.loadImage(path);
-        repaint();
-    }
 }

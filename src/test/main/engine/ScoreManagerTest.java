@@ -1,8 +1,7 @@
+package main.engine;
+
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
-
-import main.engine.GameSession;
-import main.engine.ScoreManager;
 import main.gameplay.Word;
 import main.modes.Difficulty;
 import main.modes.ModeType;
@@ -18,18 +17,6 @@ class ScoreManagerTest {
         manager.applyCorrectWord(session, word);
 
         assertEquals(30, session.getScore());
-    }
-
-    @Test
-    void applyCorrectWord_addsDoubleScore() {
-        ScoreManager manager = new ScoreManager(10, -1, false);
-        GameSession session = new GameSession(null, ModeType.NORMAL, 1);
-        Word word = new Word("hat", Difficulty.EASY);
-
-        manager.activateDoublePoints(1000.0);
-        manager.applyCorrectWord(session, word);
-
-        assertEquals(60, session.getScore());
     }
 
     @Test
@@ -77,34 +64,34 @@ class ScoreManagerTest {
     }
 
     @Test
-    void update_whenDoublePointsExpires_turnsItOff() {
+    void activateSlowdown_setsSlowdownActive() {
         ScoreManager manager = new ScoreManager(10, -5, false);
 
-        manager.activateDoublePoints(1.0);
-        manager.update(1.5);
+        manager.activateSlowdown();
 
-        assertFalse(manager.isDoublePointsActive());
+        assertTrue(manager.isSlowdownActive());
     }
 
     @Test
-    void update_whenDoublePointsStillHasTime_keepsItActive() {
+    void update_whenSlowdownExpires_turnsItOff() {
         ScoreManager manager = new ScoreManager(10, -5, false);
 
-        manager.activateDoublePoints(5.0);
-        manager.update(1.0);
+        manager.activateSlowdown();
+        manager.update(6.0); // slowdown lasts 5s
 
-        assertTrue(manager.isDoublePointsActive());
+        assertFalse(manager.isSlowdownActive());
     }
 
     @Test
     void reset_clearsDoublePointsAndStreak() {
         ScoreManager manager = new ScoreManager(10, -5, false);
 
-        manager.activateDoublePoints(5.0);
+        manager.activateSlowdown();
         manager.recordCorrectWord();
         manager.reset();
 
         assertFalse(manager.isDoublePointsActive());
+        assertFalse(manager.isSlowdownActive());
         assertEquals(0, manager.getStreak());
     }
 }

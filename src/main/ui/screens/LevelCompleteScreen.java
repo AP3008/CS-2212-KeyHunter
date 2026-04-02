@@ -16,7 +16,6 @@ public class LevelCompleteScreen extends BackgroundPanel {
 
     private ScreenManager screenManager;
     private PixelLabel scoreLabel, wpmLabel, accuracyLabel, errorsLabel, durationLabel;
-    private RunResult result;
     private MenuKeyHandler keyHandler;
 
     public LevelCompleteScreen(ScreenManager screenManager) {
@@ -90,7 +89,6 @@ public class LevelCompleteScreen extends BackgroundPanel {
     }
 
     public void setResult(RunResult result) {
-        this.result = result;
         scoreLabel.setText("Score: " + result.getScore());
         wpmLabel.setText(String.format("WPM: %.1f", result.getWpm()));
         accuracyLabel.setText(String.format("Accuracy: %.1f%%", result.getAccuracyPercent()));

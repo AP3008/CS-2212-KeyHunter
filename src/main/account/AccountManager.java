@@ -28,7 +28,7 @@ public class AccountManager {
     }
 
     /** Loads all player profiles from disk into the accounts map. */
-    public void loadAll() {
+    private void loadAll() {
         List<PlayerProfile> players = persistence.loadPlayers();
         accounts.clear();
         for (PlayerProfile p : players) {
@@ -71,24 +71,6 @@ public class AccountManager {
         PlayerProfile p = accounts.get(username);
         if (p != null) {
             p.setPassword(newPassword);
-            saveAll();
-        }
-    }
-
-    /** Resets a player's stats. Triggered by ParentalControlService. @param username player to reset */
-    public void resetStats(String username) {
-        if (accounts.containsKey(username)) {
-            accounts.get(username).getStats().resetStats();
-            saveAll();
-        }
-    }
-
-    /** Deletes an account. @param username account to remove */
-    public void deleteAccount(String username) {
-        if (accounts.remove(username) != null) {
-            if (currentPlayer != null && currentPlayer.getUsername().equals(username)) {
-                currentPlayer = null;
-            }
             saveAll();
         }
     }

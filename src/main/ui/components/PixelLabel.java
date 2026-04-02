@@ -21,7 +21,4 @@ public class PixelLabel extends JLabel {
         setHorizontalAlignment(SwingConstants.CENTER);
     }
 
-    public void setFontSize(float size) {
-        setFont(AssetLoader.getPixelFont(size));
-    }
 }

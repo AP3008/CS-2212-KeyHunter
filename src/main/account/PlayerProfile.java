@@ -29,10 +29,6 @@ public class PlayerProfile {
         return password;
     }
 
-    public boolean verifyPassword(String password) {
-        return this.password.equals(password);
-    }
-
     public void setPassword(String newPassword) {
         this.password = newPassword;
     }
@@ -42,10 +38,6 @@ public class PlayerProfile {
             stats = new PlayerStats();
         }
         return stats;
-    }
-
-    public void setStats(PlayerStats stats) {
-        this.stats = stats;
     }
 
     public List<Integer> getUnlockedLevels() {

@@ -24,7 +24,7 @@ public class WordRepository {
         init();
     }
 
-    public void init() {
+    private void init() {
         loadWords("src/main/gameplay/easy.csv", Difficulty.EASY);
         loadWords("src/main/gameplay/medium.csv", Difficulty.MEDIUM);
         loadWords("src/main/gameplay/hard.csv", Difficulty.HARD);

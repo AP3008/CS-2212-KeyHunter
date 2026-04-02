@@ -10,8 +10,7 @@ public class GameSession {
     private int score = 0; 
     private int lives = 3; 
     private GameState state; 
-    private long startTimeMillis = 0;
-    private long elapsedTime = 0; 
+    private long elapsedTime = 0;
 
     public GameSession(PlayerProfile player, ModeType modeType, int startingLevel){
         this.player = player; 
@@ -45,20 +44,10 @@ public class GameSession {
         this.level += 1;
     }
 
-    public boolean isOver(int threshold){
-        if (score >= threshold) return true;
-        return this.lives <= 0;
-    }
-
-    public boolean isOver(){
-        return this.lives <= 0;
-    }
-
     public void reset(){
         this.score = 0;
         this.lives = 3;
         this.state = GameState.RUNNING;
-        this.startTimeMillis = 0;
         this.elapsedTime = 0;
     }
 
@@ -80,14 +69,6 @@ public class GameSession {
 
     public int getLevel(){
         return this.level; 
-    }
-
-    public long getTimeMili(){
-        return this.startTimeMillis; 
-    }
-
-    public void setTimeMili(long newTime){
-        this.startTimeMillis = newTime; 
     }
 
     public long getElapsedTime(){

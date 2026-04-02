@@ -181,5 +181,4 @@ public class ScreenManager extends JPanel {
     public ParentalControlService getParentalControlService() { return parentalControlService; }
     public PersistenceService getPersistence() { return persistence; }
     public SoundManager getSoundManager() { return soundManager; }
-    public JFrame getFrame() { return frame; }
 }

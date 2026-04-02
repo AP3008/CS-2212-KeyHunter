@@ -21,7 +21,7 @@ public class NormalMode implements GameMode {
         this.wordsClearedThisLevel = 0;
     }
 
-    public int getWordsRequiredForLevel(int level) {
+    private int getWordsRequiredForLevel(int level) {
         return baseWordsRequired + (level - 1) * wordsIncrementPerLevel;
     }
 

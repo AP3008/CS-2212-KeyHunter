@@ -50,7 +50,6 @@ public class GameEngine {
         this.session = new GameSession(player, modeType, startingLevel);
         session.setLives(mode.getInitialLives());
         session.setState(GameState.RUNNING);
-        session.setTimeMili(System.currentTimeMillis());
         targetManager.reset();
         accuracyTracker.reset();
         scoreManager.reset();

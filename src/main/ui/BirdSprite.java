@@ -22,7 +22,6 @@ public class BirdSprite {
     private double x, y;
     private double vx, vy;
     private int birdType;               // 0=blue, 1=green, 2=red
-    private SpawnDirection direction;
     private VisualState state;
     private int animFrame;
     private double animTimer;
@@ -34,7 +33,7 @@ public class BirdSprite {
                       int screenW, int screenH) {
         this.target = target;
         this.birdType = birdType;
-        this.direction = direction;
+
         this.state = VisualState.FLYING;
         this.animFrame = 0;
         this.animTimer = 0;
@@ -130,10 +129,7 @@ public class BirdSprite {
     // --- Getters ---
     public double getX()              { return x; }
     public double getY()              { return y; }
-    public int getBirdType()          { return birdType; }
     public VisualState getState()     { return state; }
     public WordTarget getTarget()     { return target; }
-    public SpawnDirection getDirection() { return direction; }
-    public int getFlyingDirection()    { return flyingDirection; }
     public void clearTarget()         { this.target = null; }
 }
