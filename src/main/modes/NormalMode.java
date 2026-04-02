@@ -51,8 +51,10 @@ public class NormalMode implements GameMode {
     public void onWordCorrect(GameSession session, Word word) {
         wordsClearedThisLevel++;
         if (wordsClearedThisLevel >= getWordsRequiredForLevel(session.getLevel())) {
-            session.advanceLevel();
-            session.getPlayer().unlockLevel(session.getLevel());
+            if (session.getLevel() < 10) {
+                session.advanceLevel();
+                session.getPlayer().unlockLevel(session.getLevel());
+            }
             wordsClearedThisLevel = 0;
         }
     }
