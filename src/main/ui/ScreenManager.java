@@ -138,6 +138,12 @@ public class ScreenManager extends JPanel {
         if (GAME.equals(screenName)) {
             SwingUtilities.invokeLater(() -> gameScreen.requestFocusInWindow());
         }
+
+        // Resume menu music when returning to menu screens from the game
+        if (PLAYER.equals(screenName) || MAIN_MENU.equals(screenName)) {
+            if (!soundManager.isMusicEnabled()) return;
+            soundManager.playMusic("01. Title BGM.wav");
+        }
     }
 
     public void startGame(ModeType modeType, int startingLevel) {

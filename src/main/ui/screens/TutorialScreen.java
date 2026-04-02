@@ -21,14 +21,19 @@ public class TutorialScreen extends BackgroundPanel implements Refreshable {
         super("bg/generic-menu-bg.png");
         setLayout(new GridBagLayout());
 
-        JPanel contentPanel = new JPanel();
+        JPanel contentPanel = new JPanel() {
+            @Override protected void paintComponent(Graphics g) {
+                g.setColor(getBackground());
+                g.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
         contentPanel.setBackground(new Color(0, 0, 0, 180));
         contentPanel.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
             BorderFactory.createEmptyBorder(25, 40, 25, 40)
         ));
-        contentPanel.setOpaque(true);
+        contentPanel.setOpaque(false);
 
         PixelLabel titleLabel = new PixelLabel("Tutorial", 48f, new Color(255, 215, 0));
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);

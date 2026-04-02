@@ -37,6 +37,10 @@ public class TargetManager {
         activeTargets.remove(target);
     }
 
+    public void resetSpawnTimer() {
+        timeSinceLastSpawn = 0.0;
+    }
+
     public void clearAll() {
         activeTargets.clear();
     }

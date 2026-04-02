@@ -6,6 +6,8 @@ import main.account.Settings;
 import main.modes.ModeType;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -112,7 +114,11 @@ public class PersistenceService {
         sb.append("      \"peakWPM\": ").append(s.getPeakWPM()).append(",\n");
         sb.append("      \"overallAccuracy\": ").append(s.getOverallAccuracy()).append(",\n");
         sb.append("      \"totalWordsCorrect\": ").append(s.getTotalWordsCorrect()).append(",\n");
-        sb.append("      \"totalSessions\": ").append(s.getTotalSessions()).append("\n");
+        sb.append("      \"totalSessions\": ").append(s.getTotalSessions()).append(",\n");
+        sb.append("      \"totalErrors\": ").append(s.getTotalErrors()).append(",\n");
+        sb.append("      \"totalTimePlayed\": ").append(s.getTotalTimePlayed()).append(",\n");
+        sb.append("      \"highScore\": ").append(s.getHighScore()).append(",\n");
+        sb.append("      \"highestLevel\": ").append(s.getHighestLevel()).append("\n");
         sb.append("    },\n");
 
         // Unlocked levels
@@ -163,6 +169,10 @@ public class PersistenceService {
             stats.setOverallAccuracy(getJsonDouble(statsJson, "overallAccuracy"));
             stats.setTotalWordsCorrect(getJsonInt(statsJson, "totalWordsCorrect"));
             stats.setTotalSessions(getJsonInt(statsJson, "totalSessions"));
+            stats.setTotalErrors(getJsonInt(statsJson, "totalErrors"));
+            stats.setTotalTimePlayed(getJsonLong(statsJson, "totalTimePlayed"));
+            stats.setHighScore(getJsonInt(statsJson, "highScore"));
+            stats.setHighestLevel(getJsonInt(statsJson, "highestLevel"));
         }
 
         // Parse unlocked levels
@@ -198,7 +208,13 @@ public class PersistenceService {
         long timestamp = getJsonLong(json, "timestampMillis");
 
         if (username == null || modeStr == null) return null;
-        ModeType modeType = ModeType.valueOf(modeStr);
+        ModeType modeType;
+        try {
+            modeType = ModeType.valueOf(modeStr);
+        } catch (IllegalArgumentException e) {
+            System.err.println("Unknown mode type: " + modeStr + " - skipping entry");
+            return null;
+        }
 
         return new HighScoreEntry(username, score, modeType, timestamp);
     }
@@ -212,27 +228,36 @@ public class PersistenceService {
         if (colon == -1) return null;
         int start = json.indexOf('"', colon + 1);
         if (start == -1) return null;
-        int end = json.indexOf('"', start + 1);
-        if (end == -1) return null;
+        int end = start + 1;
+        while (end < json.length()) {
+            char ch = json.charAt(end);
+            if (ch == '\\') { end += 2; continue; }
+            if (ch == '"') break;
+            end++;
+        }
+        if (end >= json.length()) return null;
         return unescapeJson(json.substring(start + 1, end));
     }
 
     private int getJsonInt(String json, String key) {
         String val = getJsonRawValue(json, key);
         if (val == null) return 0;
-        return Integer.parseInt(val);
+        try { return Integer.parseInt(val); }
+        catch (NumberFormatException e) { return 0; }
     }
 
     private long getJsonLong(String json, String key) {
         String val = getJsonRawValue(json, key);
         if (val == null) return 0L;
-        return Long.parseLong(val);
+        try { return Long.parseLong(val); }
+        catch (NumberFormatException e) { return 0L; }
     }
 
     private double getJsonDouble(String json, String key) {
         String val = getJsonRawValue(json, key);
         if (val == null) return 0.0;
-        return Double.parseDouble(val);
+        try { return Double.parseDouble(val); }
+        catch (NumberFormatException e) { return 0.0; }
     }
 
     private boolean getJsonBoolean(String json, String key) {
@@ -248,7 +273,7 @@ public class PersistenceService {
         int colon = json.indexOf(':', idx + search.length());
         if (colon == -1) return null;
         int start = colon + 1;
-        while (start < json.length() && json.charAt(start) == ' ') start++;
+        while (start < json.length() && Character.isWhitespace(json.charAt(start))) start++;
         int end = start;
         while (end < json.length()) {
             char c = json.charAt(end);
@@ -314,7 +339,7 @@ public class PersistenceService {
 
     private String unescapeJson(String s) {
         if (s == null) return "";
-        return s.replace("\\\"", "\"").replace("\\\\", "\\");
+        return s.replace("\\\\", "\\").replace("\\\"", "\"");
     }
 
 // Reading / Writing File functions
@@ -344,10 +369,17 @@ public class PersistenceService {
                 return;
             }
         }
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
+        File tmpFile = new File(path + ".tmp");
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(tmpFile))) {
             writer.write(content);
         } catch (IOException e) {
             System.err.println("Error writing file: " + path + " - " + e.getMessage());
+            return;
+        }
+        try {
+            Files.move(tmpFile.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            System.err.println("Error moving temp file: " + path + " - " + e.getMessage());
         }
     }
 }

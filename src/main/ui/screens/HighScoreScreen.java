@@ -28,14 +28,19 @@ public class HighScoreScreen extends BackgroundPanel implements Refreshable {
         this.screenManager = screenManager;
         setLayout(new GridBagLayout());
 
-        JPanel contentPanel = new JPanel();
+        JPanel contentPanel = new JPanel() {
+            @Override protected void paintComponent(Graphics g) {
+                g.setColor(getBackground());
+                g.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
         contentPanel.setBackground(new Color(0, 0, 0, 180));
         contentPanel.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
             BorderFactory.createEmptyBorder(25, 40, 25, 40)
         ));
-        contentPanel.setOpaque(true);
+        contentPanel.setOpaque(false);
 
         PixelLabel titleLabel = new PixelLabel("High Scores", 48f, new Color(255, 215, 0));
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);

@@ -145,6 +145,7 @@ public class SettingsPanel extends JPanel {
         valueLabel.setText(String.valueOf(volume));
         soundManager.setVolume(volume);
         if (player != null) player.getSettings().setVolume(volume);
+        if (onSettingChanged != null) onSettingChanged.run();
     }
 
     private JLabel makeArrowLabel(String text) {

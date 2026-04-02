@@ -53,6 +53,8 @@ public class AccountManager {
 
     /** @param username desired username @param password desired password @return true if created, false if taken */
     public boolean createAccount(String username, String password) {
+        if (username == null || username.trim().isEmpty()) return false;
+        if (password == null || password.trim().isEmpty()) return false;
         if (accounts.containsKey(username)) return false;
         accounts.put(username, new PlayerProfile(username, password));
         saveAll();
@@ -83,15 +85,17 @@ public class AccountManager {
 
     /** Deletes an account. @param username account to remove */
     public void deleteAccount(String username) {
-        accounts.remove(username);
-        if (currentPlayer != null && currentPlayer.getUsername().equals(username)) {
-            currentPlayer = null;
+        if (accounts.remove(username) != null) {
+            if (currentPlayer != null && currentPlayer.getUsername().equals(username)) {
+                currentPlayer = null;
+            }
+            saveAll();
         }
-        saveAll();
     }
 
     /** Logs out the current player. */
     public void logout() {
+        saveAll();
         this.currentPlayer = null;
     }
 

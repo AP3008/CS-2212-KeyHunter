@@ -24,14 +24,19 @@ public class GameOverScreen extends BackgroundPanel {
         this.screenManager = screenManager;
         setLayout(new GridBagLayout());
 
-        JPanel contentPanel = new JPanel();
+        JPanel contentPanel = new JPanel() {
+            @Override protected void paintComponent(Graphics g) {
+                g.setColor(getBackground());
+                g.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
         contentPanel.setBackground(new Color(0, 0, 0, 180));
         contentPanel.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
             BorderFactory.createEmptyBorder(25, 50, 25, 50)
         ));
-        contentPanel.setOpaque(true);
+        contentPanel.setOpaque(false);
 
         PixelLabel titleLabel = new PixelLabel("GAME OVER", 52f, new Color(255, 60, 60));
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -115,9 +120,8 @@ public class GameOverScreen extends BackgroundPanel {
         accuracyLabel.setText(String.format("Accuracy: %.1f%%", result.getAccuracyPercent()));
         errorsLabel.setText("Errors: " + result.getErrors());
 
-        // getDurationInSeconds() actually returns millis
-        double seconds = result.getDurationInSeconds() / 1000.0;
-        durationLabel.setText(String.format("Duration: %.1fs", seconds));
+        int seconds = result.getDurationInSeconds();
+        durationLabel.setText(String.format("Duration: %ds", seconds));
         levelLabel.setText("Level: " + result.getLevelReached());
 
         // Next level only for Normal mode
@@ -135,6 +139,7 @@ public class GameOverScreen extends BackgroundPanel {
         navs.add(playAgainBtn);
         if (showNext) navs.add(nextLevelBtn);
         navs.add(menuBtn);
+        if (keyHandler != null) keyHandler.uninstall();
         keyHandler = new MenuKeyHandler(navs);
         keyHandler.install(this);
     }

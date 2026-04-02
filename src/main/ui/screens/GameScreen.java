@@ -427,6 +427,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
     public void resumeFromLevelPassed() {
         levelPassedShowing = false;
         paused = false;
+        activeBirds.clear();
         screenManager.getGameEngine().getSession().reset();
         screenManager.getGameEngine().getScoreManager().reset();
         lastDoublePointsState = false;

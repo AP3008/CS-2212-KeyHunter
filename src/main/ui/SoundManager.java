@@ -8,12 +8,14 @@ import java.io.File;
 public class SoundManager {
 
     private Clip musicClip;
+    private String currentTrack;
     private boolean musicEnabled = true;
     private boolean sfxEnabled = true;
     private float volume = 0.5f;
     private static final String AUDIO_BASE = "src/main/assets/audio/";
 
     public void playMusic(String filename) {
+        if (filename.equals(currentTrack) && musicClip != null && musicClip.isRunning()) return;
         stopMusic();
         if (!musicEnabled) return;
         try {
@@ -25,6 +27,8 @@ public class SoundManager {
             AudioInputStream ais = AudioSystem.getAudioInputStream(file);
             musicClip = AudioSystem.getClip();
             musicClip.open(ais);
+            ais.close();
+            currentTrack = filename;
             applyVolume(musicClip);
             musicClip.loop(Clip.LOOP_CONTINUOUSLY);
         } catch (Exception e) {
@@ -37,6 +41,7 @@ public class SoundManager {
             if (musicClip.isRunning()) musicClip.stop();
             musicClip.close();
             musicClip = null;
+            currentTrack = null;
         }
     }
 
@@ -48,6 +53,7 @@ public class SoundManager {
             AudioInputStream ais = AudioSystem.getAudioInputStream(file);
             Clip clip = AudioSystem.getClip();
             clip.open(ais);
+            ais.close();
             applyVolume(clip);
             clip.addLineListener(event -> {
                 if (event.getType() == LineEvent.Type.STOP) {

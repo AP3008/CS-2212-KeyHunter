@@ -75,4 +75,8 @@ public class HighScoreTable {
     public void reset() {
         this.entries.clear();
     }
+
+    public void resetForPlayer(String username) {
+        entries.removeIf(e -> e.getUsername().equals(username));
+    }
 }

@@ -28,6 +28,7 @@ public class ResetPasswordParentalScreen extends BackgroundPanel implements Refr
     private JPanel listPanel;
 
     // Password form view
+    private MenuKeyHandler keyHandler;
     private String selectedUsername;
     private PixelLabel formTitleLabel;
     private StyledPasswordField newPasswordField;
@@ -47,14 +48,19 @@ public class ResetPasswordParentalScreen extends BackgroundPanel implements Refr
         JPanel listView = new JPanel(new GridBagLayout());
         listView.setOpaque(false);
 
-        JPanel listContent = new JPanel();
+        JPanel listContent = new JPanel() {
+            @Override protected void paintComponent(Graphics g) {
+                g.setColor(getBackground());
+                g.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
         listContent.setLayout(new BoxLayout(listContent, BoxLayout.Y_AXIS));
         listContent.setBackground(new Color(0, 0, 0, 180));
         listContent.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
             BorderFactory.createEmptyBorder(20, 40, 20, 40)
         ));
-        listContent.setOpaque(true);
+        listContent.setOpaque(false);
 
         PixelLabel listTitle = new PixelLabel("Reset Password", 48f, new Color(255, 215, 0));
         listTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -93,14 +99,19 @@ public class ResetPasswordParentalScreen extends BackgroundPanel implements Refr
         JPanel formView = new JPanel(new GridBagLayout());
         formView.setOpaque(false);
 
-        JPanel formContent = new JPanel();
+        JPanel formContent = new JPanel() {
+            @Override protected void paintComponent(Graphics g) {
+                g.setColor(getBackground());
+                g.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
         formContent.setLayout(new BoxLayout(formContent, BoxLayout.Y_AXIS));
         formContent.setBackground(new Color(0, 0, 0, 180));
         formContent.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(new Color(80, 80, 80), 2),
             BorderFactory.createEmptyBorder(30, 50, 30, 50)
         ));
-        formContent.setOpaque(true);
+        formContent.setOpaque(false);
 
         formTitleLabel = new PixelLabel("Reset Password", 48f, new Color(255, 215, 0));
         formTitleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -173,7 +184,7 @@ public class ResetPasswordParentalScreen extends BackgroundPanel implements Refr
             }
         });
 
-        MenuKeyHandler keyHandler = new MenuKeyHandler(Arrays.asList(newPasswordField, confirmPasswordField, doneBtn, formBackBtn));
+        keyHandler = new MenuKeyHandler(Arrays.asList(newPasswordField, confirmPasswordField, doneBtn, formBackBtn));
         keyHandler.install(this);
     }
 
@@ -236,7 +247,8 @@ public class ResetPasswordParentalScreen extends BackgroundPanel implements Refr
         listPanel.revalidate();
         listPanel.repaint();
 
-        MenuKeyHandler keyHandler = new MenuKeyHandler(navItems);
+        if (keyHandler != null) keyHandler.uninstall();
+        keyHandler = new MenuKeyHandler(navItems);
         keyHandler.install(this);
     }
 }

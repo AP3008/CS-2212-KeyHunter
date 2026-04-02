@@ -21,11 +21,12 @@ public class GameSession {
     }
 
     public void addScore(int points){
-        this.score += points; 
+        this.score += points;
+        if (this.score < 0) this.score = 0;
     }
 
     public void loseLife(){
-        this.lives -= 1; 
+        if (this.lives > 0) this.lives -= 1;
     }
 
     public void gainLife(){
@@ -45,16 +46,20 @@ public class GameSession {
     }
 
     public boolean isOver(int threshold){
-        if (threshold <= score) return true; 
-        return this.lives == 0; 
+        if (score >= threshold) return true;
+        return this.lives <= 0;
     }
 
     public boolean isOver(){
-        return this.lives == 0; 
+        return this.lives <= 0;
     }
 
     public void reset(){
-        this.score = 0; 
+        this.score = 0;
+        this.lives = 3;
+        this.state = GameState.RUNNING;
+        this.startTimeMillis = 0;
+        this.elapsedTime = 0;
     }
 
     public PlayerProfile getPlayer(){
@@ -97,9 +102,10 @@ public class GameSession {
     }
 
     public RunResult createRunResult(double wpm, AccuracyTracker accuracy){
-        int time = (int)elapsedTime;
-        RunResult rr = new RunResult(this.modeType, this.score, wpm, accuracy.getAccuracyPercent(), accuracy.getErrorCount(),time, level);
-        return rr; 
+        int timeSeconds = (int)(elapsedTime / 1000);
+        int cappedLevel = Math.min(level, 10);
+        RunResult rr = new RunResult(this.modeType, this.score, wpm, accuracy.getAccuracyPercent(), accuracy.getErrorCount(), timeSeconds, cappedLevel);
+        return rr;
     }
 }
 

@@ -64,7 +64,7 @@ public class GameEngine {
     }
 
     public void handleKeystroke(char c) {
-        if (session.getState() != GameState.RUNNING) return;
+        if (session == null || session.getState() != GameState.RUNNING) return;
 
         List<WordTarget> targets = targetManager.getActiveTargets();
         for (WordTarget target : targets) {
@@ -88,7 +88,7 @@ public class GameEngine {
     }
 
     public void update(double deltaSeconds) {
-        if (session.getState() != GameState.RUNNING) return;
+        if (session == null || session.getState() != GameState.RUNNING) return;
 
         // Update elapsed time in milliseconds
         long elapsed = session.getElapsedTime();
@@ -119,6 +119,8 @@ public class GameEngine {
                 double speed = 1.0;
                 double ttl = mode.getTargetTTL(word, session.getLevel());
                 targetManager.spawnTarget(new WordTarget(word, speed, ttl));
+            } else {
+                targetManager.resetSpawnTimer();
             }
         }
 
@@ -142,6 +144,7 @@ public class GameEngine {
     }
 
     public RunResult endSession() {
+        if (session == null) return null;
         session.setState(GameState.GAME_OVER);
         targetManager.clearAll();
         double elapsedMinutes = session.getElapsedTime() / 60000.0;

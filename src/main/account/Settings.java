@@ -12,9 +12,9 @@ public class Settings {
     }
 
     public Settings(int volume, boolean musicEnabled, boolean soundEffectsEnabled) {
-        this.volume = volume;
         this.musicEnabled = musicEnabled;
         this.soundEffectsEnabled = soundEffectsEnabled;
+        setVolume(volume);
     }
 
     public int getVolume() {
