@@ -17,6 +17,7 @@ import main.persistence.PersistenceService;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class GameEngine {
     private GameSession session;
@@ -27,6 +28,9 @@ public class GameEngine {
     private WordRepository wordRepository;
     private HighScoreTable highScoreTable;
     private PersistenceService persistence;
+    private Random random;
+
+    private static final double SLOWDOWN_CHANCE = 0.075;
 
     public GameEngine(WordRepository wordRepository, PersistenceService persistence, HighScoreTable highScoreTable) {
         this.wordRepository = wordRepository;
@@ -35,6 +39,7 @@ public class GameEngine {
         this.scoreManager = new ScoreManager(10, -5, false);
         this.accuracyTracker = new AccuracyTracker();
         this.targetManager = new TargetManager();
+        this.random = new Random();
     }
 
     // Starting new session for this object
@@ -76,6 +81,9 @@ public class GameEngine {
                     accuracyTracker.recordWordCorrect();
                     scoreManager.applyCorrectWord(session, target.getWord());
                     scoreManager.recordCorrectWord();
+                    if (target.hasSlowdownPowerup()) {
+                        scoreManager.activateSlowdown();
+                    }
                     mode.onWordCorrect(session, target.getWord());
                     targetManager.removeTarget(target);
                 }
@@ -90,11 +98,14 @@ public class GameEngine {
     public void update(double deltaSeconds) {
         if (session == null || session.getState() != GameState.RUNNING) return;
 
-        // Update elapsed time in milliseconds
+        // Update elapsed time in milliseconds (slowed in timed mode during slowdown)
+        double timeDelta = (scoreManager.isSlowdownActive() && session.getModeType() == ModeType.TIMED)
+                ? deltaSeconds * 0.5 : deltaSeconds;
         long elapsed = session.getElapsedTime();
-        session.setElapsedTime(elapsed + (long)(deltaSeconds * 1000));
+        session.setElapsedTime(elapsed + (long)(timeDelta * 1000));
 
-        targetManager.update(deltaSeconds);
+        double targetDelta = scoreManager.isSlowdownActive() ? deltaSeconds * 0.5 : deltaSeconds;
+        targetManager.update(targetDelta);
         scoreManager.update(deltaSeconds);
 
         // Check for escaped targets
@@ -118,7 +129,11 @@ public class GameEngine {
             if (word != null) {
                 double speed = 1.0;
                 double ttl = mode.getTargetTTL(word, session.getLevel());
-                targetManager.spawnTarget(new WordTarget(word, speed, ttl));
+                WordTarget newTarget = new WordTarget(word, speed, ttl);
+                if (random.nextDouble() < SLOWDOWN_CHANCE) {
+                    newTarget.setSlowdownPowerup(true);
+                }
+                targetManager.spawnTarget(newTarget);
             } else {
                 targetManager.resetSpawnTimer();
             }
