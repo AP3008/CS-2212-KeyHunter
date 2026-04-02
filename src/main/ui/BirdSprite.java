@@ -28,8 +28,7 @@ public class BirdSprite {
     private double animTimer;
     private double stateTimer;
     private WordTarget target;
-    private boolean useVerticalFrames;  // true → row 4 (upward), false → row 3 (horizontal)
-    private boolean flipHorizontal;     // true if bird should be drawn mirrored
+    private int flyingDirection;        // 0=diagonal, 1=upward, 2=horizontal
 
     public BirdSprite(WordTarget target, int birdType, SpawnDirection direction,
                       int screenW, int screenH) {
@@ -40,8 +39,6 @@ public class BirdSprite {
         this.animFrame = 0;
         this.animTimer = 0;
         this.stateTimer = 0;
-        this.flipHorizontal = false;
-
         Random rng = new Random();
         switch (direction) {
             case LEFT:
@@ -49,21 +46,21 @@ public class BirdSprite {
                 y = 100 + rng.nextInt(Math.max(1, screenH / 2 - 100));
                 vx = 80 + rng.nextInt(41);   // 80-120 px/s
                 vy = -20 + rng.nextInt(41);  // -20 to +20
-                useVerticalFrames = false;
+                flyingDirection = 0; // row 3
                 break;
             case BOTTOM_LEFT:
                 x = -40;
                 y = screenH + 40;
                 vx = 60 + rng.nextInt(41);   // 60-100
                 vy = -(80 + rng.nextInt(41)); // -80 to -120
-                useVerticalFrames = false;
+                flyingDirection = 1; // row 4
                 break;
             case BOTTOM_CENTER:
                 x = screenW / 2.0 - 100 + rng.nextInt(201); // center ± 100
                 y = screenH + 40;
                 vx = -10 + rng.nextInt(21);  // -10 to +10
                 vy = -(100 + rng.nextInt(41)); // -100 to -140
-                useVerticalFrames = true;
+                flyingDirection = 2; // row 5
                 break;
         }
     }
@@ -116,11 +113,7 @@ public class BirdSprite {
     public BufferedImage getImage(BirdSpriteSheet sheet) {
         switch (state) {
             case FLYING:
-                if (useVerticalFrames) {
-                    return sheet.getFlyingV(birdType, animFrame);
-                } else {
-                    return sheet.getFlyingH(birdType, animFrame);
-                }
+                return sheet.getFlying(flyingDirection, birdType, animFrame);
             case STRUCK:
                 return sheet.getStruck(birdType);
             case FALLING:
@@ -141,6 +134,6 @@ public class BirdSprite {
     public VisualState getState()     { return state; }
     public WordTarget getTarget()     { return target; }
     public SpawnDirection getDirection() { return direction; }
-    public boolean shouldFlipH()      { return flipHorizontal; }
+    public int getFlyingDirection()    { return flyingDirection; }
     public void clearTarget()         { this.target = null; }
 }
