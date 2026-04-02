@@ -7,6 +7,7 @@ public class WordTarget{
     private boolean escaped;
     private double timeAlive;
     private double ttl;
+    private boolean hasSlowdownPowerup;
 
     public WordTarget(Word word, double speed, double ttl) {
         this.word = word;
@@ -15,6 +16,7 @@ public class WordTarget{
         this.progressIndex = 0;
         this.escaped = false;
         this.timeAlive = 0.0;
+        this.hasSlowdownPowerup = false;
     }
 
     public Word getWord() {
@@ -60,5 +62,13 @@ public class WordTarget{
 
     public double getTtl() {
         return ttl;
+    }
+
+    public boolean hasSlowdownPowerup() {
+        return hasSlowdownPowerup;
+    }
+
+    public void setSlowdownPowerup(boolean hasSlowdownPowerup) {
+        this.hasSlowdownPowerup = hasSlowdownPowerup;
     }
 }

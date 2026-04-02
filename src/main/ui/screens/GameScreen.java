@@ -41,6 +41,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
     private boolean levelPassedShowing;
     private int lastLevel;
     private boolean lastDoublePointsState;
+    private boolean lastSlowdownState;
 
     private BufferedImage heartImg;
     private BirdSpriteSheet spriteSheet;
@@ -116,6 +117,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         GameEngine engine = screenManager.getGameEngine();
         lastLevel = engine.getSession().getLevel();
         lastDoublePointsState = engine.getScoreManager().isDoublePointsActive();
+        lastSlowdownState = engine.getScoreManager().isSlowdownActive();
         screenManager.getSoundManager().playMusic("in-game-bg.wav");
         gameTimer.start();
         requestFocusInWindow();
@@ -171,9 +173,10 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
             }
         }
 
-        // --- Update all birds ---
+        // --- Update all birds (half speed if slowdown active) ---
+        double birdDelta = engine.getScoreManager().isSlowdownActive() ? delta * 0.5 : delta;
         for (BirdSprite bird : activeBirds) {
-            bird.update(delta);
+            bird.update(birdDelta);
         }
 
         // --- Remove birds that are done ---
@@ -233,6 +236,13 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         }
         lastDoublePointsState = doubleNow;
 
+        // Detect slowdown activation
+        boolean slowdownNow = engine.getScoreManager().isSlowdownActive();
+        if (slowdownNow && !lastSlowdownState) {
+            screenManager.getSoundManager().playSFX("Double-points-active.wav");
+        }
+        lastSlowdownState = slowdownNow;
+
         repaint();
     }
 
@@ -266,7 +276,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
             // Draw word label (only while FLYING or briefly during STRUCK)
             WordTarget target = bird.getTarget();
             if (target != null && bird.getState() == BirdSprite.VisualState.FLYING) {
-                drawWordLabel(g2, wordFont, target, bx, by + BIRD_DRAW_SIZE + 4);
+                drawWordLabel(g2, wordFont, target, bx, by + BIRD_DRAW_SIZE + 4, target.hasSlowdownPowerup());
             } else if (bird.getState() == BirdSprite.VisualState.STRUCK) {
                 // Show the word briefly with a flash during struck
                 // (target was cleared, but we can still show a visual cue)
@@ -274,7 +284,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         }
     }
 
-    private void drawWordLabel(Graphics2D g2, Font font, WordTarget target, int x, int y) {
+    private void drawWordLabel(Graphics2D g2, Font font, WordTarget target, int x, int y, boolean hasSlowdownPowerup) {
         String text = target.getWord().getText();
         int progress = target.getProgressIndex();
 
@@ -309,7 +319,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         int textX = x + TARGET_PADDING;
         int textY = y + TARGET_PADDING / 2 + fm.getAscent();
         for (int i = 0; i < text.length(); i++) {
-            g2.setColor(i < progress ? new Color(0, 220, 0) : Color.WHITE);
+            g2.setColor(i < progress ? new Color(0, 220, 0) : (hasSlowdownPowerup ? new Color(80, 160, 255) : Color.WHITE));
             String ch = String.valueOf(text.charAt(i));
             g2.drawString(ch, textX, textY);
             textX += fm.stringWidth(ch);
@@ -367,9 +377,20 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         int streak = scoreManager.getStreak();
         boolean doubleActive = scoreManager.isDoublePointsActive();
 
-        if (doubleActive) {
-            g2.setColor(new Color(255, 215, 0));
-            g2.drawString("DOUBLE POINTS!", 20, 60);
+        boolean slowdownActive = scoreManager.isSlowdownActive();
+
+        if (doubleActive || slowdownActive) {
+            FontMetrics smFmInd = g2.getFontMetrics();
+            int indicatorX = 20;
+            if (doubleActive) {
+                g2.setColor(new Color(255, 215, 0));
+                g2.drawString("DOUBLE POINTS!", indicatorX, 60);
+                indicatorX += smFmInd.stringWidth("DOUBLE POINTS!") + 20;
+            }
+            if (slowdownActive) {
+                g2.setColor(new Color(100, 180, 255));
+                g2.drawString("TIME SLOWDOWN!", indicatorX, 60);
+            }
         } else {
             g2.setColor(new Color(60, 60, 60));
             g2.fillRect(20, 50, 200, 12);
@@ -431,6 +452,7 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
         screenManager.getGameEngine().getSession().reset();
         screenManager.getGameEngine().getScoreManager().reset();
         lastDoublePointsState = false;
+        lastSlowdownState = false;
         screenManager.getGameEngine().resume();
         levelPassedOverlay.setVisible(false);
         lastNanoTime = System.nanoTime();

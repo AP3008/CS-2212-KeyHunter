@@ -65,6 +65,10 @@ public class TutorialScreen extends BackgroundPanel implements Refreshable {
             "STREAK BONUS:\n" +
             "Complete 10 words in a row to activate DOUBLE POINTS\n" +
             "for 10 seconds! The streak bar shows your progress.\n\n" +
+            "TIME SLOWDOWN:\n" +
+            "Some ducks carry a special powerup shown by blue\n" +
+            "text. Type their word to activate TIME SLOWDOWN for\n" +
+            "5 seconds - all ducks slow to half speed!\n\n" +
             "CONTROLS:\n" +
             "- Type letters to match words on screen\n" +
             "- ESC to pause during gameplay\n" +
