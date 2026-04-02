@@ -1,9 +1,7 @@
+package main.gameplay;
+
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
-
-import main.gameplay.TargetManager;
-import main.gameplay.Word;
-import main.gameplay.WordTarget;
 import main.modes.Difficulty;
 
 class TargetManagerTest {
@@ -17,7 +15,7 @@ class TargetManagerTest {
     }
 
     @Test
-    void spawnTarget_addTargetAndResetSpawn() {
+    void spawnTarget_addsTargetAndResetsSpawnTimer() {
         TargetManager manager = new TargetManager();
         Word word = new Word("a", Difficulty.EASY);
         WordTarget target = new WordTarget(word, 1.0, 2.0);
@@ -80,7 +78,7 @@ class TargetManagerTest {
     }
 
     @Test
-    void update_updatesActiveTargets() {
+    void update_propagatesToActiveTargets() {
         TargetManager manager = new TargetManager();
         Word word = new Word("a", Difficulty.EASY);
         WordTarget target = new WordTarget(word, 1.0, 2.0);
@@ -88,8 +86,18 @@ class TargetManagerTest {
 
         assertFalse(target.hasEscaped());
 
-        manager.update(5.0);
+        manager.update(5.0); // exceeds ttl of 2.0
 
         assertTrue(target.hasEscaped());
+    }
+
+    @Test
+    void resetSpawnTimer_setsTimerToZero() {
+        TargetManager manager = new TargetManager();
+
+        manager.update(3.0);
+        manager.resetSpawnTimer();
+
+        assertEquals(0, manager.getTimeSinceLastSpawn());
     }
 }

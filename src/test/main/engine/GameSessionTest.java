@@ -1,7 +1,8 @@
+package main.engine;
+
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
-import main.engine.GameSession;
-import main.engine.GameState;
+import main.modes.ModeType;
 
 class GameSessionTest {
 
@@ -25,6 +26,15 @@ class GameSessionTest {
         session.addScore(5);
 
         assertEquals(15, session.getScore());
+    }
+
+    @Test
+    void addScore_doesNotGoBelowZero() {
+        GameSession session = new GameSession(null, null, 1);
+
+        session.addScore(-100);
+
+        assertEquals(0, session.getScore());
     }
 
     @Test

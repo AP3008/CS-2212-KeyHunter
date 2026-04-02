@@ -1,7 +1,7 @@
+package main.engine;
+
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
-
-import main.engine.AccuracyTracker;
 
 class AccuracyTrackerTest {
 
@@ -56,22 +56,26 @@ class AccuracyTrackerTest {
         assertEquals(2, tracker.getWordsCorrect());
     }
 
-    // can you explain to me what this does
+    // recordWordIncorrect() is intentionally a no-op in AccuracyTracker.
+    // A missed/escaped word was never counted as correct, so there is nothing to decrement.
     @Test
-    void recordWordIncorrect_decreasesWordsCorrect() {
+    void recordWordIncorrect_isNoOp() {
         AccuracyTracker tracker = new AccuracyTracker();
 
         tracker.recordWordCorrect();
         tracker.recordWordCorrect();
-        tracker.recordWordIncorrect();
+        tracker.recordWordIncorrect(); // should do nothing
 
-        assertEquals(1, tracker.getWordsCorrect());
+        assertEquals(2, tracker.getWordsCorrect());
     }
 
     @Test
-    void recordWordIncorrect_notNegative() {
+    void recordWordIncorrect_hasNoEffect() {
         AccuracyTracker tracker = new AccuracyTracker();
 
+        // Calling multiple times on a zero counter still stays at zero
+        tracker.recordWordIncorrect();
+        tracker.recordWordIncorrect();
         tracker.recordWordIncorrect();
 
         assertEquals(0, tracker.getWordsCorrect());

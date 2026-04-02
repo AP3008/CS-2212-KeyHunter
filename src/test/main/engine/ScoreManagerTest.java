@@ -1,8 +1,7 @@
+package main.engine;
+
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
-
-import main.engine.GameSession;
-import main.engine.ScoreManager;
 import main.gameplay.Word;
 import main.modes.Difficulty;
 import main.modes.ModeType;
@@ -97,14 +96,35 @@ class ScoreManagerTest {
     }
 
     @Test
+    void activateSlowdown_setsSlowdownActive() {
+        ScoreManager manager = new ScoreManager(10, -5, false);
+
+        manager.activateSlowdown();
+
+        assertTrue(manager.isSlowdownActive());
+    }
+
+    @Test
+    void update_whenSlowdownExpires_turnsItOff() {
+        ScoreManager manager = new ScoreManager(10, -5, false);
+
+        manager.activateSlowdown();
+        manager.update(6.0); // slowdown lasts 5s
+
+        assertFalse(manager.isSlowdownActive());
+    }
+
+    @Test
     void reset_clearsDoublePointsAndStreak() {
         ScoreManager manager = new ScoreManager(10, -5, false);
 
         manager.activateDoublePoints(5.0);
+        manager.activateSlowdown();
         manager.recordCorrectWord();
         manager.reset();
 
         assertFalse(manager.isDoublePointsActive());
+        assertFalse(manager.isSlowdownActive());
         assertEquals(0, manager.getStreak());
     }
 }
