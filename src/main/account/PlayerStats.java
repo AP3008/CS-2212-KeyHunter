@@ -36,7 +36,7 @@ public class PlayerStats {
         totalErrors += errors;
         totalTimePlayed += timePlayedMillis;
         if (score > highScore) highScore = score;
-        if (levelReached > highestLevel) highestLevel = levelReached;
+        if (levelReached > highestLevel) highestLevel = Math.min(levelReached, 10);
     }
 
     /** Resets everything to zero. Called by ParentalControlService. */
