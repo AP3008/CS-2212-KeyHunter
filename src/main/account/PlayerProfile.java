@@ -29,10 +29,6 @@ public class PlayerProfile {
         return password;
     }
 
-    public boolean verifyPassword(String password) {
-        return this.password.equals(password);
-    }
-
     public void setPassword(String newPassword) {
         this.password = newPassword;
     }

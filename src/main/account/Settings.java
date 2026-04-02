@@ -23,8 +23,8 @@ public class Settings {
 
     public void setVolume(int volume) {
         if (volume >= 0 && volume <= 10) {
-        this.volume = volume;
-    }
+            this.volume = volume;
+        }
     }
 
     public boolean isMusicEnabled() {

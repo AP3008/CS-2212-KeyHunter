@@ -77,8 +77,9 @@ public class AccountManager {
 
     /** Resets a player's stats. Triggered by ParentalControlService. @param username player to reset */
     public void resetStats(String username) {
-        if (accounts.containsKey(username)) {
-            accounts.get(username).getStats().resetStats();
+        PlayerProfile p = findPlayer(username);
+        if (p != null) {
+            p.getStats().resetStats();
             saveAll();
         }
     }
