@@ -69,6 +69,11 @@ public class TutorialScreen extends BackgroundPanel implements Refreshable {
             "Some ducks carry a special powerup shown by blue\n" +
             "text. Type their word to activate TIME SLOWDOWN for\n" +
             "5 seconds - all ducks slow to half speed!\n\n" +
+            "EXTRA LIFE:\n" +
+            "Rarely, a duck may carry an extra life powerup shown\n" +
+            "by pink text. Type their word to gain +1 life! This\n" +
+            "powerup only appears in Normal and Endless modes when\n" +
+            "you have fewer than 4 lives.\n\n" +
             "CONTROLS:\n" +
             "- Type letters to match words on screen\n" +
             "- ESC to pause during gameplay\n" +
