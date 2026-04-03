@@ -19,78 +19,36 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Two-card screen that allows a parent to reset any player's password.
- *
- * <p>Uses a {@link CardLayout} to present two sequential views:
- * <ol>
- *   <li><b>LIST card</b> — a scrollable list of all player accounts (from
- *       {@link main.account.AccountManager#getAllAccounts()}). Clicking a player
- *       records the selection and flips to the FORM card.</li>
- *   <li><b>FORM card</b> — two password fields (new password and confirm). On
- *       submission, validates the fields and calls
- *       {@link main.services.ParentalControlService#resetPassword(String, String)}
- *       to apply the change.</li>
- * </ol>
- *
- * <p>The Escape key navigates from the FORM card back to the LIST card, and
- * from the LIST card back to {@link ResetMenuScreen}.
- *
- * <p>This screen is registered in {@link main.ui.ScreenManager} under the key
- * {@code ScreenManager.RESET_PASSWORD_PARENTAL}. It is opened from
- * {@link ResetMenuScreen}.
+ * Two-card screen allowing a parent to reset any player's password.
+ * The LIST card shows all accounts; selecting one flips to the FORM card with new/confirm password fields.
+ * Escape navigates from FORM back to LIST, and from LIST back to {@link ResetMenuScreen}.
+ * Registered in {@link main.ui.ScreenManager} under RESET_PASSWORD_PARENTAL.
  *
  * @author
+ * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class ResetPasswordParentalScreen extends BackgroundPanel implements Refreshable {
 
-    /** The application-wide screen manager used to switch screens and access services. */
     private ScreenManager screenManager;
-
-    /** Layout manager responsible for flipping between the player-list and form cards. */
     private CardLayout cardLayout;
-
-    /** Container managed by {@link #cardLayout} holding both the LIST and FORM cards. */
     private JPanel cardPanel;
 
     // Player list view
-
-    /** Container for the dynamically generated player buttons in the LIST card. */
     private JPanel listPanel;
 
     // Password form view
-
-    /** Keyboard navigation handler; rebuilt when the player list is refreshed. */
     private MenuKeyHandler keyHandler;
-
-    /** Username of the player selected in the LIST card; used by {@link #resetPassword()}. */
     private String selectedUsername;
-
-    /** Title label on the FORM card, updated to include the selected player's name. */
     private PixelLabel formTitleLabel;
-
-    /** Password field for the new password on the FORM card (input masked). */
     private StyledPasswordField newPasswordField;
-
-    /** Password field for confirming the new password on the FORM card (input masked). */
     private StyledPasswordField confirmPasswordField;
-
-    /** Label used to display inline success or error messages on the FORM card. */
     private PixelLabel statusLabel;
 
     /**
-     * Constructs the reset-password screen, builds both CardLayout views, and
-     * wires all action listeners.
+     * Constructs the reset-password screen with LIST and FORM cards using CardLayout.
+     * Player list is populated via rebuildPlayerList(). Done button triggers resetPassword().
      *
-     * <p>The LIST card is populated dynamically each time the screen is shown
-     * via {@link #rebuildPlayerList()}. The FORM card's "Done" button triggers
-     * {@link #resetPassword()}. The back button on the FORM card flips back to
-     * the LIST card. The Escape key handler checks which card is currently
-     * visible and navigates accordingly.
-     *
-     * @param screenManager the application-wide {@link ScreenManager} used to
-     *                      switch screens and access
-     *                      {@link main.account.AccountManager} and
-     *                      {@link main.services.ParentalControlService}
+     * @param screenManager the application-wide {@link ScreenManager} used to switch screens
      */
     public ResetPasswordParentalScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
@@ -246,19 +204,8 @@ public class ResetPasswordParentalScreen extends BackgroundPanel implements Refr
     }
 
     /**
-     * Validates the password fields on the FORM card and, if valid, resets the
-     * selected player's password.
-     *
-     * <p>Validation sequence:
-     * <ol>
-     *   <li>Both fields must be non-empty; otherwise an error message is shown.</li>
-     *   <li>The two field values must match; otherwise an error message is shown.</li>
-     * </ol>
-     *
-     * On success, calls
-     * {@link main.services.ParentalControlService#resetPassword(String, String)}
-     * with {@link #selectedUsername} and the new password, displays a green
-     * confirmation message, and clears both fields.
+     * Validates new/confirm password fields and resets the selected player's password via ParentalControlService.
+     * Shows errors for empty fields or mismatched passwords. Shows a green confirmation on success.
      */
     private void resetPassword() {
         String newPass = new String(newPasswordField.getPassword()).trim();
@@ -280,11 +227,10 @@ public class ResetPasswordParentalScreen extends BackgroundPanel implements Refr
     }
 
     /**
-     * Updates the inline status label on the FORM card with the given message.
+     * Updates the inline status label. Green for success, red for error.
      *
-     * @param msg     the message text to display
-     * @param success {@code true} to render the message in green (success),
-     *                {@code false} to render it in red (error)
+     * @param msg     the message to display
+     * @param success true for green, false for red
      */
     private void setStatus(String msg, boolean success) {
         statusLabel.setForeground(success ? new Color(0, 220, 0) : new Color(255, 80, 80));
@@ -292,11 +238,8 @@ public class ResetPasswordParentalScreen extends BackgroundPanel implements Refr
     }
 
     /**
-     * Called by {@link ScreenManager} each time this screen is made visible.
-     *
-     * <p>Shows the LIST card, clears the password fields and status label, and
-     * calls {@link #rebuildPlayerList()} to refresh the player roster from the
-     * current account data.
+     * Called by {@link ScreenManager} when this screen becomes visible.
+     * Shows the LIST card, clears form fields, and rebuilds the player list.
      */
     @Override
     public void onScreenShown() {
@@ -308,14 +251,9 @@ public class ResetPasswordParentalScreen extends BackgroundPanel implements Refr
     }
 
     /**
-     * Clears and repopulates {@code listPanel} with one {@link StyledButton}
-     * per account returned by
-     * {@link main.account.AccountManager#getAllAccounts()}.
-     *
-     * <p>Each button's action listener stores the clicked username in
-     * {@link #selectedUsername}, updates {@link #formTitleLabel}, clears the
-     * password fields, and flips to the FORM card. After building the list the
-     * {@link MenuKeyHandler} is reinstalled with the new button set.
+     * Rebuilds the player list from AccountManager.
+     * Each button stores the selected username and flips to the FORM card.
+     * Reinstalls the MenuKeyHandler after rebuilding.
      */
     private void rebuildPlayerList() {
         listPanel.removeAll();

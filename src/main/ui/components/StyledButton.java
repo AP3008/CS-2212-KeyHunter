@@ -8,87 +8,56 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 /**
- * A {@link JButton} with a custom dark-theme appearance that replaces the default Swing
- * look-and-feel with fully hand-painted graphics.
- *
- * <p>The button supports four visual states driven by instance flags and focus ownership:
- * <ul>
- *   <li><b>Normal</b> — dark grey background ({@code rgb(42,42,42)}), white label text.</li>
- *   <li><b>Hover / Focused</b> — slightly lighter background ({@code rgb(58,58,58)}),
- *       gold label text ({@code rgb(255,215,0)}).</li>
- *   <li><b>Pressed</b> — darkest background ({@code rgb(26,26,26)}).</li>
- *   <li><b>Disabled</b> — label text dimmed to {@code rgb(100,100,100)}.</li>
- * </ul>
- * A grey border and, when focused, a gold rounded-rectangle focus ring are always drawn
- * on top of the background fill. Anti-aliasing is enabled for smooth rounded corners.</p>
- *
- * <p>The pixel font is loaded via {@link main.ui.AssetLoader#getPixelFont(float)} at
- * 24 pt. The default preferred size is 250 x 55 pixels; an overloaded constructor allows
- * specifying an arbitrary size.</p>
- *
- * <p>Used throughout all non-menu screens including {@code LoginScreen},
- * {@code ParentalControlScreen}, {@code GameOverScreen}, {@code CreateChildAccountScreen},
- * and {@code ResetPasswordParentalScreen}.</p>
+ * JButton with a custom dark-theme appearance replacing the default Swing look-and-feel.
+ * Supports normal, hover/focused, pressed, and disabled visual states.
+ * Default preferred size is 250x55 pixels. Used throughout all non-menu screens including
+ * LoginScreen, ParentalControlScreen, GameOverScreen, and CreateChildAccountScreen.
  *
  * @author
+ * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class StyledButton extends JButton {
 
-    /**
-     * {@code true} while the mouse cursor is inside the button's bounds.
-     * Toggled by the internal {@link MouseAdapter}.
-     */
     private boolean hovered = false;
-
-    /**
-     * {@code true} while the primary mouse button is held down over the button.
-     * Toggled by the internal {@link MouseAdapter}.
-     */
     private boolean pressed = false;
 
-    /** Background colour used in the normal (non-hovered, non-pressed) state. */
+    /** Background colour in the normal state. */
     private static final Color BG_NORMAL = new Color(42, 42, 42);
 
-    /** Background colour used when the button is hovered or focused. */
+    /** Background colour when hovered or focused. */
     private static final Color BG_HOVER = new Color(58, 58, 58);
 
-    /** Background colour used while the button is being pressed. */
+    /** Background colour while the button is pressed. */
     private static final Color BG_PRESSED = new Color(26, 26, 26);
 
-    /** Colour of the 1-pixel border that outlines the button at all times. */
+    /** Border colour drawn around the button at all times. */
     private static final Color BORDER_COLOR = new Color(80, 80, 80);
 
     /** Label text colour in the normal state. */
     private static final Color TEXT_NORMAL = Color.WHITE;
 
-    /** Label text colour in the hover and focused states. */
+    /** Label text colour when hovered or focused. */
     private static final Color TEXT_HOVER = new Color(255, 215, 0);
 
-    /** Colour of the focus ring drawn when the button owns keyboard focus. */
+    /** Focus ring colour drawn when the button owns keyboard focus. */
     private static final Color FOCUS_COLOR = new Color(255, 215, 0);
 
     /**
-     * Constructs a {@code StyledButton} with the default preferred size of 250 x 55 pixels.
+     * Constructs a StyledButton with the default 250x55 preferred size.
      *
-     * <p>Delegates to {@link #StyledButton(String, int, int)} with {@code width=250} and
-     * {@code height=55}.</p>
-     *
-     * @param text the button label displayed in the centre of the component
+     * @param text the button label
      */
     public StyledButton(String text) {
         this(text, 250, 55);
     }
 
     /**
-     * Constructs a {@code StyledButton} with an explicit preferred size.
+     * Constructs a StyledButton with an explicit preferred size.
+     * Loads the pixel font at 24pt via {@link AssetLoader#getPixelFont(float)}.
      *
-     * <p>Standard Swing button chrome is disabled. A hand cursor is set, the pixel font
-     * is loaded at 24 pt, and mouse listeners are registered to track hover and press
-     * states so that {@link #paintComponent(Graphics)} can select the correct colours.</p>
-     *
-     * @param text   the button label displayed in the centre of the component
-     * @param width  the preferred width in pixels
-     * @param height the preferred height in pixels
+     * @param text   the button label
+     * @param width  preferred width in pixels
+     * @param height preferred height in pixels
      */
     public StyledButton(String text, int width, int height) {
         super(text);
@@ -113,19 +82,10 @@ public class StyledButton extends JButton {
     }
 
     /**
-     * Paints the button background, border, optional focus ring, and centred label text.
+     * Paints the background, border, optional focus ring, and centred label text.
+     * Called by Swing during repaint.
      *
-     * <p>The painting order is:
-     * <ol>
-     *   <li>Filled rounded rectangle in the state-appropriate background colour.</li>
-     *   <li>Grey border rounded rectangle (2 px stroke).</li>
-     *   <li>Gold focus ring rounded rectangle (3 px stroke), only when focused.</li>
-     *   <li>Centred label text in the state-appropriate foreground colour; dimmed grey
-     *       when the button is disabled.</li>
-     * </ol>
-     * Anti-aliasing is enabled for all drawing operations.</p>
-     *
-     * @param g the {@link Graphics} context supplied by the Swing paint system
+     * @param g the Graphics context supplied by Swing
      */
     @Override
     protected void paintComponent(Graphics g) {

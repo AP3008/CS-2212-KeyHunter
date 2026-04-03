@@ -12,81 +12,32 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Full-screen result panel shown after a game session ends due to the player running out
- * of lives or the session timer expiring in Normal or Endless mode.
- *
- * <p>GameOverScreen extends {@link main.ui.components.BackgroundPanel} and is navigated
- * to by {@link main.ui.ScreenManager#showGameOver(RunResult)}. It receives a
- * {@link main.engine.RunResult} snapshot through {@link #setResult(RunResult)} and
- * renders the following statistics:
- * <ul>
- *   <li>Score (gold)</li>
- *   <li>WPM, Accuracy, Errors, Duration, Level</li>
- * </ul>
- *
- * <p>Two action buttons are provided:
- * <ul>
- *   <li><b>Play Again</b> – restarts the same {@link main.modes.ModeType} via
- *       {@link main.ui.ScreenManager#startGame(ModeType, int)}. For Normal mode the
- *       level reached is used; for other modes level 1 is used.</li>
- *   <li><b>Back to Menu</b> – returns to the player selection screen via
- *       {@link main.ui.ScreenManager#showScreen(String)} with
- *       {@link main.ui.ScreenManager#PLAYER}.</li>
- * </ul>
- *
- * <p>Keyboard navigation between buttons is managed by a {@link main.ui.components.MenuKeyHandler}
- * that is rebuilt each time {@link #setResult(RunResult)} is called.
- *
- * <p>This screen is <em>not</em> shown for Timed mode sessions; those route to
- * {@link LevelCompleteScreen} instead.
+ * Full-screen result panel shown after a Normal or Endless mode session ends due to the player
+ * losing all lives. Navigated to by ScreenManager.showGameOver and populated via setResult.
  *
  * @author
+ * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class GameOverScreen extends BackgroundPanel {
 
-    /** Screen coordinator; used to restart the game or return to the player screen. */
     private ScreenManager screenManager;
-
-    /** Pixel-font label displaying the final score. */
     private PixelLabel scoreLabel;
-
-    /** Pixel-font label displaying words per minute. */
     private PixelLabel wpmLabel;
-
-    /** Pixel-font label displaying typing accuracy as a percentage. */
     private PixelLabel accuracyLabel;
-
-    /** Pixel-font label displaying the total number of typing errors. */
     private PixelLabel errorsLabel;
-
-    /** Pixel-font label displaying the session duration in seconds. */
     private PixelLabel durationLabel;
-
-    /** Pixel-font label displaying the level reached during the session. */
     private PixelLabel levelLabel;
-
-    /** Button that restarts the same mode and level. */
     private StyledButton playAgainBtn;
-
-    /** Button that returns the player to the player/menu screen. */
     private StyledButton menuBtn;
-
-    /** The most recently set run result; used by Play Again to determine mode and level. */
     private RunResult result;
-
-    /** Keyboard navigator rebuilt each time a new result is set. */
     private MenuKeyHandler keyHandler;
 
     /**
-     * Constructs a GameOverScreen with static layout.
+     * Constructs a GameOverScreen with a static layout.
+     * Builds the title, statistic labels, and Play Again and Back to Menu buttons.
+     * Labels are populated later via setResult.
      *
-     * <p>Builds the content panel (centred via {@link GridBagLayout}) containing the
-     * "GAME OVER" title, all six statistic labels, and the two action buttons. Button
-     * listeners are registered once; the statistic labels are updated later via
-     * {@link #setResult(RunResult)}.
-     *
-     * @param screenManager the application's {@link main.ui.ScreenManager}, used to
-     *                      restart a game or navigate to another screen
+     * @param screenManager the application ScreenManager used to restart a game or navigate to another screen
      */
     public GameOverScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
@@ -168,17 +119,10 @@ public class GameOverScreen extends BackgroundPanel {
     }
 
     /**
-     * Populates all statistic labels with data from the completed session.
+     * Populates all statistic labels with data from the completed session and rebuilds keyboard navigation.
+     * Called by ScreenManager.showGameOver immediately before making this screen visible.
      *
-     * <p>Updates score, WPM, accuracy, errors, duration, and level labels from the
-     * supplied {@link RunResult}. Also rebuilds the {@link main.ui.components.MenuKeyHandler}
-     * so keyboard navigation works correctly if this screen is reused across multiple sessions.
-     *
-     * <p>Called by {@link main.ui.ScreenManager#showGameOver(RunResult)} immediately
-     * before making this screen visible.
-     *
-     * @param result the {@link RunResult} produced by {@link main.engine.GameEngine#endSession()}
-     *               containing score, WPM, accuracy, error count, duration, and level reached
+     * @param result the RunResult produced by GameEngine.endSession containing score, WPM, accuracy, errors, duration, and level
      */
     public void setResult(RunResult result) {
         this.result = result;

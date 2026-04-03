@@ -12,41 +12,23 @@ import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
 /**
- * Main parental controls menu, displayed after a parent successfully enters the
- * PIN in {@link ParentalPinScreen}.
- *
- * <p>Presents four navigation buttons:
- * <ul>
- *   <li><b>Create Child Account</b> — navigates to {@link CreateChildAccountScreen}</li>
- *   <li><b>View Player Stats</b> — navigates to {@link ViewPlayerStatsParentalScreen}</li>
- *   <li><b>Reset Menu</b> — navigates to {@link ResetMenuScreen}</li>
- *   <li><b>Exit</b> — returns to {@link MainMenuScreen}</li>
- * </ul>
- *
- * <p>This screen is registered in {@link main.ui.ScreenManager} under the key
- * {@code ScreenManager.PARENTAL_CONTROL}. It is the hub from which all
- * parental-control sub-screens are reached.
+ * Main parental controls hub shown after PIN verification in {@link ParentalPinScreen}.
+ * Provides four navigation buttons: Create Child Account, View Player Stats, Reset Menu, and Exit.
+ * Registered in {@link main.ui.ScreenManager} under PARENTAL_CONTROL.
  *
  * @author
+ * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class ParentalControlScreen extends BackgroundPanel implements Refreshable {
 
-    /** The application-wide screen manager used to switch between screens. */
     private ScreenManager screenManager;
-
-    /** Keyboard navigation handler that cycles focus between the menu buttons. */
     private MenuKeyHandler keyHandler;
 
     /**
-     * Constructs the parental controls menu and wires all navigation buttons.
+     * Constructs the parental controls menu with navigation buttons and keyboard navigation.
+     * Escape key returns to {@link MainMenuScreen}.
      *
-     * <p>Each button's action listener delegates to
-     * {@link ScreenManager#showScreen(String)} with the appropriate screen
-     * constant. The Escape key is also mapped to return to
-     * {@link MainMenuScreen}.
-     *
-     * @param screenManager the application-wide {@link ScreenManager} used to
-     *                      switch screens
+     * @param screenManager the application-wide {@link ScreenManager} used to switch screens
      */
     public ParentalControlScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
@@ -117,10 +99,7 @@ public class ParentalControlScreen extends BackgroundPanel implements Refreshabl
     }
 
     /**
-     * Called by {@link ScreenManager} each time this screen is made visible.
-     *
-     * <p>Resets keyboard focus to the first focusable menu button via
-     * {@link MenuKeyHandler#resetFocus()}.
+     * Called by {@link ScreenManager} when this screen becomes visible. Resets keyboard focus.
      */
     @Override
     public void onScreenShown() {
