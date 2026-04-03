@@ -1,6 +1,7 @@
-# KeyHunter
+<h1 align="center">Key Hunter</h1>
 
 <p align="center"><img src="./assets/readme-pic.png"></p>
+
 ## Description
 
 KeyHunter is a Duck Hunt themed educational typing game developed for CS 2212 at the University of Western Ontario. Players shoot down flying targets by typing the words displayed on them before they escape across the screen. The game features three distinct game modes, a player account system, a high score leaderboard, player statistics tracking, and parental controls.
