@@ -22,6 +22,13 @@ public class PlayerStats {
     private int highScoreEndless;
     private int highestLevel;
 
+    /**
+     * Constructs a new {@code PlayerStats} instance with all counters and
+     * averages set to zero (or {@code 1} for {@code highestLevel}, reflecting
+     * the minimum accessible level). Called automatically by
+     * {@link PlayerProfile#PlayerProfile(String, String)} and during
+     * {@link #resetStats()}.
+     */
     public PlayerStats() {
         averageWPM = 0.0; peakWPM = 0.0;
         overallAccuracy = 0.0; totalWordsCorrect = 0; totalSessions = 0;
@@ -30,7 +37,21 @@ public class PlayerStats {
         highestLevel = 1;
     }
 
-    /** @param newWPM wpm this session @param accuracy accuracy this session @param wordsCorrect words typed correctly */
+    /**
+     * Updates the core rolling statistics after a game session completes.
+     * <p>
+     * Recalculates {@code averageWPM} and {@code overallAccuracy} as running
+     * averages weighted by {@code totalSessions}, updates {@code peakWPM} if
+     * the session WPM is a new personal best, and accumulates
+     * {@code totalWordsCorrect}. Increments {@code totalSessions} by one.
+     * Called by {@code ScreenManager.showGameOver()} after every session,
+     * alongside {@link #updateExtendedStats(int, long, int, int, ModeType)}.
+     * </p>
+     *
+     * @param newWPM       the words-per-minute rate achieved in the session
+     * @param accuracy     the typing accuracy (0.0–100.0) for the session
+     * @param wordsCorrect the number of words typed correctly in the session
+     */
     public void updateStats(double newWPM, double accuracy, int wordsCorrect) {
         if (newWPM > peakWPM) peakWPM = newWPM;
         averageWPM = ((averageWPM * totalSessions) + newWPM) / (totalSessions + 1);
@@ -39,6 +60,17 @@ public class PlayerStats {
         totalSessions++;
     }
 
+    /**
+     * Internal helper that updates error totals, cumulative play time, overall
+     * high score, and highest level reached without regard to game mode.
+     * Delegated to by
+     * {@link #updateExtendedStats(int, long, int, int, ModeType)}.
+     *
+     * @param errors          number of typing errors made during the session
+     * @param timePlayedMillis duration of the session in milliseconds
+     * @param score           final score earned during the session
+     * @param levelReached    the highest level number reached; capped at 10
+     */
     private void updateExtendedStats(int errors, long timePlayedMillis, int score, int levelReached) {
         totalErrors += errors;
         totalTimePlayed += timePlayedMillis;
@@ -46,6 +78,23 @@ public class PlayerStats {
         if (levelReached > highestLevel) highestLevel = Math.min(levelReached, 10);
     }
 
+    /**
+     * Updates extended statistics after a session, routing the score to the
+     * correct per-mode high-score field based on {@code modeType}.
+     * <p>
+     * Delegates core accumulation to the private overload, then conditionally
+     * updates {@code highScoreNormal}, {@code highScoreTimed}, or
+     * {@code highScoreEndless}. Called by {@code ScreenManager.showGameOver()}
+     * alongside {@link #updateStats(double, double, int)}.
+     * </p>
+     *
+     * @param errors           number of typing errors made during the session
+     * @param timePlayedMillis duration of the session in milliseconds
+     * @param score            final score earned during the session
+     * @param levelReached     the highest level number reached; capped at 10
+     * @param modeType         the game mode ({@code NORMAL}, {@code TIMED}, or
+     *                         {@code ENDLESS}) used to select the per-mode field
+     */
     public void updateExtendedStats(int errors, long timePlayedMillis, int score, int levelReached, ModeType modeType) {
         updateExtendedStats(errors, timePlayedMillis, score, levelReached);
         if (modeType == ModeType.NORMAL && score > highScoreNormal) highScoreNormal = score;
@@ -53,7 +102,17 @@ public class PlayerStats {
         else if (modeType == ModeType.ENDLESS && score > highScoreEndless) highScoreEndless = score;
     }
 
-    /** Resets everything to zero. Called by ParentalControlService. */
+    /**
+     * Resets all statistics to their initial values, identical to a newly
+     * created account.
+     * <p>
+     * Sets all numeric counters and averages to {@code 0} (or {@code 1} for
+     * {@code highestLevel}). Called by
+     * {@code ParentalControlService#resetPlayerStats(String)} after PIN
+     * verification via {@code ResetStatsScreen}, and also consumed by
+     * {@code ResetStatsScreen} directly through the profile's stats reference.
+     * </p>
+     */
     public void resetStats() {
         averageWPM = 0.0; peakWPM = 0.0;
         overallAccuracy = 0.0; totalWordsCorrect = 0; totalSessions = 0;
@@ -84,6 +143,18 @@ public class PlayerStats {
     /** @param v timed mode high score */ public void setHighScoreTimed(int v) { highScoreTimed = v; }
     /** @return endless mode high score */ public int getHighScoreEndless() { return highScoreEndless; }
     /** @param v endless mode high score */ public void setHighScoreEndless(int v) { highScoreEndless = v; }
+    /**
+     * Returns the high score recorded for the specified game mode.
+     * <p>
+     * Falls back to the overall {@code highScore} for any unrecognised
+     * {@code ModeType}. Used by high-score display screens and
+     * {@code ParentalControlService} when presenting per-mode records.
+     * </p>
+     *
+     * @param modeType the game mode whose high score is requested
+     * @return the best score ever recorded for that mode, or the overall
+     *         high score if the mode is unrecognised
+     */
     public int getHighScoreForMode(ModeType modeType) {
         switch (modeType) {
             case NORMAL: return highScoreNormal;

@@ -17,13 +17,57 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Two-part parental stats viewer that lets a parent browse and inspect per-player
+ * statistics for all registered accounts.
+ *
+ * <p>The screen is divided into two vertically stacked sections:
+ * <ol>
+ *   <li><b>Player list</b> — a scrollable set of buttons, one per account
+ *       returned by {@link main.account.AccountManager#getAllAccounts()}.
+ *       Clicking a button loads that player's stats into the stats section.</li>
+ *   <li><b>Stats panel</b> — dynamically populated with the selected player's
+ *       statistics retrieved via
+ *       {@link main.services.ParentalControlService#viewPlayerStats(String)},
+ *       mirroring the layout of {@link PlayerStatsScreen}.</li>
+ * </ol>
+ *
+ * <p>Implements {@link main.ui.Refreshable} so that the player list is always
+ * rebuilt from the current account data each time the screen is shown.
+ *
+ * <p>This screen is registered in {@link main.ui.ScreenManager} under the key
+ * {@code ScreenManager.VIEW_PLAYER_STATS_PARENTAL}. It is opened from
+ * {@link ParentalControlScreen} and returns there via the back button or Escape.
+ *
+ * @author
+ */
 public class ViewPlayerStatsParentalScreen extends BackgroundPanel implements Refreshable {
 
+    /** The application-wide screen manager used to switch screens and access services. */
     private ScreenManager screenManager;
+
+    /** Container for the dynamically generated per-player buttons in the scrollable list. */
     private JPanel listPanel;
+
+    /** Container for the stat lines of the currently selected player. */
     private JPanel statsPanel;
+
+    /** Keyboard navigation handler; rebuilt each time the player list is refreshed. */
     private MenuKeyHandler keyHandler;
 
+    /**
+     * Constructs the player stats viewer and lays out the scroll pane, stats
+     * panel, and back button.
+     *
+     * <p>The player list and stats panel are populated lazily when the screen
+     * becomes visible via {@link #onScreenShown()}. The back button and Escape
+     * key both navigate to {@link ParentalControlScreen}.
+     *
+     * @param screenManager the application-wide {@link ScreenManager} used to
+     *                      switch screens and access
+     *                      {@link main.account.AccountManager} and
+     *                      {@link main.services.ParentalControlService}
+     */
     public ViewPlayerStatsParentalScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
         this.screenManager = screenManager;
@@ -88,6 +132,13 @@ public class ViewPlayerStatsParentalScreen extends BackgroundPanel implements Re
         });
     }
 
+    /**
+     * Called by {@link ScreenManager} each time this screen is made visible.
+     *
+     * <p>Clears any previously displayed stats from {@code statsPanel} and
+     * calls {@link #rebuildPlayerList()} to regenerate the scrollable player
+     * list from the latest account data.
+     */
     @Override
     public void onScreenShown() {
         statsPanel.removeAll();
@@ -96,6 +147,16 @@ public class ViewPlayerStatsParentalScreen extends BackgroundPanel implements Re
         rebuildPlayerList();
     }
 
+    /**
+     * Clears and repopulates {@code listPanel} with one {@link StyledButton}
+     * per account returned by
+     * {@link main.account.AccountManager#getAllAccounts()}.
+     *
+     * <p>Each button's action listener calls {@link #showStatsFor(String)} with
+     * the corresponding username. After building the list, the
+     * {@link MenuKeyHandler} is reinstalled with the new set of focusable
+     * buttons so that keyboard navigation remains functional.
+     */
     private void rebuildPlayerList() {
         listPanel.removeAll();
         List<JComponent> navItems = new ArrayList<>();
@@ -119,6 +180,19 @@ public class ViewPlayerStatsParentalScreen extends BackgroundPanel implements Re
         keyHandler.install(this);
     }
 
+    /**
+     * Populates {@code statsPanel} with the statistics for the given player.
+     *
+     * <p>Retrieves a {@link main.account.PlayerStats} object via
+     * {@link main.services.ParentalControlService#viewPlayerStats(String)}. If
+     * the player is not found, a red error label is displayed. Otherwise,
+     * individual stat lines are appended using {@link #addStatLine(String, float, Color)},
+     * covering average/peak WPM, accuracy, word counts, session count, errors,
+     * time played, and all high-score variants.
+     *
+     * @param username the username of the player whose stats should be displayed;
+     *                 must correspond to an existing account
+     */
     private void showStatsFor(String username) {
         statsPanel.removeAll();
 
@@ -152,6 +226,14 @@ public class ViewPlayerStatsParentalScreen extends BackgroundPanel implements Re
         statsPanel.repaint();
     }
 
+    /**
+     * Creates a {@link PixelLabel} with the given text, font size, and colour,
+     * appends it to {@code statsPanel}, and adds a small vertical spacer beneath it.
+     *
+     * @param text  the stat text to display
+     * @param size  the font size in points
+     * @param color the foreground colour for the label
+     */
     private void addStatLine(String text, float size, Color color) {
         PixelLabel label = new PixelLabel(text, size, color);
         label.setAlignmentX(Component.CENTER_ALIGNMENT);

@@ -6,13 +6,26 @@ import java.awt.image.BufferedImage;
  * Extracts and caches individual bird sprite frames from the
  * duckhunt_various_sprites_sheet.png sprite sheet.
  *
- * Layout (rows 1-2 are dog, ignored):
- *   Row 3 (y=119, h=28): 3 bird types x 3 flying frames (direction 1 — diagonal)
- *   Row 4 (y=157, h=31): 3 bird types x 3 flying frames (direction 2 — upward)
- *   Row 5 (y=197, h=31): 3 bird types x 3 flying frames (direction 3 — horizontal)
- *   Row 6 (y=237, h=30): 3 bird types x 2 frames each (hit + falling)
+ * <p>Layout (rows 1-2 are dog, ignored):</p>
+ * <ul>
+ *   <li>Row 3 (y=119, h=28): 3 bird types x 3 flying frames (direction 1 — diagonal)</li>
+ *   <li>Row 4 (y=157, h=31): 3 bird types x 3 flying frames (direction 2 — upward)</li>
+ *   <li>Row 5 (y=197, h=31): 3 bird types x 3 flying frames (direction 3 — horizontal)</li>
+ *   <li>Row 6 (y=237, h=30): 3 bird types x 2 frames each (hit + falling)</li>
+ * </ul>
  *
- * Bird types: 0=blue, 1=green, 2=red
+ * <p>Bird types: 0=blue, 1=green, 2=red</p>
+ *
+ * <p>The sheet is loaded through {@link AssetLoader#loadImage(String)} so the
+ * underlying PNG is cached and read from disk only once.  {@link #load()} must
+ * be called before any of the frame-retrieval methods.</p>
+ *
+ * <p>Consumed exclusively by {@link BirdSprite}, which calls
+ * {@link #getFlying(int, int, int)}, {@link #getStruck(int)}, and
+ * {@link #getFalling(int)} every render frame to obtain the correct image for
+ * the sprite's current animation state.</p>
+ *
+ * @author
  */
 public class BirdSpriteSheet {
 
@@ -48,6 +61,21 @@ public class BirdSpriteSheet {
 
     private boolean loaded;
 
+    /**
+     * Parses the sprite sheet and populates the internal frame arrays.
+     *
+     * <p>This method is idempotent — if the sheet has already been loaded
+     * successfully the call returns immediately without re-reading the image.
+     * The full sprite sheet is loaded via {@link AssetLoader#loadImage(String)};
+     * if that call returns {@code null} (file not found or I/O error) a message
+     * is printed to {@code System.err} and the object is left in an
+     * uninitialised state where all frame-retrieval methods will return
+     * {@code null}.</p>
+     *
+     * <p>Should be called once per game session before the first call to any
+     * frame-retrieval method.  Typically invoked by {@code GameScreen} during
+     * initialisation.</p>
+     */
     public void load() {
         if (loaded) return;
 
@@ -75,6 +103,24 @@ public class BirdSpriteSheet {
         loaded = true;
     }
 
+    /**
+     * Extracts all bird-type and animation-frame sub-images from a single
+     * horizontal row of the sprite sheet.
+     *
+     * <p>Each row contains {@link #BIRD_TYPES} groups of
+     * {@link #FLYING_FRAMES} frames arranged left-to-right.  The method slices
+     * each cell using {@link BufferedImage#getSubimage} and handles edge cases
+     * where the last cell in a group is slightly narrower than the others due
+     * to pixel rounding.</p>
+     *
+     * @param sheet  the full sprite sheet image as loaded by
+     *               {@link AssetLoader#loadImage(String)}
+     * @param rowDef a two-element array {@code {y, height}} describing the
+     *               vertical position and pixel height of the row to extract
+     * @return a {@code [BIRD_TYPES][FLYING_FRAMES]} array of sub-images;
+     *         individual entries may be {@code null} if the computed crop
+     *         rectangle falls outside the sheet bounds
+     */
     private BufferedImage[][] extractFlyingRow(BufferedImage sheet, int[] rowDef) {
         int y = rowDef[0];
         int h = rowDef[1];
@@ -95,17 +141,60 @@ public class BirdSpriteSheet {
         return frames;
     }
 
-    /** Get a flying frame. direction: 0=diagonal, 1=upward, 2=horizontal */
+    /**
+     * Returns a single animation frame for a flying bird.
+     *
+     * <p>The {@code frame} index is wrapped modulo {@link #FLYING_FRAMES} so
+     * callers can pass a monotonically increasing counter without bounds
+     * checking.</p>
+     *
+     * <p>Called every render tick by {@link BirdSprite#getImage(BirdSpriteSheet)}
+     * when the sprite is in the {@link BirdSprite.VisualState#FLYING} state.</p>
+     *
+     * @param direction the flight-direction row: {@code 0}=diagonal,
+     *                  {@code 1}=upward, {@code 2}=horizontal
+     * @param birdType  the bird colour: {@code 0}=blue, {@code 1}=green,
+     *                  {@code 2}=red
+     * @param frame     the animation frame index (automatically wrapped)
+     * @return the corresponding sub-image, or {@code null} if
+     *         {@link #load()} has not been called or failed
+     */
     public BufferedImage getFlying(int direction, int birdType, int frame) {
         if (flying == null) return null;
         return flying[direction][birdType][frame % FLYING_FRAMES];
     }
 
+    /**
+     * Returns the "struck" (hit) frame for the given bird type.
+     *
+     * <p>This is the static image displayed during the brief pause after the
+     * player correctly types the associated word and before the bird begins
+     * falling.  Called by {@link BirdSprite#getImage(BirdSpriteSheet)} when
+     * the sprite is in the {@link BirdSprite.VisualState#STRUCK} state.</p>
+     *
+     * @param birdType the bird colour: {@code 0}=blue, {@code 1}=green,
+     *                 {@code 2}=red
+     * @return the hit-frame sub-image, or {@code null} if {@link #load()} has
+     *         not been called or failed
+     */
     public BufferedImage getStruck(int birdType) {
         if (struck == null) return null;
         return struck[birdType];
     }
 
+    /**
+     * Returns the "falling" frame for the given bird type.
+     *
+     * <p>Displayed while the bird descends off-screen under gravity after
+     * being struck.  Called by {@link BirdSprite#getImage(BirdSpriteSheet)}
+     * when the sprite is in the {@link BirdSprite.VisualState#FALLING}
+     * state.</p>
+     *
+     * @param birdType the bird colour: {@code 0}=blue, {@code 1}=green,
+     *                 {@code 2}=red
+     * @return the falling-frame sub-image, or {@code null} if {@link #load()}
+     *         has not been called or failed
+     */
     public BufferedImage getFalling(int birdType) {
         if (falling == null) return null;
         return falling[birdType];

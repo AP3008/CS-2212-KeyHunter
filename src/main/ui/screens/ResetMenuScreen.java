@@ -11,10 +11,39 @@ import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
+/**
+ * Parental controls sub-menu that groups the three reset operations available
+ * to parents.
+ *
+ * <p>Presents four navigation buttons:
+ * <ul>
+ *   <li><b>Reset Password</b> — navigates to {@link ResetPasswordParentalScreen}</li>
+ *   <li><b>Reset Stats</b> — navigates to {@link ResetStatsScreen}</li>
+ *   <li><b>Reset High Scores</b> — navigates to {@link ResetHighScoresScreen}</li>
+ *   <li><b>Back</b> — returns to {@link ParentalControlScreen}</li>
+ * </ul>
+ *
+ * <p>This screen is registered in {@link main.ui.ScreenManager} under the key
+ * {@code ScreenManager.RESET_MENU}. It is opened from
+ * {@link ParentalControlScreen}.
+ *
+ * @author
+ */
 public class ResetMenuScreen extends BackgroundPanel implements Refreshable {
 
+    /** Keyboard navigation handler that cycles focus between the menu buttons. */
     private MenuKeyHandler keyHandler;
 
+    /**
+     * Constructs the reset menu and wires all navigation buttons.
+     *
+     * <p>Each button delegates to {@link ScreenManager#showScreen(String)} with
+     * the appropriate screen constant. The Escape key is also mapped to return
+     * to {@link ParentalControlScreen}.
+     *
+     * @param screenManager the application-wide {@link ScreenManager} used to
+     *                      switch screens
+     */
     public ResetMenuScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
         setLayout(new GridBagLayout());
@@ -82,6 +111,12 @@ public class ResetMenuScreen extends BackgroundPanel implements Refreshable {
         });
     }
 
+    /**
+     * Called by {@link ScreenManager} each time this screen is made visible.
+     *
+     * <p>Resets keyboard focus to the first focusable menu button via
+     * {@link MenuKeyHandler#resetFocus()}.
+     */
     @Override
     public void onScreenShown() {
         keyHandler.resetFocus();
