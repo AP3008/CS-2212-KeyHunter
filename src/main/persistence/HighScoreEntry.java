@@ -6,7 +6,7 @@ import main.modes.ModeType;
  * Represents a single high score record for one player in one game mode.
  * Stores the player's username, score, game mode, and the time it was recorded.
  *
- * @author Jaideep Singh
+ * @author Rahul
  */
 public class HighScoreEntry {
 
