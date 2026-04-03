@@ -8,13 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The go-to class for everything account-related in KeyHunter.
- *
- * <p>Whether a player is logging in, creating a new profile, resetting
- * their password, or wiping their stats, this class handles it all.
- * Every registered player lives in an in-memory map (username → profile),
- * and {@link PersistenceService} makes sure that data survives app restarts
- * by reading and writing a {@code players.json} file on disk.</p>
+ * Manages all player accounts in KeyHunter.
+ * Handles login, account creation, password resets, and saving data to disk.
  *
  * @author Jaideep Singh
  * @see PlayerProfile
@@ -22,26 +17,19 @@ import java.util.Map;
  */
 public class AccountManager {
 
-    // All registered players, keyed by username for quick lookup
+    // Stores all player accounts, looked up by username
     private Map<String, PlayerProfile> accounts;
 
-    // The player who is currently logged in — null if nobody is signed in
+    // The player currently logged in, or null if no one is
     private PlayerProfile currentPlayer;
 
-    // Handles loading and saving player data to/from disk
+    // Used to load and save player data from a JSON file
     private PersistenceService persistence;
 
     /**
-     * Creates an {@code AccountManager} and immediately pulls all previously
-     * saved player profiles from disk into memory.
+     * Sets up the AccountManager and loads all saved accounts from disk.
      *
-     * <p>This should only ever be called once — by {@code ScreenManager} at
-     * startup. That single instance is then shared across the entire app.
-     * Don't create a second one; you'd end up with two separate account
-     * stores that are completely unaware of each other.</p>
-     *
-     * @param persistence the {@link PersistenceService} that reads and writes
-     *                    {@code players.json}; must not be {@code null}
+     * @param persistence used to read and write player data to disk
      */
     public AccountManager(PersistenceService persistence) {
         this.persistence = persistence;
@@ -51,12 +39,8 @@ public class AccountManager {
     }
 
     /**
-     * Reads all saved {@link PlayerProfile} objects from disk and rebuilds
-     * the in-memory accounts map from scratch.
-     *
-     * <p>This delegates to {@link PersistenceService#loadPlayers()}, which
-     * parses {@code players.json}. It's called automatically in the constructor
-     * so the map is always populated before anyone uses it.</p>
+     * Loads all saved player profiles from disk into the accounts map.
+     * Called automatically when the AccountManager is created.
      */
     private void loadAll() {
         List<PlayerProfile> players = persistence.loadPlayers();
@@ -67,30 +51,19 @@ public class AccountManager {
     }
 
     /**
-     * Writes every in-memory {@link PlayerProfile} to disk so nothing is lost
-     * if the app closes.
-     *
-     * <p>This is called automatically after any action that changes account
-     * data — creating an account, resetting a password, or logging out.
-     * {@code ParentalControlService} also calls it after resetting a child's
-     * stats or high scores.</p>
+     * Saves all player profiles to disk.
+     * Called after any change to account data so nothing is lost.
      */
     public void saveAll() {
         persistence.savePlayers(new ArrayList<>(accounts.values()));
     }
 
     /**
-     * Tries to log in a player using the given username and password.
+     * Logs in a player if the username and password are correct.
      *
-     * <p>If the username exists and the password matches, that player becomes
-     * the current player and the method returns {@code true}. Otherwise nothing
-     * changes and it returns {@code false}. This is called by {@code LoginScreen}
-     * when the player hits the login button.</p>
-     *
-     * @param username the username of the account to log in to
-     * @param password the plain-text password to check
-     * @return {@code true} if login succeeded; {@code false} if the username
-     *         doesn't exist or the password is wrong
+     * @param username the player's username
+     * @param password the player's password
+     * @return true if login was successful, false otherwise
      */
     public boolean login(String username, String password) {
         PlayerProfile p = accounts.get(username);
@@ -102,19 +75,12 @@ public class AccountManager {
     }
 
     /**
-     * Creates a brand-new player account and saves it to disk right away.
+     * Creates a new player account and saves it to disk.
+     * Fails if the username is already taken or either field is blank.
      *
-     * <p>The method will refuse to create an account if the username or
-     * password is blank, or if that username is already taken. On success,
-     * a fresh {@link PlayerProfile} — complete with empty {@link PlayerStats}
-     * and default {@link Settings} — is added to the map and persisted.
-     * Used by {@code CreateChildAccountScreen} and the first-run flow in
-     * {@code LoginScreen}.</p>
-     *
-     * @param username the unique username the player wants; must not be blank
-     * @param password the password for the new account; must not be blank
-     * @return {@code true} if the account was created; {@code false} if the
-     *         username is already taken or either field is blank
+     * @param username the username for the new account
+     * @param password the password for the new account
+     * @return true if the account was created, false otherwise
      */
     public boolean createAccount(String username, String password) {
         if (username == null || username.trim().isEmpty()) return false;
@@ -126,32 +92,22 @@ public class AccountManager {
     }
 
     /**
-     * Looks up a player by username and returns their profile.
-     *
-     * <p>Used mainly by {@code ParentalControlService} to find a child's
-     * profile before doing things like resetting their stats or changing
-     * their password. Also used by {@code ScreenManager} to confirm a
-     * username exists before navigating somewhere account-specific.</p>
+     * Finds and returns a player profile by username.
+     * Returns null if no account with that username exists.
      *
      * @param username the username to search for
-     * @return the matching {@link PlayerProfile}, or {@code null} if no
-     *         account with that username exists
+     * @return the matching PlayerProfile, or null if not found
      */
     public PlayerProfile findPlayer(String username) {
         return accounts.get(username);
     }
 
     /**
-     * Changes the password for a given account and immediately saves the update.
+     * Changes the password for the given account and saves the change.
+     * Does nothing if the username doesn't exist.
      *
-     * <p>If the username doesn't match any account, this quietly does nothing.
-     * The actual password swap is handled by {@link PlayerProfile#setPassword(String)},
-     * and then {@link #saveAll()} makes sure it sticks. Called from
-     * {@code ParentalControlService#resetPassword} and
-     * {@code ResetPasswordParentalScreen}.</p>
-     *
-     * @param username    the username of the account to update
-     * @param newPassword the new plain-text password to set
+     * @param username    the account to update
+     * @param newPassword the new password to set
      */
     public void resetPassword(String username, String newPassword) {
         PlayerProfile p = accounts.get(username);
@@ -162,12 +118,8 @@ public class AccountManager {
     }
 
     /**
-     * Ends the current player's session by saving all accounts and clearing
-     * the active player reference.
-     *
-     * <p>After this call, {@link #getCurrentPlayer()} will return {@code null}
-     * until someone logs in again. Called by {@code ScreenManager} when the
-     * player chooses to log out from the main menu or pause screen.</p>
+     * Logs out the current player and saves all account data.
+     * After this, getCurrentPlayer() will return null.
      */
     public void logout() {
         saveAll();
@@ -175,30 +127,20 @@ public class AccountManager {
     }
 
     /**
-     * Returns the profile of whoever is currently logged in.
+     * Returns the player who is currently logged in.
+     * Returns null if no one is logged in.
      *
-     * <p>This returns {@code null} if no one has logged in yet, or after
-     * {@link #logout()} has been called. It's used all over the place —
-     * by {@code ScreenManager}, {@code GameSession}, and any screen that
-     * needs to read or update the active player's stats and settings.</p>
-     *
-     * @return the currently logged-in {@link PlayerProfile}, or {@code null}
-     *         if there's no active session
+     * @return the current PlayerProfile, or null if no active session
      */
     public PlayerProfile getCurrentPlayer() {
         return currentPlayer;
     }
 
     /**
-     * Returns the full map of every registered account, keyed by username.
+     * Returns the full map of all registered accounts.
+     * The key is the username and the value is the PlayerProfile.
      *
-     * <p>This is the live backing map, so treat it as read-only unless you
-     * really know what you're doing. It's used by {@code PersistenceService}
-     * when writing {@code players.json}, and by parental-control screens
-     * that need to list all child accounts.</p>
-     *
-     * @return a {@link Map} from username to {@link PlayerProfile} for all
-     *         registered accounts
+     * @return a map of all accounts
      */
     public Map<String, PlayerProfile> getAllAccounts() {
         return accounts;
