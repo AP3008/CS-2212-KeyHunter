@@ -12,79 +12,42 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 /**
- * Reusable audio-settings panel providing volume, music, and SFX controls.
- *
- * <p>SettingsPanel is a non-opaque {@link JPanel} laid out with a vertical
- * {@link BoxLayout}. It contains:
- * <ul>
- *   <li>A gold "Audio" section title.</li>
- *   <li>A volume header row showing the label "Volume" and the current numeric value.</li>
- *   <li>A control row with minus ("-") and plus ("+") {@link JLabel} buttons flanking
- *       an inner {@link VolumeBarPanel} that visualises the level as 10 filled/empty bars.
- *       Volume ranges from 0 to 10 and is applied immediately to
- *       {@link main.ui.SoundManager#setVolume(int)}.</li>
- *   <li>A "Music" {@link JCheckBox} that enables/disables background music via
- *       {@link main.ui.SoundManager#setMusicEnabled(boolean)}.</li>
- *   <li>An "SFX" {@link JCheckBox} that enables/disables sound effects via
- *       {@link main.ui.SoundManager#setSFXEnabled(boolean)}.</li>
- * </ul>
- *
- * <p>All changes are applied immediately and persisted to the player's
- * {@link main.account.Settings} object. The optional {@code onSettingChanged} callback
- * (typically {@link main.account.AccountManager#saveAll()}) is invoked after each change.
- *
- * <p>This panel is embedded in {@link PauseOverlay} and is refreshed with the current
- * player profile each time the pause overlay becomes visible via
- * {@link #refresh(main.account.PlayerProfile)}.
+ * Reusable audio settings panel providing volume, music, and SFX controls.
+ * Embedded in PauseOverlay and refreshed with the current player profile each time the overlay becomes visible.
  *
  * @author
+ * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class SettingsPanel extends JPanel {
 
-    /** Manages audio playback; receives volume, music-enabled, and SFX-enabled updates. */
     private SoundManager soundManager;
 
-    /** The currently active player whose {@link main.account.Settings} are read and written. */
     private PlayerProfile player;
 
-    /** Optional callback invoked after any setting changes; typically triggers account persistence. */
     private Runnable onSettingChanged;
 
-    /** Current volume level (0–10), kept in sync with {@link main.account.Settings#getVolume()}. */
     private int volume;
 
-    /** Whether background music is currently enabled. */
     private boolean musicOn;
 
-    /** Whether sound effects are currently enabled. */
     private boolean sfxOn;
 
-    /** Visual 10-bar strip that reflects the current {@link #volume} level. */
     private VolumeBarPanel barPanel;
 
-    /** Pixel-font label displaying the numeric volume value next to the "Volume" heading. */
     private PixelLabel valueLabel;
 
-    /** Checkbox that toggles background music on/off. */
     private JCheckBox musicCheck;
 
-    /** Checkbox that toggles sound effects on/off. */
     private JCheckBox sfxCheck;
 
     /**
      * Constructs a SettingsPanel initialised from the given player's saved settings.
+     * Builds the full UI and wires all listeners so changes take effect immediately.
+     * If player or its settings are null, defaults of volume 5, music on, and SFX on are used.
      *
-     * <p>If {@code player} or its settings are {@code null}, sensible defaults are used
-     * (volume 5, music on, SFX on). Builds the full UI and wires all listeners so that
-     * changes take effect immediately.
-     *
-     * @param soundManager      the {@link main.ui.SoundManager} to receive audio control calls;
-     *                          must not be {@code null}
-     * @param player            the {@link main.account.PlayerProfile} whose
-     *                          {@link main.account.Settings} are displayed and updated;
-     *                          may be {@code null} (defaults are used)
-     * @param onSettingChanged  a {@link Runnable} invoked after each setting change, or
-     *                          {@code null} if no post-change callback is needed
+     * @param soundManager     the SoundManager to receive audio control calls
+     * @param player           the PlayerProfile whose Settings are displayed and updated, may be null
+     * @param onSettingChanged a Runnable invoked after each setting change, or null if not needed
      */
     public SettingsPanel(SoundManager soundManager, PlayerProfile player, Runnable onSettingChanged) {
         this.soundManager = soundManager;
@@ -176,9 +139,10 @@ public class SettingsPanel extends JPanel {
     // ── Public API ─────────────────────────────────────────────────────────
 
     /**
-     * Refreshes all UI controls from the given player's saved Settings.
-     * Call this each time the panel becomes visible so it reflects the
-     * currently logged-in player rather than whoever was current at construction.
+     * Refreshes all UI controls from the given player's saved settings.
+     * Called by PauseOverlay.refresh each time the overlay becomes visible.
+     *
+     * @param newPlayer the PlayerProfile to read current settings from, may be null
      */
     public void refresh(PlayerProfile newPlayer) {
         this.player = newPlayer;
@@ -198,14 +162,10 @@ public class SettingsPanel extends JPanel {
     // ── Private helpers ────────────────────────────────────────────────────
 
     /**
-     * Adjusts the current volume by the given signed delta and applies the change.
+     * Adjusts the current volume by the given signed delta, clamps to 0 to 10, and applies the change.
+     * Called by the minus and plus label mouse listeners.
      *
-     * <p>Clamps the result to the range [0, 10]. If the new value equals the current
-     * volume, the method returns immediately without side effects. Otherwise it updates
-     * {@link #barPanel}, {@link #valueLabel}, {@link main.ui.SoundManager#setVolume(int)},
-     * the player's {@link main.account.Settings}, and invokes {@link #onSettingChanged}.
-     *
-     * @param delta signed integer to add to the current volume; typically +1 or -1
+     * @param delta signed integer to add to the current volume, typically plus or minus 1
      */
     private void adjustVolume(int delta) {
         int next = Math.max(0, Math.min(10, volume + delta));
@@ -219,13 +179,11 @@ public class SettingsPanel extends JPanel {
     }
 
     /**
-     * Creates a styled clickable label used as a volume increment/decrement button.
+     * Creates a styled clickable label used as a volume increment or decrement button.
+     * Called during construction to build the minus and plus controls.
      *
-     * <p>The label uses the pixel font at 20 pt, white foreground, and a hand cursor
-     * so it visually signals interactivity. Click listeners must be attached by the caller.
-     *
-     * @param text the character to display, typically {@code "-"} or {@code "+"}
-     * @return a configured {@link JLabel} ready for use as an arrow button
+     * @param text the character to display, typically "-" or "+"
+     * @return a configured JLabel ready for use as an arrow button
      */
     private JLabel makeArrowLabel(String text) {
         JLabel lbl = new JLabel(text);
@@ -236,15 +194,12 @@ public class SettingsPanel extends JPanel {
     }
 
     /**
-     * Creates a styled {@link JCheckBox} with pixel-font text for use in the settings UI.
+     * Creates a styled JCheckBox with pixel-font text for use in the settings UI.
+     * Called during construction to build the Music and SFX toggles.
      *
-     * <p>The checkbox uses the pixel font at 18 pt, white foreground, transparent
-     * background, no focus painted, and is centre-aligned. Action listeners must be
-     * attached by the caller.
-     *
-     * @param text     the display label for the checkbox (e.g., {@code "Music"} or {@code "SFX"})
+     * @param text     the display label for the checkbox
      * @param selected the initial selected state of the checkbox
-     * @return a configured {@link JCheckBox}
+     * @return a configured JCheckBox
      */
     private JCheckBox makeCheckBox(String text, boolean selected) {
         JCheckBox cb = new JCheckBox(text, selected);
@@ -259,17 +214,12 @@ public class SettingsPanel extends JPanel {
     // ── Inner component: painted bar strip ─────────────────────────────────
 
     /**
-     * Custom painted panel that renders a row of 10 rectangular bars representing the
-     * current volume level.
-     *
-     * <p>Bars to the left of the current value are drawn filled (white); bars to the
-     * right are drawn empty (dark grey). Each bar has a grey 1 px border.
-     * The panel's preferred and maximum size are calculated from the bar count, width,
-     * and gap constants so it fits neatly inside the {@link SettingsPanel} control row.
+     * Custom painted panel rendering a row of 10 rectangular bars representing the current volume level.
+     * Used inside SettingsPanel to visualise volume as filled and empty bar segments.
      */
     private static class VolumeBarPanel extends JPanel {
 
-        /** Number of bars in the strip; corresponds to the maximum volume value (10). */
+        /** Number of bars in the strip, corresponding to the maximum volume value. */
         private static final int BARS       = 10;
 
         /** Width in pixels of each individual bar. */
@@ -290,16 +240,13 @@ public class SettingsPanel extends JPanel {
         /** Border colour drawn around each bar. */
         private static final Color BORDER   = new Color(120, 120, 120);
 
-        /** The current volume level (0–10) determining how many bars appear filled. */
         private int value;
 
         /**
          * Constructs a VolumeBarPanel with the specified initial volume value.
+         * Sets preferred and maximum sizes based on bar constants.
          *
-         * <p>Calculates and sets both preferred and maximum sizes based on the bar
-         * constants so the strip does not expand beyond its natural dimensions.
-         *
-         * @param value initial volume level (0–10)
+         * @param value initial volume level from 0 to 10
          */
         VolumeBarPanel(int value) {
             this.value = value;
@@ -312,7 +259,7 @@ public class SettingsPanel extends JPanel {
         /**
          * Updates the displayed volume level and schedules a repaint.
          *
-         * @param v new volume level (0–10)
+         * @param v new volume level from 0 to 10
          */
         void setValue(int v) {
             this.value = v;
@@ -320,13 +267,10 @@ public class SettingsPanel extends JPanel {
         }
 
         /**
-         * Paints the 10-bar volume strip.
+         * Paints the 10-bar volume strip, filling bars up to the current value and leaving the rest empty.
+         * Called by the Swing paint cycle whenever the value changes.
          *
-         * <p>Iterates over all {@value #BARS} bars left to right. Bars whose index is
-         * less than {@link #value} are filled with {@link #FILLED}; the rest use
-         * {@link #EMPTY}. A 1 px {@link #BORDER} rectangle is drawn over each bar.
-         *
-         * @param g the {@link Graphics} context provided by Swing
+         * @param g the Graphics context provided by Swing
          */
         @Override
         protected void paintComponent(Graphics g) {

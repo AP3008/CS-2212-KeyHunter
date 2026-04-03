@@ -8,56 +8,30 @@ import java.util.concurrent.ConcurrentHashMap;
 import javax.imageio.ImageIO;
 
 /**
- * Static utility class for loading and caching image and font assets used
- * throughout the KeyHunter UI.
+ * Static utility for loading and caching image and font assets used across the KeyHunter UI.
  *
- * <p>All loaded {@link BufferedImage} objects are stored in a thread-safe
- * {@link ConcurrentHashMap} keyed by their relative path, so each asset file
- * is read from disk only once per JVM session regardless of how many screens
- * request it.</p>
- *
- * <p>Used by virtually every UI screen and component in the
- * {@code main.ui.screens} package to load background images, button graphics,
- * and the {@code BirdSpriteSheet} sprite atlas.  Also used by
- * {@link BirdSpriteSheet} directly.</p>
+ * Images are stored in a thread-safe ConcurrentHashMap so each file is read from disk only once.
+ * Used by virtually every screen and component in the ui package, and by {@link BirdSpriteSheet}.
  *
  * @author
+ * @see <a href="https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/ConcurrentHashMap.html">ConcurrentHashMap</a>
  */
 public class AssetLoader {
 
-    /**
-     * Thread-safe cache mapping asset relative paths to their decoded images.
-     * An image is inserted on first load and returned on all subsequent calls.
-     */
+    /** Thread-safe image cache keyed by relative asset path. */
     private static final Map<String, BufferedImage> imageCache = new ConcurrentHashMap<>();
 
-    /**
-     * Lazily initialised instance of the Jersey10-Regular pixel font.
-     * {@code null} until the first call to {@link #getPixelFont(float)}.
-     */
+    /** Root directory for all asset files relative to the project working directory. */
+    private static final String ASSET_BASE = "src/main/assets/";
+
     private static Font pixelFont = null;
 
     /**
-     * Root directory for all asset files, relative to the project working
-     * directory.  Images and fonts are located in subdirectories beneath this
-     * path.
-     */
-    private static final String ASSET_BASE = "src/main/assets/";
-
-    /**
-     * Loads a {@link BufferedImage} from the assets folder, returning a cached
-     * copy on subsequent calls for the same path.
+     * Loads a BufferedImage from the assets folder, returning a cached copy on subsequent calls.
+     * Used by all screens and {@link BirdSpriteSheet} to load backgrounds, buttons, and sprites.
      *
-     * <p>The full file path is resolved as {@code ASSET_BASE + relativePath}.
-     * If the file cannot be read (missing file, unsupported format, I/O error)
-     * a message is printed to {@code System.err} and {@code null} is
-     * returned.</p>
-     *
-     * @param relativePath path to the image file relative to
-     *                     {@code src/main/assets/} (e.g.
-     *                     {@code "sprites/duckhunt_various_sprites_sheet.png"})
-     * @return the decoded {@link BufferedImage}, or {@code null} if loading
-     *         failed
+     * @param relativePath path relative to src/main/assets/
+     * @return the decoded image, or null if loading failed
      */
     public static BufferedImage loadImage(String relativePath) {
         if (imageCache.containsKey(relativePath)) {
@@ -75,23 +49,12 @@ public class AssetLoader {
     }
 
     /**
-     * Returns the Jersey10-Regular pixel font derived at the requested point
-     * size.
+     * Returns the Jersey10-Regular pixel font at the requested size.
+     * Falls back to Monospaced Bold if the font file is missing.
+     * Used by all screens that render styled text.
      *
-     * <p>The underlying {@link Font} is loaded from
-     * {@code src/main/assets/font/Jersey10-Regular.ttf} and registered with
-     * the local {@link java.awt.GraphicsEnvironment} on first call.  If the
-     * font file is unavailable, a plain {@code Monospaced BOLD 12pt} system
-     * font is used as a fallback.  Subsequent calls reuse the cached base font
-     * and only call {@link Font#deriveFont(float)} to apply the requested
-     * size.</p>
-     *
-     * <p>Consumed by all screen classes that render styled text, including
-     * {@code MainMenuScreen}, {@code GameScreen}, and {@code GameOverScreen}.</p>
-     *
-     * @param size the desired font size in points
-     * @return a {@link Font} instance at the requested size using the
-     *         Jersey10-Regular typeface (or a system fallback)
+     * @param size desired font size in points
+     * @return the Font instance at the requested size
      */
     public static Font getPixelFont(float size) {
         if (pixelFont == null) {
@@ -108,21 +71,13 @@ public class AssetLoader {
     }
 
     /**
-     * Creates a new {@link BufferedImage} that is a bilinear-scaled copy of
-     * {@code img} at the given pixel dimensions.
+     * Returns a bilinear-scaled copy of the given image at the specified dimensions.
+     * Used by screen classes and {@link BirdSpriteSheet} to resize assets to fit UI slots.
      *
-     * <p>The result always uses {@link BufferedImage#TYPE_INT_ARGB} so that
-     * transparency is preserved.  If {@code img} is {@code null}, {@code null}
-     * is returned immediately without throwing.</p>
-     *
-     * <p>Commonly called by screen classes and {@link BirdSpriteSheet} when a
-     * raw asset needs to be resized to fit a specific UI slot.</p>
-     *
-     * @param img    the source image to scale; may be {@code null}
-     * @param width  the desired width in pixels (must be &gt; 0)
-     * @param height the desired height in pixels (must be &gt; 0)
-     * @return a new {@link BufferedImage} at the requested dimensions, or
-     *         {@code null} if {@code img} was {@code null}
+     * @param img    the source image; returns null if null
+     * @param width  desired width in pixels
+     * @param height desired height in pixels
+     * @return a new BufferedImage at the requested size, or null if img was null
      */
     public static BufferedImage scaleImage(BufferedImage img, int width, int height) {
         if (img == null) return null;

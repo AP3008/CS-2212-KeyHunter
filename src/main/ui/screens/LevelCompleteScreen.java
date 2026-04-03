@@ -13,67 +13,34 @@ import java.awt.*;
 import java.util.Arrays;
 
 /**
- * Full-screen result panel shown after a Timed-mode session ends.
- *
- * <p>LevelCompleteScreen extends {@link main.ui.components.BackgroundPanel} and is
- * navigated to by {@link main.ui.ScreenManager#showLevelComplete(RunResult)}.
- * It receives a {@link main.engine.RunResult} through {@link #setResult(RunResult)} and
- * displays the following statistics:
- * <ul>
- *   <li>Score (gold)</li>
- *   <li>WPM, Accuracy, Errors, Duration</li>
- * </ul>
- *
- * <p>Two action buttons are provided:
- * <ul>
- *   <li><b>Restart Level</b> – starts a new {@link main.modes.ModeType#TIMED} session
- *       at level 1 via {@link main.ui.ScreenManager#startGame(ModeType, int)}.</li>
- *   <li><b>Quit</b> – returns to the player selection screen via
- *       {@link main.ui.ScreenManager#showScreen(String)} with
- *       {@link main.ui.ScreenManager#PLAYER}.</li>
- * </ul>
- *
- * <p>Keyboard navigation between buttons is managed by a
- * {@link main.ui.components.MenuKeyHandler} installed at construction time.
- *
- * <p>This screen is shown only for {@link main.modes.ModeType#TIMED} sessions.
- * Normal-mode session endings route to {@link GameOverScreen} or
- * {@link CongratulationsScreen}.
+ * Full-screen result panel shown after a Timed mode session ends.
+ * Navigated to by ScreenManager.showLevelComplete and populated via setResult.
  *
  * @author
+ * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class LevelCompleteScreen extends BackgroundPanel {
 
-    /** Screen coordinator; used to restart the timed level or return to the player screen. */
     private ScreenManager screenManager;
 
-    /** Pixel-font label displaying the final score. */
     private PixelLabel scoreLabel;
 
-    /** Pixel-font label displaying words per minute. */
     private PixelLabel wpmLabel;
 
-    /** Pixel-font label displaying typing accuracy as a percentage. */
     private PixelLabel accuracyLabel;
 
-    /** Pixel-font label displaying the total number of typing errors. */
     private PixelLabel errorsLabel;
 
-    /** Pixel-font label displaying the session duration in seconds. */
     private PixelLabel durationLabel;
 
-    /** Keyboard navigator between the Restart Level and Quit buttons. */
     private MenuKeyHandler keyHandler;
 
     /**
      * Constructs a LevelCompleteScreen with a static layout.
+     * Builds the title, statistic labels, and Restart Level and Quit buttons.
+     * Labels are populated later via setResult.
      *
-     * <p>Builds the centred content panel containing the "LEVEL COMPLETE!" title,
-     * the five statistic labels, and the two action buttons. Button listeners are
-     * registered once; statistic labels are populated later via {@link #setResult(RunResult)}.
-     *
-     * @param screenManager the application's {@link main.ui.ScreenManager}, used to
-     *                      restart the timed mode or navigate to another screen
+     * @param screenManager the application ScreenManager used to restart the timed mode or navigate to another screen
      */
     public LevelCompleteScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
@@ -147,15 +114,9 @@ public class LevelCompleteScreen extends BackgroundPanel {
 
     /**
      * Populates all statistic labels with data from the completed timed session.
+     * Called by ScreenManager.showLevelComplete immediately before making this screen visible.
      *
-     * <p>Updates score, WPM, accuracy, errors, and duration labels from the supplied
-     * {@link RunResult}.
-     *
-     * <p>Called by {@link main.ui.ScreenManager#showLevelComplete(RunResult)} immediately
-     * before making this screen visible.
-     *
-     * @param result the {@link RunResult} produced by {@link main.engine.GameEngine#endSession()}
-     *               containing score, WPM, accuracy, error count, and session duration
+     * @param result the RunResult produced by GameEngine.endSession containing score, WPM, accuracy, errors, and duration
      */
     public void setResult(RunResult result) {
         scoreLabel.setText("Score: " + result.getScore());

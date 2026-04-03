@@ -14,25 +14,16 @@ import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
 /**
- * A screen that lets the logged-in player choose between the three available game modes:
- * Normal, Timed, and Endless.
- * <p>
- * Selecting Normal navigates to {@link LevelSelectScreen} ({@code ScreenManager.LEVEL_SELECT})
- * so the player can pick a specific level. Selecting Timed or Endless starts the game
- * immediately at level 1 via {@code ScreenManager.startGame(ModeType, int)}. The Escape key
- * returns to {@link PlayerScreen} ({@code ScreenManager.PLAYER}). Button positions scale
- * proportionally with the panel size; keyboard navigation is handled by {@link MenuKeyHandler}.
- * </p>
- * <p>
- * This screen is shown by {@link ScreenManager} from {@link PlayerScreen} when the Play Game
- * button is pressed.
- * </p>
+ * Screen for selecting a game mode: Normal, Timed, or Endless.
+ * Normal navigates to {@link LevelSelectScreen}; Timed and Endless start a game at level 1.
+ * Escape returns to {@link PlayerScreen}. Button positions scale with the panel size.
+ * Keyboard navigation is handled by {@link MenuKeyHandler}. Shown by {@link ScreenManager}.
  *
  * @author
+ * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class GameModeSelectScreen extends BackgroundPanel implements Refreshable {
 
-    /** Handles keyboard (arrow-key / Enter) navigation among the three mode buttons. */
     private MenuKeyHandler keyHandler;
 
     /**
@@ -53,17 +44,14 @@ public class GameModeSelectScreen extends BackgroundPanel implements Refreshable
     /** Vertical gap between consecutive buttons expressed as a fraction of the panel height. */
     private static final double BTN_GAP_RATIO = 85.0 / 768;
 
-    /** Ordered array of all mode buttons, used for layout iteration. */
     private JComponent[] buttons;
 
     /**
-     * Constructs the game-mode select screen. Creates Normal, Timed, and Endless buttons,
-     * attaches action listeners for each mode, sets up keyboard navigation and the Escape-key
-     * shortcut, and registers a {@link java.awt.event.ComponentListener} to reposition buttons
-     * whenever the panel is resized.
+     * Constructs the game-mode select screen with Normal, Timed, and Endless buttons.
+     * Attaches action listeners, sets up keyboard navigation, registers Escape key shortcut,
+     * and adds a ComponentListener to reposition buttons on resize.
      *
      * @param screenManager the application-wide {@link ScreenManager} used to switch screens
-     *                      and to launch game sessions
      */
     public GameModeSelectScreen(ScreenManager screenManager) {
         super("bg/game-mode-select-bg.png");
@@ -104,8 +92,7 @@ public class GameModeSelectScreen extends BackgroundPanel implements Refreshable
     }
 
     /**
-     * Called by {@link ScreenManager} each time this screen becomes visible. Resets keyboard
-     * focus to the first mode button via {@link MenuKeyHandler#resetFocus()}.
+     * Called by {@link ScreenManager} when this screen becomes visible. Resets keyboard focus.
      */
     @Override
     public void onScreenShown() {
@@ -113,10 +100,8 @@ public class GameModeSelectScreen extends BackgroundPanel implements Refreshable
     }
 
     /**
-     * Repositions all mode buttons using the panel's current pixel dimensions and the
-     * pre-defined ratio constants. Buttons are centred horizontally. Called each time the
-     * panel fires a {@link java.awt.event.ComponentEvent#COMPONENT_RESIZED} event. Has no
-     * effect when the panel has not yet been given a non-zero size.
+     * Repositions all mode buttons using ratio constants. Buttons are centred horizontally.
+     * Called on each ComponentResized event. No effect if panel size is zero.
      */
     private void layoutButtons() {
         int w = getWidth();

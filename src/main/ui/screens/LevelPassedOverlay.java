@@ -10,45 +10,21 @@ import java.awt.*;
 import java.util.Arrays;
 
 /**
- * Overlay displayed within {@link GameScreen} when the player completes a Normal-mode level.
- *
- * <p>LevelPassedOverlay is a non-opaque {@link JPanel} that floats centred over the gameplay
- * panel (positioned by {@link GameScreen}'s resize listener). It is made visible by
- * {@link GameScreen#showLevelPassed()} and hidden by {@link GameScreen#resumeFromLevelPassed()}.
- *
- * <p>The overlay contains:
- * <ul>
- *   <li>A "Level Passed!" pixel-font title in green.</li>
- *   <li><b>Next Level</b> – calls {@link GameScreen#resumeFromLevelPassed()} to reset
- *       per-level counters and continue to the next Normal-mode level.</li>
- *   <li><b>Save</b> – calls {@link main.account.AccountManager#saveAll()} to persist
- *       progress without leaving the screen.</li>
- *   <li><b>Quit</b> – saves all accounts and then calls {@link GameScreen#exitToMenu()}.</li>
- * </ul>
- *
- * <p>This overlay is shown only for Normal-mode levels 1–9; level 10 completion routes
- * directly to {@link CongratulationsScreen} via {@link main.ui.ScreenManager}.
- * Keyboard navigation between buttons is managed by a {@link main.ui.components.MenuKeyHandler}.
+ * Overlay shown inside GameScreen when the player completes a Normal-mode level.
+ * Provides Next Level, Save, and Quit buttons, and is shown and hidden by GameScreen.
  *
  * @author
+ * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class LevelPassedOverlay extends JPanel {
 
-    /** Keyboard navigator that moves focus between Next Level, Save, and Quit buttons. */
     private MenuKeyHandler keyHandler;
 
     /**
-     * Constructs a LevelPassedOverlay bound to the given {@link GameScreen}.
+     * Constructs a LevelPassedOverlay bound to the given GameScreen.
+     * Lays out the title and action buttons and installs keyboard navigation.
      *
-     * <p>Lays out the title label and three action buttons in a vertical {@link BoxLayout}.
-     * Attaches action listeners that delegate to {@code gameScreen} or the account manager
-     * as appropriate. Installs a {@link main.ui.components.MenuKeyHandler} for
-     * keyboard navigation.
-     *
-     * @param gameScreen the parent {@link GameScreen} that owns and displays this overlay;
-     *                   used to call {@link GameScreen#resumeFromLevelPassed()},
-     *                   {@link GameScreen#exitToMenu()}, and
-     *                   {@link GameScreen#getScreenManager()}
+     * @param gameScreen the parent GameScreen that owns and displays this overlay
      */
     public LevelPassedOverlay(GameScreen gameScreen) {
         setOpaque(false);
@@ -94,13 +70,10 @@ public class LevelPassedOverlay extends JPanel {
     }
 
     /**
-     * Paints the semi-transparent rounded background of the overlay.
+     * Paints the semi-transparent rounded dark background and grey border of the overlay.
+     * Called by the Swing paint cycle before child components are rendered.
      *
-     * <p>Fills the component bounds with a semi-opaque black rounded rectangle, then
-     * draws a 2 px grey border around it before delegating to {@code super.paintComponent}
-     * so that child components (title label and buttons) render on top.
-     *
-     * @param g the {@link Graphics} context provided by Swing
+     * @param g the Graphics context provided by Swing
      */
     @Override
     protected void paintComponent(Graphics g) {

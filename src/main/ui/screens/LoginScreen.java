@@ -12,48 +12,27 @@ import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
 /**
- * A screen that presents a username and password form for player authentication.
- * <p>
- * On a successful login attempt the screen delegates to
- * {@link main.account.AccountManager#login(String, String)} via {@link ScreenManager}. If
- * credentials are valid it applies the player's audio settings through
- * {@link main.ui.SoundManager} and navigates to {@link PlayerScreen}
- * ({@code ScreenManager.PLAYER}). On failure an inline error message is displayed and the
- * password field is cleared. The Back button and the Escape key both navigate back to
- * {@link MainMenuScreen}.
- * </p>
- * <p>
- * This screen is displayed by {@link ScreenManager} from {@link MainMenuScreen} when the
- * Login button is pressed. Keyboard navigation among form elements and buttons is handled by
- * {@link MenuKeyHandler}.
- * </p>
+ * Login screen presenting a username and password form for player authentication.
+ * Delegates to AccountManager on submission. On success navigates to {@link PlayerScreen};
+ * on failure shows an inline error message. Back button and Escape return to {@link MainMenuScreen}.
+ * Keyboard navigation is handled by {@link MenuKeyHandler}. Shown by {@link ScreenManager}.
  *
  * @author
+ * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class LoginScreen extends BackgroundPanel implements Refreshable {
 
-    /** Reference to the application-wide screen manager used to navigate and access subsystems. */
     private ScreenManager screenManager;
-
-    /** Text field for entering the player's username. */
     private StyledTextField usernameField;
-
-    /** Password field for entering the player's password (characters are masked). */
     private StyledPasswordField passwordField;
-
-    /** Label used to display validation or authentication error messages to the user. */
     private PixelLabel errorLabel;
-
-    /** Handles keyboard (arrow-key / Enter) navigation among the form elements and buttons. */
     private MenuKeyHandler keyHandler;
 
     /**
-     * Constructs the login screen. Builds the semi-transparent form panel containing
-     * username/password fields, a login button, a back button, and an error label. Attaches
-     * action listeners for form submission, navigation, and the Escape key shortcut.
+     * Constructs the login screen with username/password fields, login and back buttons,
+     * and an error label. Attaches action listeners and registers the Escape key shortcut.
      *
      * @param screenManager the application-wide {@link ScreenManager} used to switch screens
-     *                      and access the account and sound subsystems
      */
     public LoginScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
@@ -144,8 +123,7 @@ public class LoginScreen extends BackgroundPanel implements Refreshable {
     }
 
     /**
-     * Called by {@link ScreenManager} each time this screen becomes visible. Resets keyboard
-     * focus to the first navigable component via {@link MenuKeyHandler#resetFocus()}.
+     * Called by {@link ScreenManager} when this screen becomes visible. Resets keyboard focus.
      */
     @Override
     public void onScreenShown() {
@@ -153,14 +131,9 @@ public class LoginScreen extends BackgroundPanel implements Refreshable {
     }
 
     /**
-     * Reads the current values from the username and password fields, then attempts
-     * authentication via {@link main.account.AccountManager#login(String, String)}.
-     * <ul>
-     *   <li>If either field is empty, displays a prompt in {@code errorLabel}.</li>
-     *   <li>On success: applies the player's saved audio settings, clears the form, and
-     *       navigates to {@link PlayerScreen} ({@code ScreenManager.PLAYER}).</li>
-     *   <li>On failure: displays an error in {@code errorLabel} and clears the password field.</li>
-     * </ul>
+     * Reads the username and password fields and delegates to AccountManager for authentication.
+     * On success applies the player's audio settings and navigates to {@link PlayerScreen}.
+     * On failure shows an error message and clears the password field.
      */
     private void attemptLogin() {
         String username = usernameField.getText().trim();
@@ -185,9 +158,7 @@ public class LoginScreen extends BackgroundPanel implements Refreshable {
     }
 
     /**
-     * Resets the username field, password field, and error label to their default empty/blank
-     * states. Called before navigating away from this screen so that stale input is not
-     * visible if the user returns.
+     * Resets username, password, and error label to empty. Called before navigating away.
      */
     private void clearFields() {
         usernameField.setText("");

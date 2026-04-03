@@ -13,68 +13,22 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Central UI controller for the KeyHunter application.
- *
- * <p>{@code ScreenManager} extends {@link JPanel} and uses a
- * {@link CardLayout} to manage the full collection of game screens.  It owns
- * all major service objects — {@link GameEngine}, {@link AccountManager},
- * {@link PersistenceService}, {@link HighScoreTable}, and
- * {@link SoundManager} — and exposes them to individual screens through
- * getter methods, keeping the screens themselves free of direct dependencies
- * on one another.</p>
- *
- * <p>All 20+ screen instances are created in the constructor and registered
- * with the card layout.  Navigation is performed via {@link #showScreen(String)}
- * using the screen-name constants defined in this class.  Screens that
- * implement {@link Refreshable} are notified whenever they become visible.</p>
- *
- * <p>Created and configured by {@link KeyHunterApp}, which sets this panel as
- * the content pane of the application {@link JFrame}.</p>
+ * Central UI controller for KeyHunter. Uses CardLayout to manage all screens and owns all
+ * shared services (GameEngine, AccountManager, PersistenceService, HighScoreTable, SoundManager).
+ * Created by KeyHunterApp and used by every screen for navigation and service access.
  *
  * @author
+ * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class ScreenManager extends JPanel {
 
-    /** The layout manager used to switch between registered screens. */
     private CardLayout cardLayout;
-
-    /** The top-level application window that contains this panel. */
     private JFrame frame;
-
-    /**
-     * Manages player accounts, login state, and profile persistence.
-     * Exposed to screens via {@link #getAccountManager()}.
-     */
     private AccountManager accountManager;
-
-    /**
-     * Drives game sessions — word generation, scoring, and level progression.
-     * Exposed to screens via {@link #getGameEngine()}.
-     */
     private GameEngine gameEngine;
-
-    /**
-     * In-memory table of high scores loaded from disk at startup.
-     * Exposed to screens via {@link #getHighScoreTable()}.
-     */
     private HighScoreTable highScoreTable;
-
-    /**
-     * Handles parental-control PIN verification and child-account management.
-     * Exposed to screens via {@link #getParentalControlService()}.
-     */
     private ParentalControlService parentalControlService;
-
-    /**
-     * Reads and writes player and score data to JSON files on disk.
-     * Exposed to screens via {@link #getPersistence()}.
-     */
     private PersistenceService persistence;
-
-    /**
-     * Controls all background-music and sound-effect playback.
-     * Exposed to screens via {@link #getSoundManager()}.
-     */
     private SoundManager soundManager;
 
     private MainMenuScreen mainMenuScreen;
@@ -98,68 +52,58 @@ public class ScreenManager extends JPanel {
     private LevelCompleteScreen levelCompleteScreen;
     private CongratulationsScreen congratulationsScreen;
 
-    /** Card-layout key for {@code MainMenuScreen}. */
+    /** Card layout key for MainMenuScreen. */
     public static final String MAIN_MENU = "MAIN_MENU";
-    /** Card-layout key for {@code LoginScreen}. */
+    /** Card layout key for LoginScreen. */
     public static final String LOGIN = "LOGIN";
-    /** Card-layout key for {@code PlayerScreen}. */
+    /** Card layout key for PlayerScreen. */
     public static final String PLAYER = "PLAYER";
-    /** Card-layout key for {@code GameModeSelectScreen}. */
+    /** Card layout key for GameModeSelectScreen. */
     public static final String MODE_SELECT = "MODE_SELECT";
-    /** Card-layout key for {@code LevelSelectScreen}. */
+    /** Card layout key for LevelSelectScreen. */
     public static final String LEVEL_SELECT = "LEVEL_SELECT";
-    /** Card-layout key for {@code GameScreen}. */
+    /** Card layout key for GameScreen. */
     public static final String GAME = "GAME";
-    /** Card-layout key for {@code GameOverScreen}. */
+    /** Card layout key for GameOverScreen. */
     public static final String GAME_OVER = "GAME_OVER";
-    /** Card-layout key for {@code HighScoreScreen}. */
+    /** Card layout key for HighScoreScreen. */
     public static final String HIGH_SCORES = "HIGH_SCORES";
-    /** Card-layout key for {@code TutorialScreen}. */
+    /** Card layout key for TutorialScreen. */
     public static final String TUTORIAL = "TUTORIAL";
-    /** Card-layout key for {@code PlayerStatsScreen}. */
+    /** Card layout key for PlayerStatsScreen. */
     public static final String PLAYER_STATS = "PLAYER_STATS";
-    /** Card-layout key for {@code ParentalPinScreen}. */
+    /** Card layout key for ParentalPinScreen. */
     public static final String PARENTAL_PIN = "PARENTAL_PIN";
-    /** Card-layout key for {@code ParentalControlScreen}. */
+    /** Card layout key for ParentalControlScreen. */
     public static final String PARENTAL_CONTROL = "PARENTAL_CONTROL";
-    /** Card-layout key for {@code ResetMenuScreen}. */
+    /** Card layout key for ResetMenuScreen. */
     public static final String RESET_MENU = "RESET_MENU";
-    /** Card-layout key for {@code CreateChildAccountScreen}. */
+    /** Card layout key for CreateChildAccountScreen. */
     public static final String CREATE_CHILD_ACCOUNT = "CREATE_CHILD_ACCOUNT";
-    /** Card-layout key for {@code ResetPasswordParentalScreen}. */
+    /** Card layout key for ResetPasswordParentalScreen. */
     public static final String RESET_PASSWORD_PARENTAL = "RESET_PASSWORD_PARENTAL";
-    /** Card-layout key for {@code ResetHighScoresScreen}. */
+    /** Card layout key for ResetHighScoresScreen. */
     public static final String RESET_HIGH_SCORES = "RESET_HIGH_SCORES";
-    /** Card-layout key for {@code ResetStatsScreen}. */
+    /** Card layout key for ResetStatsScreen. */
     public static final String RESET_STATS = "RESET_STATS";
-    /** Card-layout key for {@code ViewPlayerStatsParentalScreen}. */
+    /** Card layout key for ViewPlayerStatsParentalScreen. */
     public static final String VIEW_PLAYER_STATS_PARENTAL = "VIEW_PLAYER_STATS_PARENTAL";
-    /** Card-layout key for {@code LevelCompleteScreen}. */
+    /** Card layout key for LevelCompleteScreen. */
     public static final String LEVEL_COMPLETE = "LEVEL_COMPLETE";
-    /** Card-layout key for {@code CongratulationsScreen}. */
+    /** Card layout key for CongratulationsScreen. */
     public static final String CONGRATULATIONS = "CONGRATULATIONS";
 
     /**
-     * Constructs the {@code ScreenManager}, instantiates every screen, and
-     * registers them with the {@link CardLayout}.
+     * Constructs the ScreenManager, instantiates every screen, and registers them with the CardLayout.
+     * Starts on MAIN_MENU and plays the title music. Called once by KeyHunterApp.
      *
-     * <p>All screen objects receive a reference to this {@code ScreenManager}
-     * so they can navigate to other screens and access shared services without
-     * coupling directly to each other.  After registration the card layout is
-     * directed to {@link #MAIN_MENU} and the title music is started.</p>
-     *
-     * <p>Called once by {@link KeyHunterApp} on the Swing event-dispatch
-     * thread.</p>
-     *
-     * @param frame                  the application's top-level {@link JFrame}
-     * @param accountManager         the shared {@link AccountManager} instance
-     * @param gameEngine             the shared {@link GameEngine} instance
-     * @param highScoreTable         the shared {@link HighScoreTable} instance
-     * @param parentalControlService the shared {@link ParentalControlService}
-     *                               instance
-     * @param persistence            the shared {@link PersistenceService}
-     *                               instance used for saving data to disk
-     * @param soundManager           the shared {@link SoundManager} instance
+     * @param frame                  the application JFrame
+     * @param accountManager         the shared AccountManager instance
+     * @param gameEngine             the shared GameEngine instance
+     * @param highScoreTable         the shared HighScoreTable instance
+     * @param parentalControlService the shared ParentalControlService instance
+     * @param persistence            the shared PersistenceService instance
+     * @param soundManager           the shared SoundManager instance
      */
     public ScreenManager(JFrame frame, AccountManager accountManager, GameEngine gameEngine,
                          HighScoreTable highScoreTable, ParentalControlService parentalControlService,
@@ -222,22 +166,10 @@ public class ScreenManager extends JPanel {
     }
 
     /**
-     * Transitions the card layout to the named screen and triggers any
-     * necessary side effects.
-     *
-     * <p>After the layout switch this method iterates the panel's children and
-     * calls {@link Refreshable#onScreenShown()} on whichever component is now
-     * visible, ensuring stale data is never displayed.  When switching to
-     * {@link #GAME} the game screen is also given keyboard focus via
-     * {@link SwingUtilities#invokeLater}.  When switching to {@link #PLAYER}
-     * or {@link #MAIN_MENU} the title music is restarted if music is
-     * enabled.</p>
-     *
-     * <p>This is the primary navigation method; it is called by every screen
-     * that needs to transition to another view.</p>
+     * Transitions to the named screen and calls onScreenShown() if it implements {@link Refreshable}.
+     * The primary navigation method called by every screen. Restarts title music when returning to menu screens.
      *
      * @param screenName one of the screen-name constants defined in this class
-     *                   (e.g. {@link #GAME}, {@link #MAIN_MENU})
      */
     public void showScreen(String screenName) {
         cardLayout.show(this, screenName);
@@ -261,19 +193,11 @@ public class ScreenManager extends JPanel {
     }
 
     /**
-     * Starts a new game session and navigates to the game screen.
+     * Starts a new game session and navigates to GameScreen.
+     * Delegates session setup to {@link GameEngine#startNewSession}. Called by LevelSelectScreen.
      *
-     * <p>Delegates to {@link GameEngine#startNewSession} to initialise the
-     * session for the currently logged-in player, then starts the game loop
-     * on {@code GameScreen} before calling {@link #showScreen(String)} with
-     * {@link #GAME}.</p>
-     *
-     * <p>Called by {@code LevelSelectScreen} when the player confirms their
-     * chosen level and game mode.</p>
-     *
-     * @param modeType      the selected {@link ModeType} (e.g. classic, timed)
-     * @param startingLevel the level number at which the session should begin
-     *                      (1-based)
+     * @param modeType      the selected ModeType
+     * @param startingLevel the level at which the session begins (1-based)
      */
     public void startGame(ModeType modeType, int startingLevel) {
         gameEngine.startNewSession(accountManager.getCurrentPlayer(), modeType, startingLevel);
@@ -282,15 +206,9 @@ public class ScreenManager extends JPanel {
     }
 
     /**
-     * Delivers the final run result to {@code GameOverScreen} and navigates
-     * to it.
+     * Passes the RunResult to GameOverScreen and navigates to it. Called by GameScreen on session end.
      *
-     * <p>Called by {@link GameEngine} (via {@code GameScreen}) when the player
-     * fails a level or exhausts all lives.</p>
-     *
-     * @param result the {@link RunResult} describing the completed (failed)
-     *               game session; passed to
-     *               {@code GameOverScreen#setResult(RunResult)}
+     * @param result the RunResult for the completed session
      */
     public void showGameOver(RunResult result) {
         gameOverScreen.setResult(result);
@@ -298,14 +216,9 @@ public class ScreenManager extends JPanel {
     }
 
     /**
-     * Delivers the run result to {@code LevelCompleteScreen} and navigates
-     * to it.
+     * Passes the RunResult to LevelCompleteScreen and navigates to it. Called by GameScreen on level clear.
      *
-     * <p>Called by {@code GameScreen} when the player successfully clears a
-     * level but has not yet completed all levels.</p>
-     *
-     * @param result the {@link RunResult} for the completed level; passed to
-     *               {@code LevelCompleteScreen#setResult(RunResult)}
+     * @param result the RunResult for the completed level
      */
     public void showLevelComplete(RunResult result) {
         levelCompleteScreen.setResult(result);
@@ -313,14 +226,9 @@ public class ScreenManager extends JPanel {
     }
 
     /**
-     * Delivers the run result to {@code CongratulationsScreen} and navigates
-     * to it.
+     * Passes the RunResult to CongratulationsScreen and navigates to it. Called by GameScreen on game completion.
      *
-     * <p>Called by {@code GameScreen} when the player finishes the final level,
-     * completing the game.</p>
-     *
-     * @param result the {@link RunResult} for the winning session; passed to
-     *               {@code CongratulationsScreen#setResult(RunResult)}
+     * @param result the RunResult for the winning session
      */
     public void showCongratulations(RunResult result) {
         congratulationsScreen.setResult(result);
@@ -328,16 +236,8 @@ public class ScreenManager extends JPanel {
     }
 
     /**
-     * Saves all player data, logs out the current player, and returns to the
-     * main menu.
-     *
-     * <p>Calls {@link AccountManager#saveAll()} to flush in-memory changes to
-     * disk before clearing the current player via {@link AccountManager#logout()}.
-     * Music is stopped and then restarted with the title track to reset the
-     * audio state cleanly.</p>
-     *
-     * <p>Called by the logout button present on {@code PlayerScreen} and other
-     * player-facing screens.</p>
+     * Saves player data, logs out, and returns to the main menu.
+     * Called by the logout button on PlayerScreen and other player-facing screens.
      */
     public void logout() {
         accountManager.saveAll();
@@ -348,50 +248,44 @@ public class ScreenManager extends JPanel {
     }
 
     /**
-     * Returns the shared {@link AccountManager} used by screens that need to
-     * read or modify player profiles and login state.
+     * AccountManager getter. Used by screens that need to read or modify player profiles.
      *
-     * @return the application-wide {@link AccountManager}
+     * @return the shared AccountManager
      */
     public AccountManager getAccountManager() { return accountManager; }
 
     /**
-     * Returns the shared {@link GameEngine} used by {@code GameScreen} to
-     * drive the active game session.
+     * GameEngine getter. Used by GameScreen to drive the active game session.
      *
-     * @return the application-wide {@link GameEngine}
+     * @return the shared GameEngine
      */
     public GameEngine getGameEngine() { return gameEngine; }
 
     /**
-     * Returns the shared {@link HighScoreTable} used by score-related screens
-     * to read and update high-score entries.
+     * HighScoreTable getter. Used by HighScoreScreen and score-related parental screens.
      *
-     * @return the application-wide {@link HighScoreTable}
+     * @return the shared HighScoreTable
      */
     public HighScoreTable getHighScoreTable() { return highScoreTable; }
 
     /**
-     * Returns the shared {@link ParentalControlService} used by parental
-     * screens to verify PINs and manage child accounts.
+     * ParentalControlService getter. Used by parental screens to verify PINs and manage accounts.
      *
-     * @return the application-wide {@link ParentalControlService}
+     * @return the shared ParentalControlService
      */
     public ParentalControlService getParentalControlService() { return parentalControlService; }
 
     /**
-     * Returns the shared {@link PersistenceService} used by screens that need
-     * to save or load data directly (e.g., after resetting stats).
+     * PersistenceService getter. Used by screens that save or load data directly.
      *
-     * @return the application-wide {@link PersistenceService}
+     * @return the shared PersistenceService
      */
     public PersistenceService getPersistence() { return persistence; }
 
     /**
-     * Returns the shared {@link SoundManager} used by screens that need to
-     * trigger sound effects or adjust audio settings.
+     * SoundManager getter. Used by screens that trigger sound effects or adjust audio settings.
      *
-     * @return the application-wide {@link SoundManager}
+     * @return the shared SoundManager
      */
     public SoundManager getSoundManager() { return soundManager; }
 }

@@ -9,57 +9,24 @@ import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 
 /**
- * A {@link JButton} that renders itself using pre-loaded PNG images rather than the
- * standard Swing button look-and-feel.
- *
- * <p>Two images are maintained: a normal-state image and a hover-state image. The hover
- * image is also displayed when the button owns keyboard focus, giving consistent visual
- * feedback for both mouse and keyboard navigation. A gold rounded-rectangle focus
- * indicator is drawn on top when the button has focus, matching the focus style used
- * by {@link StyledButton}.</p>
- *
- * <p>Images are loaded from the {@code ui/} resource directory via
- * {@link main.ui.AssetLoader#loadImage(String)}. The naming convention expected is:
- * {@code ui/<baseName>.png} for the normal state and
- * {@code ui/<baseName>-hover.png} for the hover state.</p>
- *
- * <p>Preferred size is fixed at 250 x 55 pixels. Used in {@code MainMenuScreen} and
- * {@code PlayerScreen} for the primary navigation buttons (e.g. Play, Settings, Quit).</p>
+ * JButton that renders itself using PNG images instead of the default Swing look-and-feel.
+ * Supports a normal-state and hover-state image, plus a gold focus ring for keyboard navigation.
+ * Preferred size is 250x55 pixels. Used in MainMenuScreen and PlayerScreen for primary navigation buttons.
  *
  * @author
+ * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class ImageButton extends JButton {
 
-    /**
-     * The image rendered in the button's default (non-hovered, non-focused) state.
-     */
     private BufferedImage normalImg;
-
-    /**
-     * The image rendered when the cursor is over the button or the button owns keyboard focus.
-     */
     private BufferedImage hoverImg;
-
-    /**
-     * Tracks whether the mouse cursor is currently inside the button bounds.
-     * Updated by the internal {@link MouseAdapter}.
-     */
     private boolean hovered = false;
 
     /**
-     * Constructs an {@code ImageButton} by loading normal and hover images derived from
-     * {@code baseName}.
+     * Constructs an ImageButton by loading normal and hover images from the ui/ assets folder.
+     * Loads ui/baseName.png for the normal state and ui/baseName-hover.png for the hover state.
      *
-     * <p>The constructor loads:
-     * <ul>
-     *   <li>{@code ui/<baseName>.png} — normal state</li>
-     *   <li>{@code ui/<baseName>-hover.png} — hover / focused state</li>
-     * </ul>
-     * Standard Swing button chrome (border, content fill, focus paint) is disabled so
-     * only the custom images are visible. A hand cursor is set to signal interactivity.</p>
-     *
-     * @param baseName the base filename (without path prefix or extension) used to derive
-     *                 both image resource paths (e.g. {@code "btn-play"})
+     * @param baseName the base filename without path or extension (e.g. "btn-play")
      */
     public ImageButton(String baseName) {
         super("");
@@ -80,16 +47,10 @@ public class ImageButton extends JButton {
     }
 
     /**
-     * Paints the button by drawing the appropriate image scaled to the component bounds,
-     * followed by an optional gold focus ring.
+     * Paints the button image and an optional gold focus ring. Uses hoverImg when hovered or focused,
+     * normalImg otherwise. Called by Swing during repaint.
      *
-     * <p>If the button is hovered or focused, {@code hoverImg} is used; otherwise
-     * {@code normalImg} is used. If {@code hoverImg} is {@code null}, the method falls
-     * back to {@code normalImg}. When the button owns keyboard focus a gold
-     * rounded-rectangle outline (3 px stroke, arc 8) is drawn over the image to make
-     * the focused state visible during keyboard navigation.</p>
-     *
-     * @param g the {@link Graphics} context supplied by the Swing paint system
+     * @param g the Graphics context supplied by Swing
      */
     @Override
     protected void paintComponent(Graphics g) {
