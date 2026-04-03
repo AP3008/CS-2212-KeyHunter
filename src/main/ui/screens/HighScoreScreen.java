@@ -21,7 +21,7 @@ import java.util.Arrays;
  * Empty slots show "---". Back button and Escape return to {@link MainMenuScreen}.
  * Implements {@link main.ui.Refreshable} to refresh scores on each visit. Shown by {@link ScreenManager}.
  *
- * @author
+ * @author Jaideep Singh, Rahul
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class HighScoreScreen extends BackgroundPanel implements Refreshable {

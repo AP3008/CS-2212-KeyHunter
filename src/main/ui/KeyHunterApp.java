@@ -13,7 +13,7 @@ import javax.swing.*;
  * Application entry point for KeyHunter. Bootstraps all services and wires them through ScreenManager
  * before making the window visible. All screen navigation is handled inside ScreenManager.
  *
- * @author
+ * @author Adam Porbanderwalla, Garv Sharma
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class KeyHunterApp {

@@ -13,7 +13,7 @@ import java.util.Random;
  * whenever TargetManager spawns a new WordTarget. update() is called every frame, followed by
  * getImage() to obtain the frame to paint.
  *
- * @author
+ * @author Imad Tahir 
  */
 public class BirdSprite {
 

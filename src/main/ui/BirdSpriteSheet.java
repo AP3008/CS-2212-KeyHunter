@@ -8,14 +8,14 @@ import java.awt.image.BufferedImage;
  * Loads the sheet via {@link AssetLoader#loadImage(String)} so the file is read from disk only once.
  * Consumed exclusively by {@link BirdSprite}, which calls getFlying, getStruck, and getFalling
  * every render frame to obtain the correct image for the sprite's current animation state.
+ * Artificial Intelligence Tool: Claude; Debugging: Helped with debugging my code, and properly implementing sprite sheet;
  *
- * @author
+ * @author Adam Porbanderwalla
  */
 public class BirdSpriteSheet {
 
     private static final String SHEET_PATH = "sprites/duckhunt_various_sprites_sheet.png";
 
-    // --- Flying rows (3 frames per bird, 3 bird types) ---
     private static final int[] GROUP_X = {0, 130, 260};
     private static final int GROUP_WIDTH = 113;
     private static final int FRAMES_PER_GROUP = 3;
@@ -24,10 +24,8 @@ public class BirdSpriteSheet {
     private static final int[] ROW4 = {157, 31}; // flying direction 2
     private static final int[] ROW5 = {197, 31}; // flying direction 3
 
-    // --- Hit/Falling row (2 frames per bird, different layout) ---
     private static final int ROW6_Y = 237;
     private static final int ROW6_H = 30;
-    // {hitX, hitW, fallX, fallW} for each bird type
     private static final int[][] HIT_FALL = {
         {1,  31, 48,  18},   // blue
         {131, 31, 178, 18},  // green
@@ -42,7 +40,6 @@ public class BirdSpriteSheet {
 
     private static final int FLYING_DIRS = 3;
 
-    // [birdType][frame]
     private BufferedImage[][][] flying; // [direction][birdType][frame]
     private BufferedImage[] struck;     // [birdType]
     private BufferedImage[] falling;    // [birdType]
@@ -67,7 +64,6 @@ public class BirdSpriteSheet {
         flying[1] = extractFlyingRow(sheet, ROW4);
         flying[2] = extractFlyingRow(sheet, ROW5);
 
-        // Extract hit / falling from row 6
         struck = new BufferedImage[BIRD_TYPES];
         falling = new BufferedImage[BIRD_TYPES];
         for (int b = 0; b < BIRD_TYPES; b++) {

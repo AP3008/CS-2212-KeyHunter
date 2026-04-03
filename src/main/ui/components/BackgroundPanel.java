@@ -11,7 +11,7 @@ import java.awt.image.BufferedImage;
  * Used as the root container in virtually every screen including MainMenuScreen, PlayerScreen,
  * LoginScreen, GameScreen, and GameOverScreen.
  *
- * @author
+ * @author Garv Sharma
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class BackgroundPanel extends JPanel {

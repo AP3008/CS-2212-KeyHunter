@@ -19,7 +19,7 @@ import java.util.Arrays;
  * Escape returns to {@link PlayerScreen}. Button positions scale with the panel size.
  * Keyboard navigation is handled by {@link MenuKeyHandler}. Shown by {@link ScreenManager}.
  *
- * @author
+ * @author Adam Porbanderwalla, Garv Sharma, Imad Tahir
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class GameModeSelectScreen extends BackgroundPanel implements Refreshable {

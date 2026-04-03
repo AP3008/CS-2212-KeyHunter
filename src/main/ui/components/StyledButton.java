@@ -13,7 +13,7 @@ import java.awt.event.MouseEvent;
  * Default preferred size is 250x55 pixels. Used throughout all non-menu screens including
  * LoginScreen, ParentalControlScreen, GameOverScreen, and CreateChildAccountScreen.
  *
- * @author
+ * @author Garv Sharma, Adam Porbanderwalla
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class StyledButton extends JButton {

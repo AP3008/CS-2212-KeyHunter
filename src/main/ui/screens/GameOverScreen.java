@@ -15,7 +15,7 @@ import java.awt.*;
  * Full-screen result panel shown after a Normal or Endless mode session ends due to the player
  * losing all lives. Navigated to by ScreenManager.showGameOver and populated via setResult.
  *
- * @author
+ * @author Adam Porbanderwalla, Garv Sharma, Imad Tahir
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class GameOverScreen extends BackgroundPanel {

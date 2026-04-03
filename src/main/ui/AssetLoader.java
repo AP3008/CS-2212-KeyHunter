@@ -10,10 +10,10 @@ import javax.imageio.ImageIO;
 /**
  * Static utility for loading and caching image and font assets used across the KeyHunter UI.
  *
- * Images are stored in a thread-safe ConcurrentHashMap so each file is read from disk only once.
+ * Images are stored in a ConcurrentHashMap so each file is read from disk only once.
  * Used by virtually every screen and component in the ui package, and by {@link BirdSpriteSheet}.
  *
- * @author
+ * @author Adam Porbanderwalla, Garv Sharma
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/ConcurrentHashMap.html">ConcurrentHashMap</a>
  */
 public class AssetLoader {

@@ -21,7 +21,7 @@ import java.util.Arrays;
  * {@link ParentalControlScreen}; on failure shows an inline error.
  * Shown by {@link main.ui.ScreenManager} from {@link MainMenuScreen}.
  *
- * @author
+ * @author Adam Porbanderwalla, Garv Sharma
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class ParentalPinScreen extends BackgroundPanel implements Refreshable {

@@ -23,7 +23,8 @@ import javax.swing.*;
  * and a music toggle icon. Button positions scale proportionally with the panel size.
  * Keyboard navigation is provided by {@link MenuKeyHandler}. Managed by {@link ScreenManager}.
  *
- * @author
+ *Artificial Intelligence Tool: Claude; Programming: implementing the audio & helping with button positioning debugging; 
+ * @author Adam Porbanderwalla, Jaideep Singh 
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class MainMenuScreen extends BackgroundPanel implements Refreshable {

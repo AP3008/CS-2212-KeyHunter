@@ -13,7 +13,7 @@ import java.awt.image.BufferedImage;
  * Supports a normal-state and hover-state image, plus a gold focus ring for keyboard navigation.
  * Preferred size is 250x55 pixels. Used in MainMenuScreen and PlayerScreen for primary navigation buttons.
  *
- * @author
+ * @author Imad Tahir
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class ImageButton extends JButton {

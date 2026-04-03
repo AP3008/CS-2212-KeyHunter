@@ -19,7 +19,8 @@ import java.util.Arrays;
  * and power-ups in a scrollable text area. Back button and Escape return to {@link MainMenuScreen}.
  * Implements {@link main.ui.Refreshable} to reset keyboard focus on each visit. Shown by {@link ScreenManager}.
  *
- * @author
+ * Artificial Intelligence Tool: Claude; Writing: Used to generate the tutorial message;
+ * @author Adam Porbanderwalla
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class TutorialScreen extends BackgroundPanel implements Refreshable {

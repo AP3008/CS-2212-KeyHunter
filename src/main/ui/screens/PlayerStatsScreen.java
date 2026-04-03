@@ -21,7 +21,7 @@ import java.util.Arrays;
  * Back button and Escape return to {@link PlayerScreen}.
  * Implements {@link main.ui.Refreshable} to refresh stats on each visit. Shown by {@link ScreenManager}.
  *
- * @author
+ * @author Adam Porbanderwalla, Garv Sharma
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class PlayerStatsScreen extends BackgroundPanel implements Refreshable {

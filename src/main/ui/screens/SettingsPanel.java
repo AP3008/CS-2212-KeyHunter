@@ -15,7 +15,7 @@ import java.awt.event.MouseEvent;
  * Reusable audio settings panel providing volume, music, and SFX controls.
  * Embedded in PauseOverlay and refreshed with the current player profile each time the overlay becomes visible.
  *
- * @author
+ * @author Adam Porbanderwalla
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class SettingsPanel extends JPanel {
