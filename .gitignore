@@ -1,10 +1,15 @@
 .vscode/
 .DS_Store
-PLAN.md
-GUI.md
+.*
+.*/
+*.local
 *.class
 GameSimulator.java
 out/
 data/
 TestRunner.java
 InteractiveTest.java
+*.jar
+lib/
+docs/
+target/
