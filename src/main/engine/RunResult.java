@@ -9,29 +9,16 @@ import main.modes.ModeType;
  * session and returned from {@link GameEngine#endSession()}. Consumed by GameOverScreen,
  * CongratulationsScreen, LevelCompleteScreen, and PlayerStats to display or persist performance metrics.
  *
- * @author
+ * @author Adam Porbanderwalla
  */
 public class RunResult {
 
-    /** The game mode that was played (NORMAL, ENDLESS, or TIMED). */
     private ModeType modeType;
-
-    /** The player's total score for the session. */
     private int score;
-
-    /** Words typed per minute over the session. */
     private double wpm;
-
-    /** Percentage of keystrokes that were correct (0–100). */
     private double accuracyPercent;
-
-    /** Total number of incorrect keystrokes recorded by {@link AccuracyTracker}. */
     private int errors;
-
-    /** Total elapsed play time in seconds. */
     private int durationSeconds;
-
-    /** The highest level reached during the session, capped at 10. */
     private int levelReached;
 
     /**

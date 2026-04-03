@@ -21,14 +21,7 @@ public class GameSession {
     private int level = 1;
     private int score = 0;
     private int lives = 3;
-
-    /**
-     * Current lifecycle state of the session.
-     * Managed via {@link #setState(GameState)} by {@link GameEngine}.
-     */
     private GameState state;
-
-    /** Total elapsed play time in milliseconds; updated each tick by {@link GameEngine#update(double)}. */
     private long elapsedTime = 0;
 
     /**
