@@ -68,7 +68,8 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
      * Constructs a new GameScreen and wires all sub-components.
      * Initialises assets, overlays, the resize listener, the keyboard handler, and the 16ms game
      * loop timer without starting it. Called once by ScreenManager at application startup.
-     *
+     * 
+     * 
      * @param screenManager the application ScreenManager used to obtain engine and manager references
      */
     public GameScreen(ScreenManager screenManager) {
