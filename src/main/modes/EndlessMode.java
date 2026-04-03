@@ -5,44 +5,30 @@ import main.gameplay.Word;
 import java.util.Random;
 
 /**
- * Implements the continuous survival game mode for KeyHunter.
+ * Endless mode where the player plays until they lose all lives.
  *
- * <p>Endless mode has no predetermined endpoint; the player types words until all three lives
- * are lost.  Unlike {@link NormalMode} there are no discrete levels: difficulty and spawn rate
- * both evolve smoothly based on the cumulative number of words the player has cleared during
- * the session.  Difficulty follows a fixed probability distribution (35 % EASY, 45 % MEDIUM,
- * 20 % HARD) and target TTL tightens gradually as more words are cleared.</p>
- *
- * <p>This class is instantiated by {@code GameEngine.createMode()} when the session's
- * {@link ModeType} is {@link ModeType#ENDLESS}.</p>
- *
- * @author
+ * There are no levels. The game gets harder based on how many words the player has cleared.
+ * The spawn rate and TTL of words scale with the total number of words cleared, 
+ * creating a continuous difficulty ramp.
+ * 
+ * @author Imad Tahir
  * @see GameMode
- * @see NormalMode
- * @see TimedMode
  */
 public class EndlessMode implements GameMode {
 
-    /**
-     * Running total of words correctly typed since the session began.
-     * Used to scale spawn rate and TTL — both become more challenging as this value grows.
-     * Incremented in {@link #onWordCorrect(GameSession, Word)}.
-     */
+    /** Number of words the player has cleared so far */
     private int wordsCleared;
 
-    /** Shared {@link Random} instance used for probabilistic difficulty selection. */
+    /** Used to randomly pick difficulty */
     private final Random random = new Random();
 
-    /**
-     * Constructs a new {@code EndlessMode} session, initialising the words-cleared counter
-     * to zero.
-     */
+    /** Constructs a new Endless Mode session, initialising the words-cleared counter to zero. */
     public EndlessMode() {
         this.wordsCleared = 0;
     }
 
     /**
-     * {@inheritDoc}
+     * Returns the type of this mode.
      *
      * @return {@link ModeType#ENDLESS}
      */
@@ -50,31 +36,23 @@ public class EndlessMode implements GameMode {
         return ModeType.ENDLESS;
     }
 
-    /**
-     * {@inheritDoc}
+   /**
+     * Returns the starting number of lives for endless mode.
      *
-     * <p>Endless mode starts the player with {@code 3} lives.  A life is lost each time a word
-     * target expires (see {@link #onWordIncorrect(GameSession, Word)}).</p>
-     *
-     * @return {@code 3}
+     * @return 3 lives
      */
     public int getInitialLives() {
         return 3;
     }
 
-    // though the interface takes in a level for endless mode we don't use it.
-    // the spawn rate just progressively harder for each word cleared.
     /**
-     * {@inheritDoc}
+     * Returns the spawn rate for words in endless mode.
      *
-     * <p>The {@code level} parameter is ignored in this implementation.  Instead the spawn
-     * interval decreases as {@link #wordsCleared} grows:
-     * {@code 3.0 - (wordsCleared / 15.0) * 0.15} seconds, clamped to a minimum of
-     * {@code 0.5} seconds.  This creates a smooth, continuous difficulty ramp that is
-     * independent of any level structure.</p>
+     * The level parameter is not used here. Instead, the spawn rate becomes faster as more words are cleared, 
+     * but it will not go below 0.5 seconds.
      *
-     * @param level ignored; endless mode derives spawn rate from cumulative word count
-     * @return spawn interval in seconds; in the range [{@code 0.5}, {@code 3.0}]
+     * @param level current level (not used in endless mode)
+     * @return spawn interval in seconds
      */
     public double getSpawnRate(int level) {
         double rate = 3.0 - (wordsCleared / 15.0) * 0.15;
@@ -82,23 +60,14 @@ public class EndlessMode implements GameMode {
     }
 
     /**
-     * {@inheritDoc}
+     * Chooses the difficulty of the next word.
      *
-     * <p>Returns a difficulty drawn from a fixed probability distribution regardless of the
-     * {@code level} argument:</p>
-     * <ul>
-     *   <li>35 % — {@link Difficulty#EASY}</li>
-     *   <li>45 % — {@link Difficulty#MEDIUM}</li>
-     *   <li>20 % — {@link Difficulty#HARD}</li>
-     * </ul>
+     * Endless mode uses a fixed random distribution:
+     * EASY 35%, MEDIUM 45%, HARD 20%.
      *
-     * <p>The returned value is passed to {@code WordRepository.getRandomWord()} to fetch a
-     * word of matching complexity.</p>
-     *
-     * @param level ignored; endless mode uses a fixed distribution independent of level
-     * @return the randomly chosen {@link Difficulty}; never {@code null}
+     * @param level current level (not used in endless mode)
+     * @return the selected {@link Difficulty}
      */
-    // 35% EASY, 45% MEDIUM, 20% HARD — fixed distribution
     public Difficulty getDifficultyForLevel(int level) {
         int roll = random.nextInt(100);
         if (roll < 35) {
@@ -111,46 +80,39 @@ public class EndlessMode implements GameMode {
     }
 
     /**
-     * {@inheritDoc}
+     * Updates the mode when the player types a word correctly.
      *
-     * <p>Increments {@link #wordsCleared}, which indirectly tightens the spawn rate and
-     * reduces target TTL for all subsequently spawned words.  No level advancement occurs;
-     * difficulty scaling is purely word-count-driven.</p>
+     * In endless mode, this increases the number of cleared words,
+     * which affects future spawn rate and target timing.
      *
-     * @param session the active {@code GameSession}; must not be {@code null}
-     * @param word    the {@code Word} that was correctly typed; must not be {@code null}
+     * @param session current game session
+     * @param word word that was typed correctly
      */
     public void onWordCorrect(GameSession session, Word word) {
         wordsCleared++;
     }
 
     /**
-     * {@inheritDoc}
+     * Updates the mode when the player misses a word.
      *
-     * <p>Deducts one life from the session via {@code GameSession.loseLife()}.  When all three
-     * lives are exhausted {@link #isSessionComplete(GameSession)} will return {@code true} on
-     * the next tick, ending the session.</p>
+     * In endless mode, missing a word causes the player to lose a life.
      *
-     * @param session the active {@code GameSession}; must not be {@code null}
-     * @param word    the {@code Word} whose target expired without a correct response;
-     *                must not be {@code null}
+     * @param session current game session
+     * @param word word that was missed
      */
     public void onWordIncorrect(GameSession session, Word word) {
         session.loseLife();
     }
 
-    // TTL scales with word length, gets tighter as more words are cleared
     /**
-     * {@inheritDoc}
+     * Returns how long a word stays on screen before disappearing.
      *
-     * <p>The base TTL is {@code word.getText().length() * 0.8 + 2.0} seconds.  A
-     * word-count-based multiplier — {@code max(0.6, 1.3 - (wordsCleared / 30.0) * 0.1)} —
-     * gradually reduces the available time as the player clears more words, reaching its
-     * minimum of {@code 0.6×} after approximately 90 words.</p>
+     * The base time depends on the word length. As more words are cleared,
+     * the multiplier becomes smaller, which gives the player less time.
      *
-     * @param word  the spawned {@code Word}; its text length drives the base TTL
-     * @param level ignored; endless mode derives TTL scaling from cumulative word count
-     * @return TTL in seconds; always positive
+     * @param word the word being displayed
+     * @param level current level (not used in endless mode)
+     * @return target TTL in seconds
      */
     public double getTargetTTL(Word word, int level) {
         double baseTTL = word.getText().length() * 0.8 + 2.0;
@@ -159,14 +121,12 @@ public class EndlessMode implements GameMode {
     }
 
     /**
-     * {@inheritDoc}
+     * Checks if the endless mode session is finished.
      *
-     * <p>The session is considered complete once the player has no lives remaining
-     * ({@code session.getLives() <= 0}).  Because endless mode has no level cap, survival is
-     * the only measure of completion.</p>
+     * The session ends when the player has no lives left.
      *
-     * @param session the active {@code GameSession}; must not be {@code null}
-     * @return {@code true} when {@code session.getLives() <= 0}; {@code false} otherwise
+     * @param session current game session
+     * @return true if lives are 0 or less, otherwise false
      */
     public boolean isSessionComplete(GameSession session) {
         return session.getLives() <= 0;

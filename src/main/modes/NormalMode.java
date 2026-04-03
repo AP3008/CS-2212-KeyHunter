@@ -5,61 +5,37 @@ import main.gameplay.Word;
 import java.util.Random;
 
 /**
- * Implements the ten-level progression game mode for KeyHunter.
+ * Represents the normal game mode in KeyHunter.
  *
- * <p>In Normal mode the player advances through ten discrete levels.  Each level requires a
- * configurable number of words to be typed correctly before the session advances; that threshold
- * grows by a fixed increment per level.  Word difficulty starts heavy on {@link Difficulty#EASY}
- * and progressively shifts toward {@link Difficulty#HARD} by level 10.  Spawn rate tightens with
- * each level (down to a minimum of 1.5 s), and target TTL shrinks as levels increase.</p>
- *
- * <p>The session ends when the player loses all three lives (a life is lost for every missed
- * word).  Level advancement also unlocks the next level via
- * {@code GameSession.getPlayer().unlockLevel()}.</p>
- *
- * <p>This class is instantiated by {@code GameEngine.createMode()} when the session's
- * {@link ModeType} is {@link ModeType#NORMAL}.</p>
- *
- * @author
+ * In this mode, the player moves through levels by clearing enough
+ * words in each level. As the level increases, the game becomes
+ * harder through faster spawns, harder words, and shorter target time.
+ * 
+ * @author Imad Tahir
  * @see GameMode
- * @see EndlessMode
- * @see TimedMode
+ * 
  */
 public class NormalMode implements GameMode {
 
-    /**
-     * Tracks how many words have been typed correctly in the current level.
-     * Reset to zero whenever {@link #onWordCorrect(GameSession, Word)} triggers a level
-     * advance.
-     */
+    /** Tracks how many words have been typed correctly in the current level.*/
     private int wordsClearedThisLevel;
 
-    /**
-     * The minimum number of words that must be cleared to complete level 1.
-     * Each subsequent level adds {@link #wordsIncrementPerLevel} to this baseline.
-     * Must be greater than zero; enforced by the constructor.
-     */
+    /** The minimum number of words that must be cleared to complete level 1. */
     private int baseWordsRequired;
 
-    /**
-     * The number of additional words required per level beyond {@link #baseWordsRequired}.
-     * A value of zero means every level requires the same number of words.
-     * Must be non-negative; enforced by the constructor.
-     */
+    /** Extra number of words required for each new level. */
     private int wordsIncrementPerLevel;
 
-    /** Shared {@link Random} instance used for probabilistic difficulty selection. */
+    /** Random object used to choose word difficulty. */
+
     private final Random random = new Random();
 
     /**
-     * Constructs a new {@code NormalMode} with the specified word-count parameters.
+     * Creates a new NormalMode object.
      *
-     * @param baseWordsRequired      the number of words required to complete level 1;
-     *                               must be greater than zero
-     * @param wordsIncrementPerLevel additional words required for each level beyond level 1;
-     *                               must be zero or greater
-     * @throws IllegalArgumentException if {@code baseWordsRequired <= 0} or
-     *                                  {@code wordsIncrementPerLevel < 0}
+     * @param baseWordsRequired number of words needed for level 1
+     * @param wordsIncrementPerLevel extra words required for each next level
+     * @throws IllegalArgumentException if the values are invalid
      */
     public NormalMode(int baseWordsRequired, int wordsIncrementPerLevel) {
         if (baseWordsRequired <= 0 || wordsIncrementPerLevel < 0) {
@@ -73,19 +49,18 @@ public class NormalMode implements GameMode {
     /**
      * Calculates the total number of words that must be cleared to complete the given level.
      *
-     * <p>The formula is {@code baseWordsRequired + (level - 1) * wordsIncrementPerLevel},
-     * so level 1 requires exactly {@code baseWordsRequired} words and each subsequent level
-     * demands {@code wordsIncrementPerLevel} more.</p>
+     * The formula is baseWordsRequired + (level - 1) * wordsIncrementPerLevel,
+     * so level 1 requires exactly baseWordsRequired words and each subsequent level has more words required
      *
-     * @param level the 1-based level number
-     * @return the word count required to advance from {@code level}; always positive
+     * @param level the level number
+     * @return the word count required to advance from the given level to the next
      */
     private int getWordsRequiredForLevel(int level) {
         return baseWordsRequired + (level - 1) * wordsIncrementPerLevel;
     }
 
     /**
-     * {@inheritDoc}
+     * Returns the type of this mode.
      *
      * @return {@link ModeType#NORMAL}
      */
@@ -94,53 +69,41 @@ public class NormalMode implements GameMode {
     }
 
     /**
-     * {@inheritDoc}
+     * Returns the starting number of lives for normal mode.
      *
-     * <p>Normal mode starts the player with {@code 3} lives.  A life is lost each time a word
-     * is missed (see {@link #onWordIncorrect(GameSession, Word)}).</p>
-     *
-     * @return {@code 3}
+     * @return 3 lives
      */
     public int getInitialLives() {
         return 3;
     }
 
-    // Returns spawn rate in intervals based of the level, but never goes below 1.5 seconds
     /**
-     * {@inheritDoc}
+     * Returns the spawn rate for the current level.
      *
-     * <p>The spawn interval decreases linearly with level: {@code 3.0 - (level - 1) * 0.15}
-     * seconds, clamped to a minimum of {@code 1.5} seconds.  At level 1 the interval is 3.0 s;
-     * at level 11 and beyond it is capped at 1.5 s.</p>
+     * As the level increases, words spawn faster. The spawn rate
+     * will not go below 1.5 seconds.
      *
-     * @param level the current session level (1-based)
-     * @return spawn interval in seconds; in the range [{@code 1.5}, {@code 3.0}]
+     * @param level current level
+     * @return spawn interval in seconds
      */
     public double getSpawnRate(int level) {
         double rate = 3.0 - (level - 1) * 0.15;
         return Math.max(rate, 1.5);
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Uses a progressive probability distribution that shifts from {@link Difficulty#EASY}-heavy
-     * at level 1 toward {@link Difficulty#HARD}-heavy at level 10:</p>
-     * <ul>
-     *   <li>EASY chance starts at 100 % and decreases by 20 percentage points per level,
-     *       with a floor of 5 %.</li>
-     *   <li>HARD chance starts at 0 % and increases by 10 percentage points from level 4
-     *       onward, capped at 20 %.</li>
-     *   <li>MEDIUM fills the remainder.</li>
-     * </ul>
-     *
-     * <p>The returned value is passed to {@code WordRepository.getRandomWord()} to select a
-     * word of matching complexity.</p>
-     *
-     * @param level the current session level (1-based, expected range 1–10)
-     * @return the randomly chosen {@link Difficulty}; never {@code null}
-     */
-    // Progressive difficulty: starts mostly EASY, by level 10 no EASY words.
+/**
+ * Chooses the difficulty of the next word based on the current level.
+ *
+ * The difficulty is selected using probabilities that change as the level increases.
+ * At lower levels, most words are EASY. As the level goes up, the chance of EASY
+ * words decreases, while MEDIUM and HARD words become more common.
+ *
+ * A random number from 0–99 is used to decide which difficulty to return
+ * based on these calculated chances.
+ *
+ * @param level current level
+ * @return the selected {@link Difficulty}
+ */
     public Difficulty getDifficultyForLevel(int level) {
         int easyChance = Math.max(5, 100 - (level - 1) * 20);
         int hardChance = Math.min(20, Math.max(0, (level - 4) * 10));
@@ -155,17 +118,14 @@ public class NormalMode implements GameMode {
     }
 
     /**
-     * {@inheritDoc}
+     * Updates the mode when the player types a word correctly.
      *
-     * <p>Increments {@link #wordsClearedThisLevel}.  When the counter reaches the threshold
-     * for the current level (calculated by {@link #getWordsRequiredForLevel(int)}),
-     * {@code GameSession.advanceLevel()} is called to move to the next level, and if the new
-     * level is within bounds (≤ 10) the player's progress is persisted via
-     * {@code GameSession.getPlayer().unlockLevel()}.  The per-level counter is then reset to
-     * zero.</p>
+     * The number of cleared words for the current level increases.
+     * If the player has cleared enough words, the session moves to
+     * the next level and unlocks it for the player if needed.
      *
-     * @param session the active {@code GameSession}; must not be {@code null}
-     * @param word    the {@code Word} that was correctly typed; must not be {@code null}
+     * @param session current game session
+     * @param word word that was typed correctly
      */
     public void onWordCorrect(GameSession session, Word word) {
         wordsClearedThisLevel++;
@@ -179,31 +139,26 @@ public class NormalMode implements GameMode {
     }
 
     /**
-     * {@inheritDoc}
+     * Updates the mode when the player misses a word.
      *
-     * <p>Deducts one life from the session via {@code GameSession.loseLife()}.  When all three
-     * lives are exhausted {@link #isSessionComplete(GameSession)} will return {@code true} on
-     * the next tick, ending the session.</p>
+     * In normal mode, missing a word causes the player to lose a life.
      *
-     * @param session the active {@code GameSession}; must not be {@code null}
-     * @param word    the {@code Word} whose target expired without a correct response;
-     *                must not be {@code null}
+     * @param session current game session
+     * @param word word that was missed
      */
     public void onWordIncorrect(GameSession session, Word word) {
         session.loseLife();
     }
 
-    // TTL scales with word length, gets tighter at higher levels
     /**
-     * {@inheritDoc}
+     * Returns how long a word stays on screen before disappearing.
      *
-     * <p>The base TTL is {@code word.getText().length() * 0.8 + 2.0} seconds.  A level-based
-     * multiplier — {@code max(0.7, 1.5 - (level - 1) * 0.09)} — shrinks the window as levels
-     * increase, reaching its minimum of {@code 0.7×} around level 10.</p>
+     * The base time depends on the word length. Higher levels reduce
+     * the multiplier, so the player gets less time to type the word.
      *
-     * @param word  the spawned {@code Word}; its text length drives the base TTL
-     * @param level the current session level (1-based)
-     * @return TTL in seconds; always positive
+     * @param word the word being displayed
+     * @param level current level
+     * @return target TTL in seconds
      */
     public double getTargetTTL(Word word, int level) {
         double baseTTL = word.getText().length() * 0.8 + 2.0;
@@ -211,15 +166,13 @@ public class NormalMode implements GameMode {
         return baseTTL * multiplier;
     }
 
-    /**
-     * {@inheritDoc}
+     /**
+     * Checks if the normal mode session is finished.
      *
-     * <p>The session is considered complete once the player has no lives remaining
-     * ({@code session.getLives() <= 0}).  Note that successful completion of all ten levels
-     * does not itself end the session — it is life exhaustion that triggers termination.</p>
+     * The session ends when the player has no lives left.
      *
-     * @param session the active {@code GameSession}; must not be {@code null}
-     * @return {@code true} when {@code session.getLives() <= 0}; {@code false} otherwise
+     * @param session current game session
+     * @return true if lives are 0 or less, otherwise false
      */
     public boolean isSessionComplete(GameSession session) {
         return session.getLives() <= 0;
