@@ -10,37 +10,33 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Loads and provides random {@link Word} objects from CSV resource files.
- *
- * <p>{@code WordRepository} reads three comma-separated value files at startup —
- * {@code easy.csv}, {@code medium.csv}, and {@code hard.csv} — and stores the
- * resulting {@link Word} instances in separate difficulty-keyed lists. At runtime,
- * {@link #getRandomWord(Difficulty)} is called by {@code GameEngine} (via
- * {@code TargetManager.spawnTarget()}) to produce the word that will be wrapped in
- * a new {@link WordTarget} and displayed on screen.
- *
- * @author
- */
+* Stores and provides words for use during gameplay.
+* 
+* Words are loaded from CSV files at startup, organized into three separate
+* lists by difficulty: easy, medium, and hard. The repository provides random
+* word selection by difficulty level, which is used by {@link main.engine.GameEngine}
+* to spawn {@link WordTarget} objects appropriate for the current level.
+*
+* @author Garv Sharma
+* @see Word
+*/
+
 public class WordRepository {
 
-    /** Words loaded from {@code easy.csv}. */
-    private List<Word> easyWords;
-
-    /** Words loaded from {@code medium.csv}. */
-    private List<Word> mediumWords;
-
-    /** Words loaded from {@code hard.csv}. */
-    private List<Word> hardWords;
+    /** List of words with EASY difficulty loaded from easy.csv. */
+   private List<Word> easyWords;
+   /** List of words with MEDIUM difficulty loaded from medium.csv. */
+   private List<Word> mediumWords;
+   /** List of words with HARD difficulty loaded from hard.csv. */
+   private List<Word> hardWords;
 
     /** Random number generator used to select a word from the appropriate list. */
     private Random random;
 
     /**
-     * Constructs a new {@code WordRepository} and immediately loads all word lists
+     * Constructs a new WordRepository and immediately loads all word lists
      * from their respective CSV files by calling {@link #init()}.
      *
-     * <p>Instantiated once by {@code GameEngine} and reused for the lifetime of the
-     * game session.
      */
     public WordRepository() {
         this.easyWords = new ArrayList<>();
@@ -51,12 +47,10 @@ public class WordRepository {
         init();
     }
 
-    /**
-     * Initialises the repository by loading all three difficulty CSV files.
-     *
-     * <p>Called once from the constructor. Delegates to
-     * {@link #loadWords(String, Difficulty)} for each difficulty level.
-     */
+     /**
+    * Initializes the repository by loading words from all three CSV files. Each file is loaded with
+    * its corresponding {@link Difficulty} level.
+    */
     private void init() {
         loadWords("src/main/gameplay/easy.csv", Difficulty.EASY);
         loadWords("src/main/gameplay/medium.csv", Difficulty.MEDIUM);
@@ -64,18 +58,14 @@ public class WordRepository {
     }
 
     /**
-     * Parses a CSV file and populates the corresponding difficulty word list.
-     *
-     * <p>Each line of the file may contain multiple comma-separated tokens; each
-     * non-empty token is trimmed and stored as a {@link Word} in the list that
-     * matches {@code difficulty}.
-     *
-     * @param filePath   path to the CSV file relative to the project root
-     *                   (e.g. {@code "src/main/gameplay/easy.csv"})
-     * @param difficulty the {@link main.modes.Difficulty} level to assign to every
-     *                   word read from this file
-     * @throws RuntimeException if the file cannot be read or does not exist
-     */
+    * Loads words from a CSV file and adds them to the appropriate difficulty list.
+    * Each line of the file may contain multiple comma-separated words.
+    * Lines with empty tokens are ignored.
+    *
+    * @param filePath   the path to the CSV file to load
+    * @param difficulty the {@link Difficulty} to assign to all words in this file
+    * @throws RuntimeException if the file cannot be read
+    */
     private void loadWords(String filePath, Difficulty difficulty) {
         try (BufferedReader reader = Files.newBufferedReader(Path.of(filePath))) {
             String line;
@@ -101,16 +91,13 @@ public class WordRepository {
     }
 
     /**
-     * Returns a randomly selected {@link Word} for the given difficulty level.
-     *
-     * <p>Called by {@code GameEngine} / {@code TargetManager.spawnTarget()} each
-     * time a new target needs to be created. The returned {@code Word} is then
-     * wrapped in a {@link WordTarget} and added to the active target list.
-     *
-     * @param diff the {@link main.modes.Difficulty} level of the word to retrieve
-     * @return a randomly chosen {@link Word} from the matching list, or {@code null}
-     *         if the list for the given difficulty is empty
-     */
+    * Returns a random word matching the given difficulty level.
+    * Returns null if no words of that difficulty are available.
+    *
+    * @param diff the {@link Difficulty} of the word to retrieve
+    * @return a randomly selected {@link Word} of the given difficulty, or null if the list for that difficulty is empty.
+    */
+
     public Word getRandomWord(Difficulty diff) {
         List<Word> targetList;
         if (diff == Difficulty.EASY) targetList = easyWords;

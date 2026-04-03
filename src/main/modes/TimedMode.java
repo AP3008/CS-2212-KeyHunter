@@ -5,106 +5,66 @@ import main.gameplay.Word;
 import java.util.Random;
 
 /**
- * Implements the fixed-duration (60-second) game mode for KeyHunter.
+ * Timed game mode for KeyHunter — player types as many words as possible in 60 seconds.
+ * Missing a word doesn't cost a life, the game just ends when time runs out.
  *
- * <p>In Timed mode the player types as many words as possible within a configurable time limit
- * (defaulted to 60 seconds when instantiated from {@code GameEngine.createMode()}).  Missing a
- * word carries no life penalty — the 100 "lives" returned by {@link #getInitialLives()} are a
- * sentinel value that effectively disables life-based termination.  The session ends exclusively
- * when {@code GameSession.getElapsedTime()} reaches or exceeds the configured duration.</p>
- *
- * <p>Spawn rate is fixed at 2.5 seconds regardless of progress, and difficulty follows a fixed
- * distribution (35 % EASY, 45 % MEDIUM, 20 % HARD).  Scoring is fully delegated to
- * {@code ScoreManager}; neither {@link #onWordCorrect} nor {@link #onWordIncorrect} modify
- * session state directly.</p>
- *
- * <p>This class is instantiated by {@code GameEngine.createMode()} when the session's
- * {@link ModeType} is {@link ModeType#TIMED}.</p>
- *
- * @author
+ * @author Imad Tahir
  * @see GameMode
- * @see NormalMode
- * @see EndlessMode
  */
 public class TimedMode implements GameMode {
 
-    /**
-     * The total session duration in seconds.  When {@code GameSession.getElapsedTime()}
-     * (in milliseconds) reaches or exceeds {@code durationSeconds * 1000},
-     * {@link #isSessionComplete(GameSession)} returns {@code true}.
-     * Typically set to {@code 60} by {@code GameEngine.createMode()}.
-     */
+    /** How long the session lasts in seconds. */
     private int durationSeconds;
 
-    /** Shared {@link Random} instance used for probabilistic difficulty selection. */
+    /** Used to randomly pick word difficulty. */
     private final Random random = new Random();
 
     /**
-     * Constructs a new {@code TimedMode} with the specified session duration.
+     * Creates a new TimedMode with the given duration.
      *
-     * @param durationSeconds the length of the session in seconds (e.g. {@code 60});
-     *                        must be a positive value
+     * @param durationSeconds how long the game lasts in seconds
      */
     public TimedMode(int durationSeconds) {
         this.durationSeconds = durationSeconds;
     }
 
     /**
-     * {@inheritDoc}
+     * Returns the type of this mode so the engine knows how to handle the session.
      *
-     * @return {@link ModeType#TIMED}
+     * @return {@link ModeType#TIMED} to identify this as a timed session
      */
     public ModeType getType() {
         return ModeType.TIMED;
     }
 
-    // Lives don't matter in timed mode — player just types until time runs out
     /**
-     * {@inheritDoc}
+     * Returns a large dummy value so the engine's life-exhaustion check in
+     * {@link #isSessionComplete} never triggers the session to end prematurely.
      *
-     * <p>Returns {@code 100} as a sentinel value.  Lives are not a meaningful constraint in
-     * Timed mode — {@link #onWordIncorrect} takes no action — so this large value ensures the
-     * life-exhaustion check in {@link #isSessionComplete} is never triggered.</p>
-     *
-     * @return {@code 100}
+     * @return 100, high enough that it will never be reached during a session
      */
     public int getInitialLives() {
         return 100;
     }
 
-    // Consistent spawn rate stays at 2.5 seconds regardless of level
     /**
-     * {@inheritDoc}
+     * Always spawns words at a fixed rate regardless of level, keeping the pace predictable
+     * so players can focus on accuracy rather than adapting to a changing speed.
      *
-     * <p>Returns a fixed spawn interval of {@code 2.5} seconds regardless of the
-     * {@code level} argument.  The constant rate keeps gameplay predictable and lets the player
-     * focus on accuracy and speed rather than adapting to an escalating challenge.</p>
-     *
-     * @param level ignored; timed mode uses a fixed spawn interval
-     * @return {@code 2.5}
+     * @param level ignored
+     * @return 2.5 seconds between each word spawn
      */
     public double getSpawnRate(int level) {
         return 2.5;
     }
 
     /**
-     * {@inheritDoc}
+     * Picks a difficulty based on fixed probabilities: 35% Easy, 45% Medium, 20% Hard.
+     * The result is passed to {@code WordRepository.getRandomWord()} to fetch a matching word.
      *
-     * <p>Returns a difficulty drawn from a fixed probability distribution regardless of the
-     * {@code level} argument:</p>
-     * <ul>
-     *   <li>35 % — {@link Difficulty#EASY}</li>
-     *   <li>45 % — {@link Difficulty#MEDIUM}</li>
-     *   <li>20 % — {@link Difficulty#HARD}</li>
-     * </ul>
-     *
-     * <p>The returned value is passed to {@code WordRepository.getRandomWord()} to fetch a
-     * word of matching complexity.</p>
-     *
-     * @param level ignored; timed mode uses a fixed distribution independent of level
-     * @return the randomly chosen {@link Difficulty}; never {@code null}
+     * @param level ignored
+     * @return the selected {@link Difficulty}
      */
-    // 35% EASY, 45% MEDIUM, 20% HARD — fixed distribution
     public Difficulty getDifficultyForLevel(int level) {
         int roll = random.nextInt(100);
         if (roll < 35) {
@@ -117,45 +77,34 @@ public class TimedMode implements GameMode {
     }
 
     /**
-     * {@inheritDoc}
+     * Called when a word is typed correctly. ScoreManager handles points so nothing happens here.
      *
-     * <p>No action is taken here.  Point tracking for correctly typed words is fully handled
-     * by {@code ScoreManager} and does not require any state change within this mode
-     * implementation.</p>
-     *
-     * @param session the active {@code GameSession}; must not be {@code null}
-     * @param word    the {@code Word} that was correctly typed; must not be {@code null}
+     * @param session the current game session
+     * @param word the word that was typed correctly
      */
     public void onWordCorrect(GameSession session, Word word) {
         // Nothing — ScoreManager handles points
     }
 
-    /**
-     * {@inheritDoc}
+     /**
+     * Called when a word is missed. No penalty in timed mode so nothing happens here.
      *
-     * <p>No action is taken here.  Because lives are not a constraint in Timed mode, a missed
-     * word has no mechanical consequence beyond what {@code ScoreManager} may record.
-     * {@code GameSession.loseLife()} is intentionally not called.</p>
-     *
-     * @param session the active {@code GameSession}; must not be {@code null}
-     * @param word    the {@code Word} whose target expired; must not be {@code null}
+     * @param session the current game session
+     * @param word the word that was missed
      */
     public void onWordIncorrect(GameSession session, Word word) {
         // Nothing — no lives to lose in timed mode
         // Everything will be handled by scoring manager
     }
 
-    // Generous TTL since there are no life penalties in timed mode
-    /**
-     * {@inheritDoc}
+    
+     /**
+     * Calculates how long a word stays on screen based on its length, giving the player
+     * enough time to type it without feeling rushed. Longer words get more time.
      *
-     * <p>The base TTL is {@code word.getText().length() * 0.8 + 2.0} seconds, multiplied by a
-     * generous fixed factor of {@code 1.2}.  No level-based or progress-based tightening is
-     * applied because there is no life penalty for missing a word in this mode.</p>
-     *
-     * @param word  the spawned {@code Word}; its text length drives the base TTL
-     * @param level ignored; timed mode uses a fixed TTL multiplier
-     * @return TTL in seconds; always positive
+     * @param word  the word being spawned
+     * @param level ignored
+     * @return TTL in seconds, scaled up by 1.2x to be generous since there's no life penalty
      */
     public double getTargetTTL(Word word, int level) {
         double baseTTL = word.getText().length() * 0.8 + 2.0;
@@ -163,16 +112,10 @@ public class TimedMode implements GameMode {
     }
 
     /**
-     * {@inheritDoc}
+     * Checks whether the session's time limit has been reached by comparing elapsed milliseconds against the configured duration.
      *
-     * <p>The session is considered complete when {@code GameSession.getElapsedTime()}
-     * (milliseconds since session start) reaches or exceeds
-     * {@code durationSeconds * 1000}.  Life count is irrelevant; it is always near its
-     * initial value of {@code 100}.</p>
-     *
-     * @param session the active {@code GameSession}; must not be {@code null}
-     * @return {@code true} when elapsed time has reached the configured duration;
-     *         {@code false} otherwise
+     * @param session the current game session
+     * @return true if the player has used up all their time, false if there's still time remaining
      */
     public boolean isSessionComplete(GameSession session) {
         return session.getElapsedTime() >= durationSeconds * 1000L;
