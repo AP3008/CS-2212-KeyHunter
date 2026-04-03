@@ -4,70 +4,48 @@ import main.account.PlayerProfile;
 import main.modes.ModeType;
 
 /**
- * Holds all mutable state for a single game session in KeyHunter.
+ * Holds all mutable state for a single game session.
  *
- * <p>A {@code GameSession} is created and owned by {@link GameEngine#startNewSession(PlayerProfile, ModeType, int)}.
- * It tracks the current player, game mode, level, score, remaining lives, elapsed
- * time, and the overall {@link GameState}. The engine and its delegated components
- * ({@link ScoreManager}, {@link AccuracyTracker}) mutate this object throughout the
- * session. At the end of the session {@link #createRunResult(double, AccuracyTracker)}
- * packages the data into an immutable {@link RunResult} for consumption by
- * {@code GameOverScreen}, {@code CongratulationsScreen}, {@code LevelCompleteScreen},
- * and {@code PlayerStats#updateStats()}.</p>
+ * Created and owned by {@link GameEngine#startNewSession(PlayerProfile, ModeType, int)}.
+ * Tracks the current player, mode, level, score, lives, elapsed time, and {@link GameState}.
+ * At session end, {@link #createRunResult(double, AccuracyTracker)} packages the data into
+ * a {@link RunResult} for GameOverScreen, CongratulationsScreen, LevelCompleteScreen,
+ * and PlayerStats.
  *
- * @author
+ * @author Adam Porbanderwalla
  */
 public class GameSession {
 
-    /** The player whose profile is updated at the end of the session. */
     private PlayerProfile player;
-
-    /** The game mode being played (NORMAL, ENDLESS, or TIMED). */
     private ModeType modeType;
-
-    /** The current level within the session; starts at {@code startingLevel}. */
     private int level = 1;
-
-    /** The running score; never falls below zero (clamped in {@link #addScore(int)}). */
     private int score = 0;
-
-    /** Remaining lives; default is 3, overridden by {@link GameEngine} per mode. */
     private int lives = 3;
-
-    /**
-     * Current lifecycle state of the session.
-     * Managed via {@link #setState(GameState)} by {@link GameEngine}.
-     */
     private GameState state;
-
-    /** Total elapsed play time in milliseconds; updated each tick by {@link GameEngine#update(double)}. */
     private long elapsedTime = 0;
 
     /**
-     * Constructs a new {@code GameSession} in the {@link GameState#RUNNING} state.
+     * Constructs a new GameSession in the {@link GameState#RUNNING} state.
      *
-     * <p>Called exclusively by {@link GameEngine#startNewSession(PlayerProfile, ModeType, int)}.
-     * Lives are subsequently overridden by {@link GameEngine} to match the mode's
-     * initial life count via {@link #setLives(int)}.</p>
+     * Called exclusively by {@link GameEngine#startNewSession(PlayerProfile, ModeType, int)}.
+     * Lives are subsequently overridden by {@link GameEngine} via {@link #setLives(int)}.
      *
      * @param player        the player whose profile will be updated on session end
      * @param modeType      the game mode (NORMAL, ENDLESS, or TIMED)
-     * @param startingLevel the level at which the session begins (usually 1)
+     * @param startingLevel the level at which the session begins
      */
     public GameSession(PlayerProfile player, ModeType modeType, int startingLevel){
-        this.player = player; 
-        this.modeType = modeType; 
-        level = startingLevel; 
-        this.state = GameState.RUNNING; 
+        this.player = player;
+        this.modeType = modeType;
+        level = startingLevel;
+        this.state = GameState.RUNNING;
     }
 
     /**
-     * Adds the given point value to the current score, clamping to zero if the
-     * result would be negative.
+     * Adds points to the current score, clamping to zero if the result would be negative.
      *
-     * <p>Called by {@link ScoreManager#applyCorrectWord(GameSession, main.gameplay.Word)}
-     * on a successful word completion and by {@link ScoreManager#applyMistake(GameSession)}
-     * (with a negative value) when a word escapes.</p>
+     * Called by {@link ScoreManager#applyCorrectWord(GameSession, main.gameplay.Word)} on word
+     * completion and by {@link ScoreManager#applyMistake(GameSession)} when a word escapes.
      *
      * @param points the points to add; may be negative for penalties
      */
@@ -79,18 +57,17 @@ public class GameSession {
     /**
      * Decrements the remaining life count by one, down to a minimum of zero.
      *
-     * <p>Called by {@link GameEngine} (via {@link main.modes.GameMode#onWordIncorrect})
-     * when a word escapes the screen in modes that use lives.</p>
+     * Called by {@link main.modes.GameMode} implementations when a word escapes.
      */
     public void loseLife(){
-        if (this.lives > 0) this.lives -= 1;
+        if (this.lives > 0) this.lives  = 1;
     }
 
     /**
      * Increments the remaining life count by one.
      *
-     * <p>Called by {@link GameEngine#handleKeystroke(char)} when a completed
-     * {@link main.gameplay.WordTarget} carries an extra-life power-up.</p>
+     * Called by {@link GameEngine#handleKeystroke(char)} when a completed
+     * {@link main.gameplay.WordTarget} carries an extra life power up.
      */
     public void gainLife(){
         this.lives += 1;
@@ -99,8 +76,7 @@ public class GameSession {
     /**
      * Sets the current {@link GameState} of this session.
      *
-     * <p>Used by {@link GameEngine} to transition between {@code RUNNING},
-     * {@code PAUSED}, and {@code GAME_OVER}.</p>
+     * Used by {@link GameEngine} to transition between RUNNING, PAUSED, and GAME_OVER.
      *
      * @param state the new game state
      */
@@ -109,10 +85,10 @@ public class GameSession {
     }
 
     /**
-     * Returns the current {@link GameState} of this session.
+     * {@link GameState} getter method.
      *
-     * <p>Checked by {@link GameEngine#handleKeystroke(char)} and
-     * {@link GameEngine#update(double)} before processing any input or logic.</p>
+     * Checked by {@link GameEngine#handleKeystroke(char)} and {@link GameEngine#update(double)}
+     * before processing any input or logic.
      *
      * @return the current state
      */
@@ -123,19 +99,17 @@ public class GameSession {
     /**
      * Increments the current level by one.
      *
-     * <p>Called by {@link main.modes.GameMode} implementations (e.g., {@code NormalMode})
-     * when the conditions to advance a level have been met.</p>
+     * Called by {@link main.modes.GameMode} implementations (e.g., NormalMode) when
+     * level advance conditions are met.
      */
     public void advanceLevel(){
         this.level += 1;
     }
 
     /**
-     * Resets the session to its initial in-progress state.
+     * Resets the session to its initial in progress state.
      *
-     * <p>Resets score to 0, lives to 3, state to {@link GameState#RUNNING}, and
-     * elapsed time to 0. Called by {@link GameEngine#startNewSession(PlayerProfile, ModeType, int)}
-     * indirectly through creation of a fresh {@code GameSession}.</p>
+     * Resets score to 0, lives to 3, state to {@link GameState#RUNNING}, and elapsed time to 0.
      */
     public void reset(){
         this.score = 0;
@@ -145,10 +119,9 @@ public class GameSession {
     }
 
     /**
-     * Returns the {@link main.account.PlayerProfile} associated with this session.
+     * {@link main.account.PlayerProfile} getter method.
      *
-     * <p>Used by {@link GameEngine#endSession()} to update the player's lifetime
-     * statistics and persist a high-score entry.</p>
+     * Used by {@link GameEngine#endSession()} to update the player's lifetime stats and persist a high score entry.
      *
      * @return the player's profile
      */
@@ -157,22 +130,19 @@ public class GameSession {
     }
 
     /**
-     * Returns the current score accumulated during this session.
+     * score getter. Displayed on the HUD in GameScreen and included in the {@link RunResult}.
      *
-     * <p>Displayed on the HUD in {@code GameScreen} and included in the
-     * {@link RunResult} produced by {@link #createRunResult(double, AccuracyTracker)}.</p>
-     *
-     * @return the current score (always &ge; 0)
+     * @return the current score (always >= 0)
      */
     public int getScore(){
         return this.score;
     }
 
     /**
-     * Directly sets the number of remaining lives.
+     * Sets the number of remaining lives.
      *
-     * <p>Called by {@link GameEngine#startNewSession(PlayerProfile, ModeType, int)}
-     * immediately after construction to apply the mode's initial life count.</p>
+     * Called by {@link GameEngine#startNewSession(PlayerProfile, ModeType, int)} to apply
+     * the mode's initial life count.
      *
      * @param lives the number of lives to set
      */
@@ -181,10 +151,7 @@ public class GameSession {
     }
 
     /**
-     * Returns the number of remaining lives.
-     *
-     * <p>Checked by {@link GameEngine} when deciding whether to grant an extra-life
-     * power-up (only if lives are below {@code MAX_LIVES_FOR_EXTRA_LIFE}).</p>
+     * lives getter. Checked by {@link GameEngine} when deciding whether to grant an extra life power up.
      *
      * @return remaining lives
      */
@@ -193,23 +160,16 @@ public class GameSession {
     }
 
     /**
-     * Returns the current level number.
+     * level getter. Used by {@link GameEngine#update(double)} to determine spawn rate, word difficulty, and TTL.
      *
-     * <p>Used by {@link GameEngine#update(double)} to determine spawn rate, word
-     * difficulty, and target time-to-live via the active {@link main.modes.GameMode}.</p>
-     *
-     * @return the current level (1-based)
+     * @return the current level (1 based)
      */
     public int getLevel(){
         return this.level;
     }
 
     /**
-     * Returns the total elapsed play time for this session in milliseconds.
-     *
-     * <p>Updated every tick by {@link GameEngine#update(double)}. In Timed mode
-     * the delta is halved while a slowdown power-up is active, effectively
-     * slowing the countdown.</p>
+     * elapsedTime getter. Updated every tick by {@link GameEngine#update(double)}.
      *
      * @return elapsed time in milliseconds
      */
@@ -218,10 +178,7 @@ public class GameSession {
     }
 
     /**
-     * Sets the total elapsed play time for this session in milliseconds.
-     *
-     * <p>Called by {@link GameEngine#update(double)} on every game tick to
-     * accumulate time.</p>
+     * elapsedTime setter. Called by {@link GameEngine#update(double)} on every game tick.
      *
      * @param newElapsedTime the new elapsed time in milliseconds
      */
@@ -230,11 +187,7 @@ public class GameSession {
     }
 
     /**
-     * Returns the {@link ModeType} for this session.
-     *
-     * <p>Read by {@link GameEngine#update(double)} to apply mode-specific logic
-     * (e.g., halving elapsed-time accumulation in Timed mode during a slowdown),
-     * and included in the {@link RunResult}.</p>
+     * modeType getter. Read by {@link GameEngine#update(double)} for mode specific logic and included in the {@link RunResult}.
      *
      * @return the mode type of this session
      */
@@ -245,15 +198,11 @@ public class GameSession {
     /**
      * Creates and returns an immutable {@link RunResult} snapshot of this session.
      *
-     * <p>Called by {@link GameEngine#endSession()} after marking the session as
-     * {@link GameState#GAME_OVER}. The level is capped at 10 before being stored.
-     * The resulting {@link RunResult} is consumed by {@code GameOverScreen},
-     * {@code CongratulationsScreen}, {@code LevelCompleteScreen}, and
-     * {@code PlayerStats#updateStats()}.</p>
+     * Called by {@link GameEngine#endSession()} after marking the session as {@link GameState#GAME_OVER}.
+     * The level is capped at 10 before being stored.
      *
-     * @param wpm      words per minute, pre-calculated by {@link GameEngine#endSession()}
-     * @param accuracy the {@link AccuracyTracker} owned by {@link GameEngine}, used
-     *                 to retrieve accuracy percentage and error count
+     * @param wpm      words per minute, pre calculated by {@link GameEngine#endSession()}
+     * @param accuracy the {@link AccuracyTracker} owned by {@link GameEngine}
      * @return an immutable {@link RunResult} for this session
      */
     public RunResult createRunResult(double wpm, AccuracyTracker accuracy){
@@ -263,5 +212,3 @@ public class GameSession {
         return rr;
     }
 }
-
-
