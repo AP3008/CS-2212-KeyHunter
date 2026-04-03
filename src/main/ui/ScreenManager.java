@@ -17,7 +17,8 @@ import java.awt.*;
  * shared services (GameEngine, AccountManager, PersistenceService, HighScoreTable, SoundManager).
  * Created by KeyHunterApp and used by every screen for navigation and service access.
  *
- * @author
+ * Artificial Intelligence Tool: Claude; Execution: Used it to implement the constructor;
+ * @author Garv Sharma
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class ScreenManager extends JPanel {

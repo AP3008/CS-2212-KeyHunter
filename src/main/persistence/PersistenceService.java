@@ -14,15 +14,13 @@ import java.util.List;
 /**
  * Handles saving and loading player profiles and high scores to/from JSON files.
  * Uses only standard Java I/O (no external libraries).
+ * Artificial Intelligence Tool: Claude; Programming: helped with creating functions to parse through JSON file format. 
  *
- * @author Adam
+ * @author Jaideep Singh, Adam Porbanderwalla
  */
 public class PersistenceService {
 
-    // Path to the players.json file
     private String playersFilePath;
-
-    // Path to the highscores.json file
     private String highScoresFilePath;
 
     /**
@@ -36,10 +34,6 @@ public class PersistenceService {
         this.playersFilePath = playersFilePath;
         this.highScoresFilePath = highScoresFilePath;
     }
-
-    // -------------------------------------------------------------------------
-    // Player profiles
-    // -------------------------------------------------------------------------
 
     /**
      * Loads all player profiles from players.json.
@@ -84,9 +78,6 @@ public class PersistenceService {
         writeFile(playersFilePath, sb.toString());
     }
 
-    // -------------------------------------------------------------------------
-    // High scores
-    // -------------------------------------------------------------------------
 
     /**
      * Loads the high score table from highscores.json.
@@ -131,10 +122,6 @@ public class PersistenceService {
         sb.append("]");
         writeFile(highScoresFilePath, sb.toString());
     }
-
-    // -------------------------------------------------------------------------
-    // JSON serialization helpers
-    // -------------------------------------------------------------------------
 
     /**
      * Converts a PlayerProfile (including stats, unlocked levels, and settings)
@@ -200,10 +187,6 @@ public class PersistenceService {
         sb.append("  }");
         return sb.toString();
     }
-
-    // -------------------------------------------------------------------------
-    // JSON parsing helpers
-    // -------------------------------------------------------------------------
 
     /**
      * Parses a JSON object string into a PlayerProfile.
@@ -458,9 +441,6 @@ public class PersistenceService {
         return objects;
     }
 
-    // -------------------------------------------------------------------------
-    // File I/O
-    // -------------------------------------------------------------------------
 
     /**
      * Escapes backslashes and double quotes for safe JSON embedding.

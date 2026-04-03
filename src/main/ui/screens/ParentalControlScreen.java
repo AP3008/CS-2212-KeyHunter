@@ -16,7 +16,8 @@ import java.util.Arrays;
  * Provides four navigation buttons: Create Child Account, View Player Stats, Reset Menu, and Exit.
  * Registered in {@link main.ui.ScreenManager} under PARENTAL_CONTROL.
  *
- * @author
+ * Artificial Intelligence Tool: Claude; programming: syntax correction;
+ * @author Rahul, Jaideep Singh
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class ParentalControlScreen extends BackgroundPanel implements Refreshable {

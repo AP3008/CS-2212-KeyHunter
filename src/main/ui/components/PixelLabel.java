@@ -9,7 +9,7 @@ import java.awt.*;
  * JLabel that renders text using the Jersey10-Regular pixel font loaded via {@link AssetLoader#getPixelFont(float)}.
  * All instances are horizontally centred. Used throughout every screen for titles, headers, and display text.
  *
- * @author
+ * @author Garv Sharma
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class PixelLabel extends JLabel {

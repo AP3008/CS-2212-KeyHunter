@@ -12,7 +12,7 @@ import java.io.File;
  * scale for perceptually uniform loudness. A single instance is created by KeyHunterApp and passed
  * to ScreenManager, which calls playMusic, stopMusic, and applySettings during transitions.
  *
- * @author
+ * @author Adam Porbanderwalla, Imad Tahir
  */
 public class SoundManager {
 

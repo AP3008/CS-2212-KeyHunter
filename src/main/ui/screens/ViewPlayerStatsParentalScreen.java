@@ -23,7 +23,7 @@ import java.util.Map;
  * Implements {@link main.ui.Refreshable} to rebuild the player list on each visit.
  * Opened from {@link ParentalControlScreen}. Registered in {@link main.ui.ScreenManager} under VIEW_PLAYER_STATS_PARENTAL.
  *
- * @author
+ * @author Jaideep Singh, Rahul
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class ViewPlayerStatsParentalScreen extends BackgroundPanel implements Refreshable {

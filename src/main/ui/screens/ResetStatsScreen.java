@@ -21,7 +21,7 @@ import java.util.Map;
  * Shows a scrollable player list; clicking a player prompts confirmation then calls ParentalControlService.
  * Opened from {@link ResetMenuScreen}. Registered in {@link main.ui.ScreenManager} under RESET_STATS.
  *
- * @author
+ * @author Imad Tahir, Garv Sharma
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class ResetStatsScreen extends BackgroundPanel implements Refreshable {

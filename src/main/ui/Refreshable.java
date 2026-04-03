@@ -6,7 +6,8 @@ package main.ui;
  * Implemented by LevelSelectScreen, PlayerStatsScreen, HighScoreScreen,
  * ViewPlayerStatsParentalScreen, and PlayerScreen. Called by {@link ScreenManager#showScreen(String)}.
  *
- * @author
+ * Artificial Intelligence Tool: Gemini; Methodology: The idea for this interface came from trying to debug during a conversation with an LLM;
+ * @author Adam Porbanderwalla
  */
 public interface Refreshable {
 

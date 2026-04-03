@@ -34,7 +34,7 @@ import java.util.Set;
  * Primary gameplay panel for KeyHunter, running the game loop at approximately 60fps.
  * Renders bird sprites, word labels, and the HUD, and is created and shown by ScreenManager.
  *
- * @author
+ * @author Adam Porbanderwalla, Garv Sharma, Imad Tahir
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class GameScreen extends BackgroundPanel implements ActionListener {
@@ -68,7 +68,8 @@ public class GameScreen extends BackgroundPanel implements ActionListener {
      * Constructs a new GameScreen and wires all sub-components.
      * Initialises assets, overlays, the resize listener, the keyboard handler, and the 16ms game
      * loop timer without starting it. Called once by ScreenManager at application startup.
-     *
+     * 
+     * 
      * @param screenManager the application ScreenManager used to obtain engine and manager references
      */
     public GameScreen(ScreenManager screenManager) {

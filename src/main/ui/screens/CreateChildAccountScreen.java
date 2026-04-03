@@ -21,7 +21,7 @@ import java.util.Arrays;
  * delegating to AccountManager. Shows a confirmation dialog on success.
  * Opened from {@link ParentalControlScreen}. Registered in {@link main.ui.ScreenManager} under CREATE_CHILD_ACCOUNT.
  *
- * @author
+ * @author Adam Porbanderwalla, Garv Sharma
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class CreateChildAccountScreen extends BackgroundPanel implements Refreshable {

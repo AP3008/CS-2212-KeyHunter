@@ -10,7 +10,7 @@ import java.awt.*;
  * Characters are masked with '*'. Preferred size is 300x45 pixels.
  * Used in LoginScreen, CreateChildAccountScreen, and ResetPasswordParentalScreen for password input.
  *
- * @author
+ * @author Adam Porbanderwalla
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class StyledPasswordField extends JPasswordField {

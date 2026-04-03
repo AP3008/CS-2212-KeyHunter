@@ -17,7 +17,8 @@ import java.util.Arrays;
  * on failure shows an inline error message. Back button and Escape return to {@link MainMenuScreen}.
  * Keyboard navigation is handled by {@link MenuKeyHandler}. Shown by {@link ScreenManager}.
  *
- * @author
+ *Artificial Intelligence Tool: Claude; Programming: debugging and correcting syntax errors; 
+ * @author Adam Porbanderwalla, Garv Sharma, Rahul
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class LoginScreen extends BackgroundPanel implements Refreshable {

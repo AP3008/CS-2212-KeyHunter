@@ -24,7 +24,7 @@ import java.util.Map;
  * Escape navigates from FORM back to LIST, and from LIST back to {@link ResetMenuScreen}.
  * Registered in {@link main.ui.ScreenManager} under RESET_PASSWORD_PARENTAL.
  *
- * @author
+ * @author Imad Tahir
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class ResetPasswordParentalScreen extends BackgroundPanel implements Refreshable {

@@ -13,7 +13,7 @@ import java.util.Arrays;
  * Overlay shown inside GameScreen when the player completes a Normal-mode level.
  * Provides Next Level, Save, and Quit buttons, and is shown and hidden by GameScreen.
  *
- * @author
+ * @author Imad Tahir
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class LevelPassedOverlay extends JPanel {

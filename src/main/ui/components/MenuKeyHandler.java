@@ -10,7 +10,7 @@ import java.util.List;
  * DOWN/RIGHT moves focus forward, UP/LEFT moves it backward (both wrap around), and ENTER clicks
  * the focused button. Used in MainMenuScreen and PlayerScreen for full keyboard-only navigation.
  *
- * @author
+ * @author Imad Tahir
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class MenuKeyHandler extends KeyAdapter {

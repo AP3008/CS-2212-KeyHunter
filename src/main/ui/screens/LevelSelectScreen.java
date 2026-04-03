@@ -22,7 +22,7 @@ import java.util.List;
  * Back button and Escape return to {@link GameModeSelectScreen}.
  * Implements {@link main.ui.Refreshable} so the grid rebuilds on each visit. Shown by {@link ScreenManager}.
  *
- * @author
+ * @author Adam Porbanderwalla, Garv Sharma 
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class LevelSelectScreen extends BackgroundPanel implements Refreshable {

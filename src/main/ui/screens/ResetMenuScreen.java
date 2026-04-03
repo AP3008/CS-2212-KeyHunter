@@ -16,7 +16,7 @@ import java.util.Arrays;
  * Reset Password, Reset Stats, and Reset High Scores.
  * Opened from {@link ParentalControlScreen}. Registered in {@link main.ui.ScreenManager} under RESET_MENU.
  *
- * @author
+ * @author Imad Tahir
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class ResetMenuScreen extends BackgroundPanel implements Refreshable {

@@ -14,15 +14,13 @@ import java.util.Arrays;
  * Semi-transparent overlay shown inside GameScreen when the player pauses with ESC.
  * Contains Resume, Save, and Quit buttons plus an embedded SettingsPanel, and is managed by GameScreen.
  *
- * @author
+ * @author Adam Porbanderwalla
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class PauseOverlay extends JPanel {
 
     private MenuKeyHandler keyHandler;
-
     private SettingsPanel settingsPanel;
-
     private ScreenManager sm;
 
     /**

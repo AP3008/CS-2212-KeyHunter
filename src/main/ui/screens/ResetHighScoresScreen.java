@@ -22,7 +22,7 @@ import java.util.Map;
  * Reset ALL: clears the entire high-score table and all player stats.
  * Opened from {@link ResetMenuScreen}. Registered in {@link main.ui.ScreenManager} under RESET_HIGH_SCORES.
  *
- * @author
+ * @author Adam Porbanderwalla, Garv Sharma
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class ResetHighScoresScreen extends BackgroundPanel implements Refreshable {

@@ -10,7 +10,7 @@ import java.awt.*;
  * and the pixel font at 18pt. Preferred size is 300x45 pixels.
  * Used in LoginScreen, CreateChildAccountScreen, and ResetPasswordParentalScreen for plain-text input.
  *
- * @author
+ * @author Adam Porbanderwalla
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class StyledTextField extends JTextField {

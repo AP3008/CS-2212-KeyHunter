@@ -16,7 +16,7 @@ import java.util.Arrays;
  * Full-screen result panel shown after a Timed mode session ends.
  * Navigated to by ScreenManager.showLevelComplete and populated via setResult.
  *
- * @author
+ * @author Adam Porbanderwalla, Imad Tahir
  * @see <a href="https://docs.oracle.com/javase/8/docs/api/index.html?javax/swing/package-summary.html">javax.swing</a>
  */
 public class LevelCompleteScreen extends BackgroundPanel {
