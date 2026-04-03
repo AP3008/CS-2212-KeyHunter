@@ -1,55 +1,33 @@
 package main.account;
+
 import main.persistence.HighScoreTable;
 
 /**
- * Provides PIN-protected parental-control operations for KeyHunter.
- * <p>
- * A parent or administrator must first pass PIN verification via
- * {@link #verifyPin(String)} before any destructive action is permitted.
- * The default PIN is {@code "1234"} and is supplied at construction time.
- * </p>
- * <p>
- * This service is the single entry point for administrative actions that
- * affect child accounts: viewing statistics, resetting stats, resetting
- * passwords, and clearing the global high-score table. It delegates account
- * mutations to {@link AccountManager} and score clearing to
- * {@code HighScoreTable}.
- * </p>
- * <p>
- * Used by {@code ParentalPinScreen}, {@code ResetPasswordParentalScreen},
- * {@code ResetStatsScreen}, {@code ResetHighScoresScreen}, and
- * {@code ViewPlayerStatsParentalScreen}.
- * </p>
+ * Handles parental control actions in KeyHunter.
+ * A parent must enter the correct PIN before any admin action is allowed.
+ * Supports viewing stats, resetting stats, resetting passwords, and clearing high scores.
  *
- * @author
+ * @author Jaideep Singh
  * @see AccountManager
  * @see PlayerStats
  */
 public class ParentalControlService {
 
-    /** The PIN required to authorise any parental-control action. */
+    // The PIN needed to unlock parental controls
     private String pin;
 
-    /** The account manager used to look up and modify player profiles. */
+    // Used to look up and modify player accounts
     private AccountManager accountManager;
 
-    /** The global high-score table that can be reset by a parent. */
+    // The global high score table that can be cleared
     private HighScoreTable highScoreTable;
 
     /**
-     * Constructs a {@code ParentalControlService} with the given PIN, account
-     * manager, and high-score table.
-     * <p>
-     * Instantiated once at application start-up by {@code ScreenManager}.
-     * The default PIN used in production is {@code "1234"}.
-     * </p>
+     * Creates a ParentalControlService with a PIN, account manager, and high score table.
      *
-     * @param pin            the PIN string required to authorise parental actions;
-     *                       must not be {@code null}
-     * @param accountManager the {@link AccountManager} used to look up profiles
-     *                       and persist changes; must not be {@code null}
-     * @param highScoreTable the global {@code HighScoreTable} that can be cleared;
-     *                       may be {@code null} (resets are silently skipped)
+     * @param pin            the PIN required to access parental controls
+     * @param accountManager manages player accounts and saving data
+     * @param highScoreTable the global high score table; can be null
      */
     public ParentalControlService(String pin, AccountManager accountManager, HighScoreTable highScoreTable) {
         this.pin = pin;
@@ -58,32 +36,21 @@ public class ParentalControlService {
     }
 
     /**
-     * Verifies whether the supplied PIN matches the stored parental PIN.
-     * <p>
-     * Called by {@code ParentalPinScreen} before granting access to any
-     * administrative screen. The comparison is case-sensitive and exact.
-     * </p>
+     * Checks if the given PIN matches the stored parental PIN.
      *
-     * @param inputPin the PIN string entered by the parent or administrator
-     * @return {@code true} if {@code inputPin} matches the stored PIN;
-     *         {@code false} otherwise
+     * @param inputPin the PIN entered by the parent
+     * @return true if the PIN is correct, false otherwise
      */
     public boolean verifyPin(String inputPin) {
         return this.pin.equals(inputPin);
     }
 
     /**
-     * Retrieves the {@link PlayerStats} for the specified player.
-     * <p>
-     * Used by {@code ViewPlayerStatsParentalScreen} to display a child's
-     * long-term performance data without exposing the full
-     * {@link PlayerProfile}. Returns {@code null} if no account with the
-     * given username exists.
-     * </p>
+     * Returns the stats for a given player.
+     * Returns null if no account with that username exists.
      *
-     * @param username the username of the player whose stats are requested
-     * @return the {@link PlayerStats} owned by that player's profile,
-     *         or {@code null} if the player does not exist
+     * @param username the player's username
+     * @return the player's PlayerStats, or null if not found
      */
     public PlayerStats viewPlayerStats(String username) {
         PlayerProfile profile = accountManager.findPlayer(username);
@@ -94,31 +61,21 @@ public class ParentalControlService {
     }
 
     /**
-     * Resets the password of the specified player and persists the change.
-     * <p>
-     * Delegates to {@link AccountManager#resetPassword(String, String)}.
-     * Called by {@code ResetPasswordParentalScreen} after PIN verification.
-     * If the username does not exist the call is a no-op.
-     * </p>
+     * Resets the password for a given player account.
+     * Does nothing if the username doesn't exist.
      *
-     * @param username    the username of the account whose password should change
-     * @param newPassword the replacement plain-text password to store
+     * @param username    the account to update
+     * @param newPassword the new password to set
      */
     public void resetPassword(String username, String newPassword) {
         accountManager.resetPassword(username, newPassword);
     }
 
     /**
-     * Resets all statistics for the specified player to their initial values
-     * and persists the change.
-     * <p>
-     * Calls {@link PlayerStats#resetStats()} on the player's stats object,
-     * then invokes {@link AccountManager#saveAll()} to write the change to
-     * {@code players.json}. Called by {@code ResetStatsScreen} after PIN
-     * verification. If the username does not exist the call is a no-op.
-     * </p>
+     * Resets all stats for a given player back to zero and saves the change.
+     * Does nothing if the username doesn't exist.
      *
-     * @param username the username of the player whose stats should be cleared
+     * @param username the player whose stats should be reset
      */
     public void resetPlayerStats(String username) {
         PlayerProfile profile = accountManager.findPlayer(username);
@@ -129,12 +86,8 @@ public class ParentalControlService {
     }
 
     /**
-     * Clears the global high-score table.
-     * <p>
-     * Delegates to {@code HighScoreTable#reset()}. If the
-     * {@code highScoreTable} reference is {@code null} the call is silently
-     * ignored. Called by {@code ResetHighScoresScreen} after PIN verification.
-     * </p>
+     * Clears the global high score table.
+     * Does nothing if the high score table is null.
      */
     public void resetHighScores() {
         if (highScoreTable != null) {
