@@ -1,7 +1,7 @@
 package main.engine;
 
 /**
- * Tracks keystroke and word-completion accuracy for a single game session.
+ * Tracks keystroke and word-completion accuracy for a single game session. 
  *
  * <p>An {@code AccuracyTracker} instance is owned by {@link GameEngine} and is reset
  * at the start of every new session via {@link #reset()}. {@link GameEngine#handleKeystroke(char)}
@@ -12,7 +12,9 @@ package main.engine;
  * to build the {@link RunResult} and update the player's
  * {@link main.account.PlayerProfile}.</p>
  *
- * @author
+ * @author Adam Porbanderwalla
+ * @see GameEngine
+ * @see RunResult
  */
 public class AccuracyTracker {
 
