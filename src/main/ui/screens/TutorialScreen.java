@@ -13,10 +13,38 @@ import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
+/**
+ * A read-only tutorial screen that explains how to play KeyHunter.
+ * <p>
+ * Displays a scrollable {@link javax.swing.JTextArea} containing static instructions covering
+ * game mechanics, the three game modes (Normal, Timed, Endless), the streak-bonus system,
+ * and all available power-ups (Time Slowdown, Extra Life). The content is set once at
+ * construction time and never changes at runtime. The only interactive element is a Back
+ * button (and Escape key) that returns to {@link MainMenuScreen}
+ * ({@code ScreenManager.MAIN_MENU}).
+ * </p>
+ * <p>
+ * This screen is shown by {@link ScreenManager} from {@link MainMenuScreen} when the Tutorial
+ * button is pressed. It implements {@link main.ui.Refreshable} solely to reset keyboard focus
+ * each time it is made visible.
+ * </p>
+ *
+ * @author
+ */
 public class TutorialScreen extends BackgroundPanel implements Refreshable {
 
+    /** Handles keyboard (arrow-key / Enter) navigation; only the Back button is navigable here. */
     private MenuKeyHandler keyHandler;
 
+    /**
+     * Constructs the tutorial screen. Builds a semi-transparent content panel containing a
+     * title label, a scrollable read-only {@link javax.swing.JTextArea} with the full
+     * tutorial text, and a Back button. Also registers an Escape-key action that navigates
+     * back to {@link MainMenuScreen}.
+     *
+     * @param screenManager the application-wide {@link ScreenManager} used to switch screens;
+     *                      referenced only for navigation (no data is read from it at runtime)
+     */
     public TutorialScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
         setLayout(new GridBagLayout());
@@ -114,6 +142,11 @@ public class TutorialScreen extends BackgroundPanel implements Refreshable {
         });
     }
 
+    /**
+     * Called by {@link ScreenManager} each time this screen becomes visible. Resets keyboard
+     * focus to the Back button via {@link MenuKeyHandler#resetFocus()}. No data refresh is
+     * needed because the tutorial content is entirely static.
+     */
     @Override
     public void onScreenShown() {
         keyHandler.resetFocus();

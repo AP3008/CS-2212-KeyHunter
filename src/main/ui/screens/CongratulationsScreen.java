@@ -11,11 +11,68 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.Arrays;
 
+/**
+ * Full-screen congratulations panel shown after the player completes all 10 Normal-mode levels.
+ *
+ * <p>CongratulationsScreen extends {@link main.ui.components.BackgroundPanel} and is
+ * navigated to by {@link main.ui.ScreenManager#showCongratulations(RunResult)}. It receives
+ * a final {@link main.engine.RunResult} through {@link #setResult(RunResult)} and displays:
+ * <ul>
+ *   <li>A gold "CONGRATULATIONS!" title.</li>
+ *   <li>Score (gold), WPM, Accuracy, Errors, Duration, Level.</li>
+ * </ul>
+ *
+ * <p>A single action button is provided:
+ * <ul>
+ *   <li><b>Quit</b> – returns to the player selection screen via
+ *       {@link main.ui.ScreenManager#showScreen(String)} with
+ *       {@link main.ui.ScreenManager#PLAYER}.</li>
+ * </ul>
+ *
+ * <p>Keyboard navigation for the single button is managed by a
+ * {@link main.ui.components.MenuKeyHandler} installed at construction time.
+ *
+ * <p>This screen is shown only when {@link GameScreen} detects that Normal-mode level 10
+ * has been cleared (i.e., {@link main.engine.GameSession#getLevel()} advances past 10).
+ * All other end-of-session states route to {@link GameOverScreen} or
+ * {@link LevelCompleteScreen}.
+ *
+ * @author
+ */
 public class CongratulationsScreen extends BackgroundPanel {
 
-    private PixelLabel scoreLabel, wpmLabel, accuracyLabel, errorsLabel, durationLabel, levelLabel;
+    /** Pixel-font label displaying the final score in gold. */
+    private PixelLabel scoreLabel;
+
+    /** Pixel-font label displaying words per minute. */
+    private PixelLabel wpmLabel;
+
+    /** Pixel-font label displaying typing accuracy as a percentage. */
+    private PixelLabel accuracyLabel;
+
+    /** Pixel-font label displaying the total number of typing errors. */
+    private PixelLabel errorsLabel;
+
+    /** Pixel-font label displaying the total session duration in seconds. */
+    private PixelLabel durationLabel;
+
+    /** Pixel-font label displaying the level reached (always 10 for this screen). */
+    private PixelLabel levelLabel;
+
+    /** Keyboard navigator for the single Quit button. */
     private MenuKeyHandler keyHandler;
 
+    /**
+     * Constructs a CongratulationsScreen with a static layout.
+     *
+     * <p>Builds the centred content panel containing the gold "CONGRATULATIONS!" title,
+     * all six statistic labels, and the Quit button. The Quit button listener navigates
+     * to the player screen via {@code screenManager}. Statistic labels are populated later
+     * via {@link #setResult(RunResult)}.
+     *
+     * @param screenManager the application's {@link main.ui.ScreenManager}, used to
+     *                      navigate back to the player selection screen when Quit is pressed
+     */
     public CongratulationsScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
         setLayout(new GridBagLayout());
@@ -83,6 +140,19 @@ public class CongratulationsScreen extends BackgroundPanel {
         keyHandler.install(this);
     }
 
+    /**
+     * Populates all statistic labels with data from the completed Normal-mode run.
+     *
+     * <p>Updates score, WPM, accuracy, errors, duration, and level-reached labels from
+     * the supplied {@link RunResult}.
+     *
+     * <p>Called by {@link main.ui.ScreenManager#showCongratulations(RunResult)} immediately
+     * before making this screen visible.
+     *
+     * @param result the {@link RunResult} produced by {@link main.engine.GameEngine#endSession()}
+     *               after level 10 is completed, containing final score, WPM, accuracy,
+     *               error count, duration, and level reached
+     */
     public void setResult(RunResult result) {
         scoreLabel.setText("Score: " + result.getScore());
         wpmLabel.setText(String.format("WPM: %.1f", result.getWpm()));

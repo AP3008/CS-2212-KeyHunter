@@ -15,15 +15,60 @@ import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
+/**
+ * Account-creation form that allows a parent to register a new child account.
+ *
+ * <p>Provides three input fields (username, password, confirm password) and
+ * validates them before delegating to
+ * {@link main.account.AccountManager#createAccount(String, String)}.
+ * Validation rules enforced:
+ * <ul>
+ *   <li>All fields must be non-empty.</li>
+ *   <li>The password and confirm-password fields must match.</li>
+ *   <li>The username must not already exist (duplicate detection is handled
+ *       by {@code AccountManager}).</li>
+ * </ul>
+ *
+ * <p>On successful account creation a confirmation dialog is shown and the form
+ * is cleared. On failure an inline status message is displayed in red.
+ *
+ * <p>This screen is registered in {@link main.ui.ScreenManager} under the key
+ * {@code ScreenManager.CREATE_CHILD_ACCOUNT}. It is opened from
+ * {@link ParentalControlScreen} and returns there on success or cancellation.
+ *
+ * @author
+ */
 public class CreateChildAccountScreen extends BackgroundPanel implements Refreshable {
 
+    /** The application-wide screen manager used to switch screens and access account services. */
     private ScreenManager screenManager;
+
+    /** Keyboard navigation handler that cycles focus between form fields and buttons. */
     private MenuKeyHandler keyHandler;
+
+    /** Text field for entering the new account's username. */
     private StyledTextField usernameField;
+
+    /** Password field for entering the new account's password (input masked). */
     private StyledPasswordField passwordField;
+
+    /** Password field for confirming the new account's password (input masked). */
     private StyledPasswordField confirmPasswordField;
+
+    /** Label used to display inline validation or error messages. */
     private PixelLabel statusLabel;
 
+    /**
+     * Constructs the create-child-account screen and wires all UI components.
+     *
+     * <p>The "Done" button and pressing Enter in any field trigger
+     * {@link #createAccount()}. The back button and Escape key clear the form
+     * and navigate back to {@link ParentalControlScreen}.
+     *
+     * @param screenManager the application-wide {@link ScreenManager} used to
+     *                      switch screens and access
+     *                      {@link main.account.AccountManager}
+     */
     public CreateChildAccountScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
         this.screenManager = screenManager;
@@ -124,6 +169,22 @@ public class CreateChildAccountScreen extends BackgroundPanel implements Refresh
         });
     }
 
+    /**
+     * Reads the form fields, validates their contents, and attempts to create
+     * the new account via {@link main.account.AccountManager#createAccount(String, String)}.
+     *
+     * <p>Validation sequence:
+     * <ol>
+     *   <li>Checks that no field is blank; shows an error and returns early if so.</li>
+     *   <li>Checks that the password and confirm-password values match; shows an
+     *       error and returns early if they differ.</li>
+     *   <li>Delegates to {@code AccountManager.createAccount()}; if it returns
+     *       {@code false} (duplicate username) an error is shown.</li>
+     * </ol>
+     *
+     * On success the form is cleared via {@link #clearFields()} and a
+     * {@link JOptionPane} confirmation dialog is presented to the parent.
+     */
     private void createAccount() {
         String username = usernameField.getText().trim();
         String password = new String(passwordField.getPassword()).trim();
@@ -150,11 +211,22 @@ public class CreateChildAccountScreen extends BackgroundPanel implements Refresh
         }
     }
 
+    /**
+     * Updates the inline status label with the given message.
+     *
+     * @param msg     the message text to display
+     * @param success {@code true} to render the message in green (success),
+     *                {@code false} to render it in red (error)
+     */
     private void setStatus(String msg, boolean success) {
         statusLabel.setForeground(success ? new Color(0, 220, 0) : new Color(255, 80, 80));
         statusLabel.setText(msg);
     }
 
+    /**
+     * Clears all three input fields and resets the status label to a blank
+     * placeholder, leaving the form ready for the next entry.
+     */
     private void clearFields() {
         usernameField.setText("");
         passwordField.setText("");
@@ -162,6 +234,13 @@ public class CreateChildAccountScreen extends BackgroundPanel implements Refresh
         statusLabel.setText(" ");
     }
 
+    /**
+     * Called by {@link ScreenManager} each time this screen is made visible.
+     *
+     * <p>Clears all form fields via {@link #clearFields()} and resets keyboard
+     * focus to the first focusable component via
+     * {@link MenuKeyHandler#resetFocus()}, ensuring a fresh state on every visit.
+     */
     @Override
     public void onScreenShown() {
         clearFields();

@@ -15,13 +15,48 @@ import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
 
+/**
+ * PIN entry screen that guards access to the parental controls area.
+ *
+ * <p>Presents a password field that masks input as asterisks. When the user
+ * submits the PIN, it is verified via
+ * {@link main.services.ParentalControlService#verifyPin(String)}. The default
+ * PIN is {@code "1234"}. On a successful match the screen transitions to
+ * {@link ParentalControlScreen}; on failure an inline error message is shown
+ * and the field is cleared.
+ *
+ * <p>This screen is registered in {@link main.ui.ScreenManager} under the key
+ * {@code ScreenManager.PARENTAL_PIN} and is navigated to from
+ * {@link MainMenuScreen} when the player chooses the Parental Controls option.
+ *
+ * @author
+ */
 public class ParentalPinScreen extends BackgroundPanel implements Refreshable {
 
+    /** Keyboard navigation handler that cycles focus between the PIN field and buttons. */
     private MenuKeyHandler keyHandler;
 
+    /** Password field used to collect the PIN; input is masked as asterisks. */
     private StyledPasswordField pinField;
+
+    /** Label used to display inline error messages (e.g. "Incorrect PIN"). */
     private PixelLabel errorLabel;
 
+    /**
+     * Constructs the PIN entry screen and wires all UI components and action listeners.
+     *
+     * <p>The submit action (triggered by the button or by pressing Enter inside
+     * {@code pinField}) calls
+     * {@link main.services.ParentalControlService#verifyPin(String)} via the
+     * supplied {@code screenManager}. On success, the screen navigates to
+     * {@link ParentalControlScreen}; on failure it shows an error and clears the
+     * field. The back button and the Escape key both return to
+     * {@link MainMenuScreen}.
+     *
+     * @param screenManager the application-wide {@link ScreenManager} used to
+     *                      switch screens and access the
+     *                      {@code ParentalControlService}
+     */
     public ParentalPinScreen(ScreenManager screenManager) {
         super("bg/generic-menu-bg.png");
         setLayout(new GridBagLayout());
@@ -111,6 +146,13 @@ public class ParentalPinScreen extends BackgroundPanel implements Refreshable {
         });
     }
 
+    /**
+     * Called by {@link ScreenManager} each time this screen is made visible.
+     *
+     * <p>Resets the PIN field and clears any lingering error message so that
+     * each visit to this screen starts from a clean state. Also resets keyboard
+     * focus to the first focusable component via {@link MenuKeyHandler#resetFocus()}.
+     */
     @Override
     public void onScreenShown() {
         pinField.setText("");
