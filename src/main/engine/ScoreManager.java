@@ -147,14 +147,14 @@ public class ScoreManager {
      */
     public void update(double deltaSeconds) {
         if (doublePointsActive) {
-            doublePointsRemaining  = deltaSeconds;
+            doublePointsRemaining -= deltaSeconds;
             if (doublePointsRemaining <= 0) {
                 doublePointsActive = false;
                 doublePointsRemaining = 0.0;
             }
         }
         if (slowdownActive) {
-            slowdownRemaining  = deltaSeconds;
+            slowdownRemaining -= deltaSeconds;
             if (slowdownRemaining <= 0) {
                 slowdownActive = false;
                 slowdownRemaining = 0.0;
